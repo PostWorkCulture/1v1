@@ -6471,7 +6471,7 @@ function layoutRemap(st,fx,fz){const ax=[new THREE.Vector3(1,0,0),new THREE.Vect
 /* ===== Valley (27 Nov 2026): a 120 x 100 m river valley ringed by heaped grey cliffs (Pete's reference: a Roblox-style island valley).
    Real ground heights (M.floorAt) you stand on and that stop shots and sight (terrainRay); a river from a waterfall into a lake and out through a cave;
    rock masses of faceted slabs (offset masses of different heights, leaning-slab ramps, jump ledges) with walkable tops; a high route
-   (north ledge, a rope bridge to the Crown, the rock arch, a rope bridge to the midstone, stepping rocks to the island) and four ziplines;
+   (north ledge, a rope bridge to the Crown, the rock arch, a rope bridge to the midstone, stepping rocks to the island), two ziplines across and three lift ziplines up rock faces (29 Nov);
    a village, a mill, a barn with a loft, a boathouse on stilts. Points of interest all round, so there are no two ends. */
 function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
   let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
@@ -6653,12 +6653,13 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
   const F={};
   // the Crown (7 m): a big main mass, a west shoulder reached by a leaning slab, a south-east shoulder reached by ledges; sheer to the north and the village
   {const A=chunk(2,-26.5,12,9,7);chunk(-7,-21,7,7,4);chunk(-2.5,-21.8,3.2,3.4,5.5);chunk(8.5,-19.5,6,5,5.4);chunk(10.6,-17.4,2.8,2.6,3.6);chunk(11.8,-15.2,3,3,1.8);
-    ramp('z',-31.2,-24.3,-5.5,3,g(-5.5,-31.2),4);crest(3.6,-30.4,5,true,7,.22,-.3);crest(2.3,-22.6,5.4,true,7,-.15,.3);crest(7.4,-27.6,3.6,false,7,-.15,.26);boulder(1.8,-25.6,.95,{y:7});boulder(6.6,-25.4,.85,{y:7});boulder(-.8,-32.6,1.3);boulder(9,-30.5,1.1);boulder(13.5,-17,.9);F.crown={x:-2.1,y:7,z:-28.6};}
+    chunk(4.5,-27.5,6,5.5,10.6);chunk(.5,-25.6,2.4,2.6,8.8);/* (Pete, 29 Nov: higher middle rocks) a summit tower on the main mass's east half (10.6 m), up a jump ledge (8.8 m) from the main top; a lift zipline up its north face from the village side */
+    ramp('z',-31.2,-24.3,-5.5,3,g(-5.5,-31.2),4);crest(2.3,-22.6,5.4,true,7,-.15,.3);crest(7.2,-28,3.6,false,10.6,-.15,.26);boulder(-2.6,-23.4,.85,{y:7});boulder(6.4,-25.8,.8,{y:10.6});boulder(-.8,-32.6,1.3);boulder(9,-30.5,1.1);boulder(13.5,-17,.9);F.crown={x:-2.1,y:7,z:-28.6};}
   // the island (3.6 m) in the lake: a leaning slab from the south stepping stones, a ledge rock from the north; two zipline pads on a 10 x 8 m top
   {for(const [x,z] of [[7,23.5],[6.4,20.6],[7,17.8]])chunk(x,z,2.4,2.2,WY+.4);chunk(6,6.5,10,8,3.6);crest(1.6,6.6,4,false,3.6,.2,-.28);crest(3.4,3.1,3.4,true,3.6,-.18,-.24);ramp('z',16.8,10.2,6.5,2.8,WY+.4,3.6);chunk(11.4,1.5,3,2.6,1.9);chunk(14.3,.6,2.4,2.4,.9);boulder(1.8,10.8,.8,{y:WY});boulder(10.8,9.6,.7,{y:WY});
     F.isl1={x:7.8,y:3.6,z:5};}
   // the midstone (5.1 m): three offset masses stepping down to the east, the rope bridge lands on the high one
-  {chunk(13,-6.5,6,5.5,5.1);crest(13.6,-9,3,true,5.1,.2,-.25);chunk(16.8,-3.4,4.2,4,3.4);chunk(18.2,-.2,3,2.8,1.7);boulder(11,-10.2,1);boulder(19.6,-5.6,.8);}
+  {chunk(13,-6.5,6,5.5,5.1);chunk(14.8,-12.2,4.4,4.8,8.6);chunk(13.6,-8.6,2.4,2.2,6.9);crest(13,-12.8,2.6,false,8.6,.2,-.26);/* (Pete, 29 Nov) a tower on the north side (8.6 m), up a jump ledge (6.9 m) from the midstone top; a lift zipline up its north face */chunk(16.8,-3.4,4.2,4,3.4);chunk(18.2,-.2,3,2.8,1.7);boulder(11,-10.2,1);boulder(19.6,-5.6,.8);}
   // the east crag (6.6 m): a leaning slab from the west up to the low mass, a ledge to the top; a low rock behind as cover
   {chunk(47.5,-15,8,7,6.6);crest(50.8,-15.6,4,false,6.6,.2,.28);crest(47.8,-17.9,3.4,true,6.6,-.22,-.26);chunk(41.5,-11,5,5,3.6);chunk(43.2,-14.6,3,3,5.1);chunk(51,-9.5,4,4,2.2);ramp('x',33,39.2,-11,3,g(33,-11),3.6);boulder(46,-19.6,1.1);boulder(52.6,-13,.9);F.east={x:46,y:6.6,z:-13.6};}
   // the south crags (5.2 m): ledges up the west side and the east side, a low overhang held up by a rock at each end
@@ -6806,17 +6807,36 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
     keep(x,z,len/2+1.5);};
   bridge(-21.5,-23.5,10,true);bridge(31,14,10.5,false);
   /* ---------- ziplines: 2.8 m hazard-striped pads on the rock tops, the post just behind each pad, bots ride them both ways ---------- */
-  M.zips=[];const hz=canvasTex(64,64,(gx,w,h)=>{for(let i=-4;i<8;i++){gx.fillStyle=i%2?'#1c1d22':'#ffe14d';gx.beginPath();gx.moveTo(i*12,0);gx.lineTo(i*12+12,0);gx.lineTo(i*12+12-h,h);gx.lineTo(i*12-h,h);gx.closePath();gx.fill();}});
+  M.zips=[];const cabM=new THREE.MeshStandardMaterial({color:'#8a8f95',metalness:.55,roughness:.45,transparent:true,opacity:.72});/* (Pete, 29 Nov) the cables a bit less visible: thinner, lighter steel, slightly see-through */const hz=canvasTex(64,64,(gx,w,h)=>{for(let i=-4;i<8;i++){gx.fillStyle=i%2?'#1c1d22':'#ffe14d';gx.beginPath();gx.moveTo(i*12,0);gx.lineTo(i*12+12,0);gx.lineTo(i*12+12-h,h);gx.lineTo(i*12-h,h);gx.closePath();gx.fill();}});
   const zs=canvasTex(128,64,(gx,w,h)=>{gx.fillStyle='#ffe14d';gx.fillRect(0,0,w,h);gx.fillStyle='#1c1d22';gx.font='bold 38px Bungee, Impact, sans-serif';gx.textAlign='center';gx.textBaseline='middle';gx.fillText('ZIP',w/2,h/2+2);});
   const zip=(PA,PB,ea=0)=>{const dx=PB.x-PA.x,dz=PB.z-PA.z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,PO=1.85;
     const A={x:PA.x-ux*PO,y:PA.y+ZIP_HANG+.75+ea,z:PA.z-uz*PO},Bn={x:PB.x+ux*PO,y:PB.y+ZIP_HANG+.75,z:PB.z+uz*PO},len=Math.hypot(Bn.x-A.x,Bn.z-A.z);
     const L={A,B:Bn,len,s0:PO/len,sag:Math.min(3.4,len*.045),ux,uz,a:{x:PA.x,y:PA.y,z:PA.z},b:{x:PB.x,y:PB.y,z:PB.z}};M.zips.push(L);
-    const pts=[];for(let i=0;i<=40;i++){const q=zipAt(L,i/40);pts.push(new V3(q.x,q.y,q.z));}const cb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.035,6,false),mat('#1c1d22',null,{metalness:.7,roughness:.3}));cb.userData.dyn=1;M.group.add(cb);
+    const pts=[];for(let i=0;i<=40;i++){const q=zipAt(L,i/40);pts.push(new V3(q.x,q.y,q.z));}const cb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.022,6,false),cabM);cb.castShadow=false;cb.userData.dyn=1;M.group.add(cb);
     for(const [P,E] of [[PA,A],[PB,Bn]]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:hz}));pd.rotation.x=-Math.PI/2;pd.position.set(P.x,P.y+.04,P.z);pd.userData.dyn=1;M.group.add(pd);
       box(E.x,P.y,E.z,.24,E.y+.5-P.y,.24,'#2c3036',{extra:{metalness:.5,roughness:.4},solid:false});collider(E.x-.12,E.x+.12,P.y,P.y+9,E.z-.12,E.z+.12);/* the pole's collider runs well above its cap, so nobody can stand on a zipline pole */const cap=deco(new THREE.BoxGeometry(.32,.1,.32),mat('#ffe14d'),E.x,E.y+.55,E.z);cap.castShadow=false;
       for(const fz of [-1,1]){const sgn=new THREE.Mesh(new THREE.PlaneGeometry(.55,.27),new THREE.MeshBasicMaterial({map:zs}));sgn.position.set(E.x,P.y+1.6,E.z+fz*.125);sgn.rotation.y=fz>0?0:Math.PI;M.group.add(sgn);}}
     M.navWarps=(M.navWarps||[]).concat([{a:[PA.x,PA.y,PA.z],b:[PB.x,PB.y,PB.z],t:[PA.x,PA.z],c:2,zip:L,dir:1},{a:[PB.x,PB.y,PB.z],b:[PA.x,PA.y,PA.z],t:[PB.x,PB.z],c:2,zip:L,dir:-1}]);};
-  zip(F.crown,F.ledge);zip(F.east,F.south);zip(F.ne,F.lake);zip(F.look,F.isl1,.3);/* a little higher at the lookout so riders clear its rock */
+  zip(F.crown,F.ledge);zip(F.look,F.isl1,.3);/* a little higher at the lookout so riders clear its rock *//* (Pete, 29 Nov: too many across) the east crag to the south crags and the NE rocks to the lakeside rocks were taken out */
+  /* lift ziplines (Pete, 29 Nov): straight up a rock face. A pad on a stone plinth at the foot, a steel post behind the pad on top with a jib reaching out over the edge;
+     the cable drops from a pulley at the jib's tip to a handle above the foot pad. Same 1 s grab and 3 s cooldown; you rise straight up, then swing in over the edge onto the top pad (or the reverse) */
+  const beam=(a,b,r,m,cyl)=>{const d=new V3(b.x-a.x,b.y-a.y,b.z-a.z),l=d.length(),o=new THREE.Mesh(cyl?new THREE.CylinderGeometry(r,r,l,6):new THREE.BoxGeometry(r,l,r),m);o.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);o.quaternion.setFromUnitVectors(new V3(0,1,0),d.normalize());M.group.add(o);return o;};
+  const vzip=(px,pz,T)=>{let gmin=1e9,gmax=-1e9;for(let a=-1.5;a<=1.5;a+=.75)for(let b=-1.5;b<=1.5;b+=.75){const h=hAt(px+a,pz+b);gmin=Math.min(gmin,h);gmax=Math.max(gmax,h);}
+    const py=gmax+.15;box(px,gmin-.6,pz,3.1,py-gmin+.6,3.1,'#8d8a84',{tx:'rock',...SO});keep(px,pz,4);
+    const dx=T.x-px,dz=T.z-pz,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,PO=1.85,Hy=T.y+1+ZIP_HANG,E={x:T.x+ux*PO,z:T.z+uz*PO};
+    const p0={x:px,y:py+ZIP_HANG,z:pz},p2={x:T.x,y:T.y+ZIP_HANG+.05,z:T.z},l1=Hy-p0.y,l2=Math.hypot(dl,p2.y-Hy),len=l1+l2,ye=Hy+(p2.y-Hy)*(dl+PO)/dl;
+    const L={A:p0,B:p2,len,s0:0,sag:0,ux,uz,v:11,vert:1,a:{x:px,y:py,z:pz},b:{x:T.x,y:T.y,z:T.z},
+      at(s){const d=s*len;if(d<=l1)return{x:px,y:p0.y+d,z:pz};const k=(d-l1)/l2;return{x:px+dx*k,y:Hy+(p2.y-Hy)*k,z:pz+dz*k};}};M.zips.push(L);
+    const stl=mat('#2c3036',null,{metalness:.5,roughness:.4}),yel=mat('#ffe14d');
+    for(const [x,y,z] of [[px,py,pz],[T.x,T.y,T.z]]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:hz}));pd.rotation.x=-Math.PI/2;pd.position.set(x,y+.04,z);pd.userData.dyn=1;M.group.add(pd);}
+    beam({x:E.x,y:T.y-.2,z:E.z},{x:E.x,y:Hy+.45,z:E.z},.24,stl);collider(E.x-.12,E.x+.12,T.y,T.y+9,E.z-.12,E.z+.12);const cap=deco(new THREE.BoxGeometry(.32,.1,.32),yel,E.x,Hy+.5,E.z);cap.castShadow=false;
+    const tip={x:px-ux*.35,y:Hy+.3,z:pz-uz*.35};beam({x:E.x+ux*.12,y:Hy+.3,z:E.z+uz*.12},tip,.18,stl);beam({x:E.x,y:T.y+1.9,z:E.z},{x:E.x-ux*2.4,y:Hy+.22,z:E.z-uz*2.4},.12,stl);
+    const pl=deco(new THREE.CylinderGeometry(.17,.17,.08,14),yel,px,Hy+.08,pz);pl.quaternion.setFromUnitVectors(new V3(0,1,0),new V3(-uz,0,ux));pl.castShadow=false;
+    for(const [a,b] of [[{x:px,y:p0.y,z:pz},{x:px,y:Hy,z:pz}],[{x:px,y:Hy,z:pz},{x:E.x,y:ye,z:E.z}]]){const c=beam(a,b,.022,cabM,1);c.castShadow=false;c.userData.dyn=1;}
+    {const hb=beam({x:px-uz*.25,y:p0.y-.34,z:pz+ux*.25},{x:px+uz*.25,y:p0.y-.34,z:pz-ux*.25},.025,mat('#ff4fd8'),1);hb.castShadow=false;const st=beam({x:px,y:p0.y,z:pz},{x:px,y:p0.y-.34,z:pz},.03,stl);st.castShadow=false;}
+    const sa=Math.atan2(ux,uz);for(const fz of [-1,1]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(.55,.27),new THREE.MeshBasicMaterial({map:zs}));sg.position.set(E.x+ux*fz*.125,T.y+1.25,E.z+uz*fz*.125);sg.rotation.y=fz>0?sa:sa+Math.PI;M.group.add(sg);}
+    M.navWarps=(M.navWarps||[]).concat([{a:[px,py,pz],b:[T.x,T.y,T.z],t:[px,pz],c:2,zip:L,dir:1},{a:[T.x,T.y,T.z],b:[px,py,pz],t:[T.x,T.z],c:2,zip:L,dir:-1}]);};
+  vzip(4.5,-33.4,{x:4.5,y:10.6,z:-28.4});/* the Crown's summit tower, from the village side */vzip(15.2,-17.2,{x:15.2,y:8.6,z:-12.5});/* the midstone's tower */vzip(46.5,-8,{x:46.5,y:6.6,z:-14.1});/* the east crag, from the north */
   /* the shop: on the lake's east shore, near the middle */
   M.shopAt=[{x:24,z:-1,y:g(24,-1),q:1}];keep(24,-1,4);
   /* low rock ledges against the cliff foot all round, where there's room (more levels at the edges) */
@@ -6867,7 +6887,7 @@ const MAPS={
  arena:{modes:['duel'],in1v1:true,name:'Arena',desc:'An open floor with a few pillars and a colourful cross ramp in the middle',sw:['#d9dce1','#e8463a','#2f7fe0'],env:ARENA_NIGHT,build(){arenaMap();}},
  skyhigh:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Sky High',desc:'An infinity-pool roof terrace on a skyscraper at golden hour: raised sun decks, teak cover and a long way down',sw:['#ffa35c','#3a3e45','#f4c22b'],
   env:{top:'#3c4a9c',mid:'#ffa35c',bot:'#c86a52',ex:.42,fog:['#f2a679',70,560],hemi:['#ffd0b0','#6a5070',1.35],sun:['#ffb46e',2.6],sunOff:[-64,26,-26],fill:.3,glow:['#ffc070',.9],disc:['#fff2c8',.035],clouds:['#ffd2b0','#f0a090']},build(){skyHigh();}},
- valley:{modes:['duel'],in1v1:true,name:'Valley',desc:'A river valley ringed by cliffs: rock masses to climb, a waterfall and a mill, a lake island, rope bridges and four ziplines, a village, a barn and a boathouse',sw:['#86a85a','#a9aaa8','#3f9fc0'],build(){valleyMap();}},
+ valley:{modes:['duel'],in1v1:true,name:'Valley',desc:'A river valley ringed by cliffs: rock masses to climb, a waterfall and a mill, a lake island, rope bridges, ziplines across and up the rock faces, a village, a barn and a boathouse',sw:['#86a85a','#a9aaa8','#3f9fc0'],build(){valleyMap();}},
  lagoon:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Lagoon',desc:'One big deck on stilts over a turquoise lagoon: high boardwalks at each end, bridges over to the thatched shop canopy in the middle, a tiki bar either side, palm islands at sunset',sw:['#2fd0c8','#b88250','#ff9fb6'],
   env:{top:'#4256b8',mid:'#ffb08e',bot:'#3fbfca',ex:.4,fog:['#f6b2a8',90,620],hemi:['#c6d2ff','#8a7c78',1.35],sun:['#ffc89c',2.4],sunOff:[-44,22,-58],fill:.32,glow:['#ffb070',.9],disc:['#fff0c8',.04],clouds:['#ffc4d6','#ff97b0']},build(){lagoonMap();}},
  street:{modes:['duel'],name:'Street Life',desc:'A hospital and a home across a suburban road, cars and front yards',sw:['#55b443','#3b3e45','#f4c22b'],build(){
@@ -8384,17 +8404,17 @@ function ladderStep(f,dt,wx,wz,jump){if(f.downed||!f.alive||f.finishing){f.onLad
 /* ziplines (Street Life, from the top of one building's roof to the top of the other's): stand on the pad at either end under the cable for 1 s and you grab the handle; you ride across hanging
    from it and step off on the far terrace; jump again on the way to let go. Bots take it as a path link (M.navWarps with zip set) and grab it the same way */
 const ZIP_V=26,ZIP_HANG=2.15,ZIP_WAIT=1,ZIP_CD=3;/* Pete 24 Nov: after any ride the zipline won't take anyone (player or bot) again for 3 s *//* very fast: about 1.7 s roof to roof */
-function zipAt(L,s){return{x:L.A.x+(L.B.x-L.A.x)*s,y:L.A.y+(L.B.y-L.A.y)*s-L.sag*4*s*(1-s),z:L.A.z+(L.B.z-L.A.z)*s};}
+function zipAt(L,s){if(L.at)return L.at(s);/* a lift zipline (the Valley) has its own path */return{x:L.A.x+(L.B.x-L.A.x)*s,y:L.A.y+(L.B.y-L.A.y)*s-L.sag*4*s*(1-s),z:L.A.z+(L.B.z-L.A.z)*s};}
 function zipStep(f,dt,jump,jumpPress){const Z=f.zip;
   if(Z){const L=Z.line;if(!f.alive||f.downed||f.finishing||!M.zips||!M.zips.includes(L)||(Z.last&&Math.hypot(f.pos.x-Z.last.x,f.pos.z-Z.last.z)>2)){f.zip=null;if(f._zt)f._zt.visible=false;return false;}
-    Z.t+=dt;Z.s=Math.min(1,Z.s+dt*ZIP_V/L.len);const q=Z.dir>0?L.s0+(1-2*L.s0)*Z.s:1-L.s0-(1-2*L.s0)*Z.s,p=zipAt(L,q);
+    Z.t+=dt;Z.s=Math.min(1,Z.s+dt*(L.v||ZIP_V)/L.len);const q=Z.dir>0?L.s0+(1-2*L.s0)*Z.s:1-L.s0-(1-2*L.s0)*Z.s,p=zipAt(L,q);
     f.pos.set(p.x,p.y-ZIP_HANG,p.z);f.vel.set(0,0,0);f.grounded=false;Z.last={x:p.x,z:p.z};
     f.pose={ar:[-3.0,0,.2],al:[-3.0,0,-.2],ll:.45,lr:.2};
     if(!f._zt||!f._zt.parent){const g=new THREE.Group(),m=mat('#2b2d33',null,{metalness:.6,roughness:.35});const tr=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.12),m);tr.position.y=.02;g.add(tr);
       for(const s of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.05,10),mat('#ffe14d'));w.rotation.x=Math.PI/2;w.position.set(s*.1,.1,0);g.add(w);}
       const st=new THREE.Mesh(new THREE.BoxGeometry(.03,.32,.03),m);st.position.y=-.18;g.add(st);const hb=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.5,8),mat('#ff4fd8'));hb.rotation.z=Math.PI/2;hb.position.y=-.34;g.add(hb);M.group.add(g);f._zt=g;}
     f._zt.visible=true;f._zt.position.set(p.x,p.y,p.z);f._zt.rotation.y=Math.atan2(L.B.x-L.A.x,L.B.z-L.A.z)+Math.PI/2;
-    if(!f.bot&&jumpPress&&Z.t>.35){f.zip=null;f._zt.visible=false;f._zipCD=S.t+ZIP_CD;f.vel.set(L.ux*Z.dir*ZIP_V*.6,0,L.uz*Z.dir*ZIP_V*.6);return false;}/* let go and drop */
+    if(!f.bot&&jumpPress&&Z.t>.35){f.zip=null;f._zt.visible=false;f._zipCD=S.t+ZIP_CD;const kv=L.vert?0:ZIP_V*.6;f.vel.set(L.ux*Z.dir*kv,0,L.uz*Z.dir*kv);return false;}/* let go and drop (straight down off a lift zipline) */
     if(Z.s>=1){const e=Z.dir>0?L.b:L.a;f.pos.set(e.x,e.y+.02,e.z);f.grounded=true;f.zip=null;f._zt.visible=false;f._zipCD=S.t+ZIP_CD;sfx('land',f,{vol:.5,range:10});}
     return true;}
   if(!M.zips||S.t<(f._zipCD||0)||f.downed||!f.alive||f.finishing)return false;
@@ -9122,7 +9142,7 @@ function down(f,src,gun){if(NET.role==='client'&&!NET.replay)return;if(f.zip){ki
 // an ordinary kill: no explosion and no slow motion (that read as a stutter); the body drops flat with a few small red blocks round it. 
 function kill(f,src,head,gun){if(NET.role==='client'&&!NET.replay)return;if(f.finishing||!f.alive)return;if(!f.downed||!RP.marks.some(m=>m.v===f))rpMark(f,src);f.killSnd=S.t;if(f===ME)deathFx();else sfx('kill',null,{vol:src===ME?1:.6});f.thrownT=0;const fx='Fall';
   f.finishing={fx,t:0,by:src,obj:[],gun,head,dur:.7,r0:f.ch.root.rotation.x};f.corpse=true;f.onLadder=null;
-  if(f.zip){const Z=f.zip,L=Z.line,k=ZIP_V*.35;f.finishing=Object.assign(f.finishing,{fx:'ZipFall',vx:L.ux*Z.dir*k,vz:L.uz*Z.dir*k,vy:2,dur:99,move:1,done:1,sx:rnd(7,10)*(Math.random()<.5?-1:1),sz:rnd(3,6)});f.zip=null;if(f._zt)f._zt.visible=false;}
+  if(f.zip){const Z=f.zip,L=Z.line,k=L.vert?2:ZIP_V*.35;f.finishing=Object.assign(f.finishing,{fx:'ZipFall',vx:L.ux*Z.dir*k,vz:L.uz*Z.dir*k,vy:2,dur:99,move:1,done:1,sx:rnd(7,10)*(Math.random()<.5?-1:1),sz:rnd(3,6)});f.zip=null;if(f._zt)f._zt.visible=false;}
   else if(!f.edgeFall){const gy=groundAt(f.pos.x,f.pos.z,f.pos.y),h=f.pos.y-gy;if(h>.3){f.finishing.fallTo=gy;f.finishing.dur=.7+Math.sqrt(2*h/30);}}if(src===ME||f===ME)S.shake=Math.max(S.shake,.2);
   if(src===ME){S.fxUsed=fx;}return;
 }
@@ -11088,7 +11108,7 @@ function makeThumb(id,force){if(!force&&thumbs[id]&&!thumbsPartial.has(id))retur
 /* menu map pictures: a hero shot of each map, rendered off-screen at a fixed high setting (2x supersampled, sharp shadows) so they look the same on every device.
    HERO_CAM = [x, y, z offsets as fractions of the map size from its centre, field of view]; maps not listed use the default three-quarter view */
 /* bump a map's number whenever its layout or look changes, so players never see its old menu picture after a publish (25 Nov) */
-const MAP_LOOK={valley:2,house:2,wreck:4,rail:4,arena:2,lagoon:4,skyhigh:3,street:2};
+const MAP_LOOK={valley:3,house:2,wreck:4,rail:4,arena:2,lagoon:4,skyhigh:3,street:2};
 const HERO_CAM={valley:[-.5,.4,.5,38],arena:[-.42,.2,.1,40],rail:[-.55,.3,.55,36],wreck:[.6,.32,-.5,36],lagoon:[-.55,.28,.55,36],street:[-.62,.36,.62,34]},HERO_DEF=[-.6,.34,.6,35];
 function shootThumb(id,keep,o){const b=M.bounds,c=M.center,r=Math.max(b.x1-b.x0,b.z1-b.z0),hc=HERO_CAM[id]||HERO_DEF;
   /* square pictures (the map picker tiles are square): the old 16:9 shot's width is kept by widening the field of view, so the square shows the same width plus more of the map above and below */

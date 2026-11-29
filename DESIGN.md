@@ -13,7 +13,7 @@ How to use it:
 
 Updating: a scheduled task adds the day's entry to Part 3 (and adjusts Parts 1–2) at the end of each day, from that day's commits. Chats that make a design decision can also update it in the same commit. Pushing only this file does not redeploy the game.
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 ---
 
@@ -125,6 +125,7 @@ Last updated: 2026-11-28
 - Finishers: all finishing moves (removed 24 Nov: Pancake, Heartbreaker, Roast, Combat, the F key and the Finish button), Knockout, Piledriver, Clear!, Overcharge, Dog pile, Sky drop, Hot potato, Ice sculpture, Sawn in half, Shadow grab, Blur rush, Overgrown, Gone fishing, signature finishers.
 - Weapon skins: M4 Voltage, Crossbow Acid Camo and Vector Acid Camo (replaced by the lime skins, 25 Nov); M4 Lime Rush (replaced by Cosmic, 27 Nov).
 - Results: the Change map, Change loadout and Clips buttons (removed 25 Nov).
+- Menus: the fighter select 30 s countdown (removed 29 Nov); slanted panel sides that slice text, and names cut short with "…" (replaced by cut corners and wrapping, 29 Nov).
 - Effects: the yellow halo/light above shops (removed 25 Nov), stun stars over the head (removed 24 Nov), floating yellow/pink butterflies, confetti, coloured particle squares, black zig-zag cracks, building smoke, green downed smoke, revive glow, respawn burst, white finisher flash, cartoon outlines, clouds.
 - Beach Please: the jetties and glass promenade walkway (removed 24 Nov).
 - Railed: the ground-level walk-through containers (replaced by stacked perches, 25 Nov).

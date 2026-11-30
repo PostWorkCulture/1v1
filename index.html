@@ -348,6 +348,7 @@ kbd{display:inline-block;min-width:22px;padding:3px 6px 4px;border-radius:5px;fo
 #d-flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,#fff 30%,#eef4ff);opacity:0;pointer-events:none}
 #d-sense{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 170px 34px rgba(54,243,255,.4);transition:opacity .3s}
 #d-sense.bot{box-shadow:inset 0 0 170px 34px rgba(255,59,92,.36)}
+#d-alert{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 12px rgba(255,196,36,.42),inset 0 0 0 2px rgba(255,214,90,.4)}/* High alert: soft yellow edge glow while someone further off aims at you */
 #d-adsvig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 70% at center,transparent 58%,rgba(10,17,34,.42) 100%)}
 #d-vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(220,25,25,.5));opacity:0}
 #d-deathvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.15) 0%,rgba(0,0,0,.35) 16%,rgba(0,0,0,.82) 46%,rgba(0,0,0,.95) 70%);opacity:0}/* Pete 26 Nov: darker and covering most of the screen, only a small dim window left in the middle */ /* 'Tunnel': when you die the edges close in briefly, then open again */
@@ -2277,7 +2278,7 @@ body:has(#duel-pause:not([hidden])) #d-homebtn,body:has(#duel-done:not([hidden])
     <div id="d-holo" hidden><i class="rim"></i><i class="glass"></i><i class="tk t"></i><i class="tk b"></i><i class="tk l"></i><i class="tk r"></i><i class="dot"></i></div>
     <div id="d-vig"></div><div id="d-deathvig"></div><div id="d-adsvig"></div>
     <div id="d-flash"></div><canvas id="d-after"></canvas>
-    <div id="d-sense"></div>
+    <div id="d-sense"></div><div id="d-alert"></div>
     <div id="d-nums"></div>
     <div class="d-tag" id="d-tag"><span id="d-tag-name">Bot</span><i><b id="d-tag-hp"></b></i></div>
     <div class="d-cross" id="d-cross"><i></i><i></i><i></i><i></i><b></b></div>
@@ -2386,6 +2387,7 @@ body:has(#duel-pause:not([hidden])) #d-homebtn,body:has(#duel-done:not([hidden])
           <div data-tab="xh" class="pm-row"><span>Crosshair size</span><div class="seg" role="radiogroup" aria-label="Crosshair size" data-opt="xz"><button role="radio" data-v="s" aria-checked="false">Small</button><button role="radio" data-v="m" aria-checked="false">Medium</button><button role="radio" data-v="l" aria-checked="false">Large</button></div></div>
           <div data-tab="xh" class="pm-row"><span>Crosshair outline <small>a thin dark edge so it shows on bright maps</small></span><div class="seg" role="radiogroup" aria-label="Crosshair outline" data-opt="xo"><button role="radio" data-v="1" aria-checked="false">On</button><button role="radio" data-v="0" aria-checked="false">Off</button></div></div>
           <div data-tab="xh" class="pm-row"><span>Hitmarker <small>the flash round the crosshair when you land a hit</small></span><div class="seg" role="radiogroup" aria-label="Hitmarker" data-opt="hm"><button role="radio" data-v="1" aria-checked="false">On</button><button role="radio" data-v="0" aria-checked="false">Off</button></div></div>
+          <div data-tab="xh" class="pm-row"><span>High alert <small>a soft yellow glow round the screen edge when someone further off aims at you</small></span><div class="seg" role="radiogroup" aria-label="High alert" data-opt="ha"><button role="radio" data-v="1" aria-checked="false">On</button><button role="radio" data-v="0" aria-checked="false">Off</button></div></div>
           <div data-tab="touch" class="pm-row"><span>Touch controls</span>
             <div class="seg" role="radiogroup" aria-label="Touch controls" id="dp-touch">
               <button role="radio" data-t="1" aria-checked="false">On</button>
@@ -9900,7 +9902,7 @@ function applyActs(acts,ME0){const ME=ME0||window.__duel.ME;for(const a of acts)
   else if(a==='KeyG'){if(AIMED.has(ME.cons)&&consReady(ME))ME.aimThrow=true;else useCons(ME);}else if(a==='KeyG:up'){if(ME.aimThrow){ME.aimThrow=false;useCons(ME);}}
   else if(a==='KeyC'){if(!ME.downed)ME.crouchOn=!ME.crouchOn;}}}
 /* ---------- player options: key bindings, field of view, crosshair, hit feedback, brightness, kill commentary (pause menu) ---------- */
-const OPT_DEF={cam:'3',fov:70,bright:1,xs:'crossdot',xc:'#ffffff',xz:'m',xo:'1',hs:'1',hm:'1',kc:'1',nt:'1'};
+const OPT_DEF={cam:'3',fov:70,bright:1,xs:'crossdot',xc:'#ffffff',xz:'m',xo:'1',hs:'1',hm:'1',kc:'1',nt:'1',ha:'1'};
 const OPT=Object.assign({},OPT_DEF,store.get('duel:opts',{}));
 /* bindable actions: [id, name, the game's own key for it (what the rest of the code listens for), default key]. The lethal is
    named KeyG inside the game but sits on E by default */
@@ -10057,6 +10059,15 @@ function deathFx(){sfx('death');const o=$('d-deathvig');if(!o||!o.animate)return
 function hitMarker(head){if(OPT.hs==='1')sfx(head?'headshot':'hit',null,{rate:head?1:1.05});if(OPT.hm!=='1')return;const h=$('d-hit');h.classList.toggle('head',!!head);h.classList.remove('on');requestAnimationFrame(()=>h.classList.add('on'));} // restart next frame (forcing a layout here caused hitches)
 const nums=[],numPool=[];
 /* someone already going down in their death effect can't be hurt (see damage0), so hits on them show a grey 0 */
+/* High alert (Pete, 30 Nov; setting, on by default): a soft yellow glow round the screen edge while an enemy further off than ALERT_NEAR has you in
+   sight with their gun pointed at you (their aim line passing within about a metre of you). Not at close range, where you can see them anyway, and not for someone holding the bat */
+const ALERT_NEAR=12,alE=new V3(),alC=new V3(),alD=new V3(),alU=new V3();let alertA=0,alertHold=0,alertChk=0,alertOp='';
+function alertTick(dt){const el=$('d-alert');if(!el)return;const live=OPT.ha==='1'&&S.state==='fight'&&ME.alive&&!ME.downed;
+  if(live){alertChk-=dt;if(alertChk<=0){alertChk=.1;alC.set(ME.pos.x,ME.pos.y+1.25*SC,ME.pos.z);
+    for(const v of FS){if(!isFoe(ME,v)||!v.alive||v.downed||v.slot===2)continue;eyeOf(v,alE);alD.copy(alC).sub(alE);const d=alD.length();if(d<ALERT_NEAR)continue;
+      const along=alD.dot(dirOf(v.yaw,v.pitch,alU));if(along<=0)continue;if(Math.sqrt(Math.max(0,d*d-along*along))>1.1+d*.02)continue;if(!los(alE,alC))continue;alertHold=.4;break;}}}
+  else alertHold=0;alertHold=Math.max(0,alertHold-dt);alertA=damp(alertA,alertHold>0?1:0,alertHold>0?9:4,dt);if(alertA<.01)alertA=0;
+  const o=alertA.toFixed(2);if(o!==alertOp){alertOp=o;el.style.opacity=o;}}
 const finImmune=f=>!!f&&!!f.finishing;
 function dmgNumber(f,n,head){if(finImmune(f)){n=0;head=false;}const el=numPool.pop()||$('d-nums').appendChild(document.createElement('div'));el.className='dmg'+(head?' head':'')+(n===0?' zero':'');el.textContent=n;el.style.opacity='';el.hidden=false;
   nums.push({el,p:new V3(f.pos.x+rnd(-.4,.4),f.pos.y+2.9*SC,f.pos.z+rnd(-.4,.4)),t:0});}
@@ -10265,7 +10276,7 @@ function updHUD(dt){updLB();{/* the floating Home icon is gone: Home is on the p
       const am=ME.ammo.swarm||0,left=am>4?am-4:am;lk.querySelectorAll('.pips b').forEach((b,i)=>b.classList.toggle('l',i<left));}}
   const cr=$('d-cross');const spr=curSpread(ME);const px=Math.tan(spr*Math.PI/180)/Math.tan(camera.fov*Math.PI/360)*innerHeight/2;
   cr.style.setProperty('--g',((id==='shotgun')?clamp(px*.45,5,14):Math.max(4,px)).toFixed(1)+'px');cr.className='d-cross'+(scoped?' dot':id==='grenade'?' dot':xhClass())+'';/* your crosshair style on every gun, snipers and the rocket too (Pete 26 Nov: changing it seemed to do nothing) */cr.style.opacity=S.state==='menu'||scoped||holo||(ovR&&(id==='rocket'||id==='swarm'))?0:id==='duals'?1:clamp(1-(VM.fp>0?VM.aim:VM.raise)*1.6,0,1);{const on=S.state!=='menu'&&ME.alive&&onTarget(ME,id),cc=on?'#ff2a2a':OPT.xc;if(cr.dataset.cc!==cc){cr.dataset.cc=cc;cr.dataset.on=String(on);cr.style.setProperty('--cc',cc);}}
-  if(S.flashHold>0){S.flashHold-=dt;flashA=Math.max(flashA,.96);}else flashA=Math.max(0,flashA-dt*1.65);$('d-flash').style.opacity=flashA.toFixed(3);{const ao=(Math.min(1,flashA*1.5)*.55).toFixed(3);const ae=$('d-after');if(ae.style.opacity!==ao)ae.style.opacity=ao;}{const se=$('d-sense');const fs=FS.some(v=>isFoe(ME,v)&&v.alive&&v.senseT>0);const a=ME.senseT>0?1:fs?.8:0;se.style.opacity=a;se.classList.toggle('bot',!(ME.senseT>0)&&fs);}
+  if(S.flashHold>0){S.flashHold-=dt;flashA=Math.max(flashA,.96);}else flashA=Math.max(0,flashA-dt*1.65);$('d-flash').style.opacity=flashA.toFixed(3);{const ao=(Math.min(1,flashA*1.5)*.55).toFixed(3);const ae=$('d-after');if(ae.style.opacity!==ao)ae.style.opacity=ao;}{const se=$('d-sense');const fs=FS.some(v=>isFoe(ME,v)&&v.alive&&v.senseT>0);const a=ME.senseT>0?1:fs?.8:0;se.style.opacity=a;se.classList.toggle('bot',!(ME.senseT>0)&&fs);}alertTick(dt);
   vigA=Math.max(0,vigA-dt*1.2);$('d-vig').style.opacity=Math.max(vigA,ME.alive&&ME.hp<30?.35+Math.sin(S.t*6)*.1:0).toFixed(2);
   for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=dt;n.p.y+=dt*1.2;const sc=toScreen(n.p);if(!sc||n.t>.9){if(n.t>.9){n.el.hidden=true;numPool.push(n.el);nums.splice(i,1);}else n.el.style.opacity=0;continue;}
     n.el.style.opacity=String(1-Math.max(0,n.t-.5)/.4);n.el.style.transform=`translate(${sc[0]}px,${sc[1]}px) translate(-50%,-50%) scale(${1+Math.max(0,.15-n.t)*3})`;}

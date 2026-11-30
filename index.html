@@ -5454,7 +5454,7 @@ function rlShift(dx,dz,fn){const keys=Object.keys(M).filter(k=>Array.isArray(M[k
   const seen=new Set();for(const k of keys)for(let i=n0[k];i<M[k].length;i++){const q=M[k][i];if(!q||typeof q!=='object'||q.isObject3D||seen.has(q))continue;seen.add(q);
     if(typeof q.x0==='number'){q.x0+=dx;q.x1+=dx;q.z0+=dz;q.z1+=dz;}if(q.hp&&q.hp.isVector3){q.hp.x+=dx;q.hp.z+=dz;}if(typeof q.rung==='number')q.rung+=q.nx?dx:dz;}}
 /* Railed: a small freight yard (50 x 60 m) split by one live line. Goods shed with its loading dock (and the shop) on the west, engine shed on the east,
-   a footbridge over the line, four walk-through containers; white ladders up to the roofs, fuel drums up there too */
+   a footbridge over the line, four walk-through containers; fast vertical zip lines up to the roofs (30 Nov, were white ladders), fuel drums up there too */
 function railYard(){OPEN_STAIRS=true;const X=RL.X,Z=RL.Z;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
   floor(-140,140,-150,150,'#86a85a','meadow',-.03,7);floor(-X,X,-Z,Z,'#c4beb2','slab',-.005,6);
   // ballast bed under the line runs off both ends of the yard
@@ -5507,10 +5507,9 @@ function railYard(){OPEN_STAIRS=true;const X=RL.X,Z=RL.Z;M.bounds={x0:-X,x1:X,z0
     // the hatch: a yellow-edged opening with rails on three sides, open where the stairs come out
     for(const [a,b,c,d] of [[hx0-.12,hx0,hz0,hz1],[hx1,hx1+.12,hz0,hz1],[hx0-.12,hx1+.12,hz1,hz1+.12]])wcBox(a,b,H+.35,H+1.35,c,d,'#f4c22b');
     for(const [a,b,c,d] of [[hx0,hx1,hz0-.02,hz0+.12]])wcBox(a,b,H+.35,H+.45,c,d,'#f4c22b');
-    for(const [a,b,c,d] of [[x0-.2,x1+.2,z0-.2,z0+.1],[x0-.2,x1+.2,z1-.1,z1+.2],[x0-.2,x0+.1,z0-.2,6.9],[x0-.2,x0+.1,8.1,z1+.2],[x1-.1,x1+.2,z0-.2,z1+.2]])wcBox(a,b,H+.35,H+1.3,c,d,'#8a6a55',{tx:'brick'});
+    for(const [a,b,c,d] of [[x0-.2,x1+.2,z0-.2,z0+.1],[x0-.2,x1+.2,z1-.1,z1+.2],[x0-.2,x0+.1,z0-.2,z1+.2],[x1-.1,x1+.2,z0-.2,z1+.2]])wcBox(a,b,H+.35,H+1.3,c,d,'#8a6a55',{tx:'brick'});/* (30 Nov) no gap in the west parapet now the ladder's gone */
     /* taller stretches of parapet for a bit more cover */
     for(const [a,b,c,d] of [[x1-.1,x1+.2,0,4],[x1-.1,x1+.2,9,13],[-30,-26,z0-.2,z0+.1],[-25,-21,z1-.1,z1+.2],[x0-.2,x0+.1,-4,0]])wcBox(a,b,H+1.3,H+1.85,c,d,'#8a6a55',{tx:'brick'});
-    wLadder(x0-.45,7.5,0,H+.35,1,0);/* white ladder up the outside of the west wall onto the roof */
     /* a steel balcony along the front (26 Nov): 4.6 m up, reached by a flight of open steps from the south. From it a double jump clears the
        parapet onto the roof (the parapet top is 3.3 m above the deck); it's also a half-height spot to shoot from over the yard */
     {const BY=4.6,bx0=x1+.2,bx1=x1+2.4,bz0=-9,bz1=-.5,stl=mat('#3a3d45',null,{metalness:.6,roughness:.4});wcBox(bx0,bx1,BY-.25,BY,bz0,bz1,'#5b6070',{tx:'ribs'});
@@ -5565,11 +5564,10 @@ function railYard(){OPEN_STAIRS=true;const X=RL.X,Z=RL.Z;M.bounds={x0:-X,x1:X,z0
         for(let i=0;i<n;i++)box(x0,y0,za+(i+.5)*w,.1,y1-y0,w-.06,'#bfe6ff',{mat:RL_GLASS,prop:'glass',hp:1,snd:'frost',wood:false,shadow:false});
         for(let i=0;i<=n;i++)deco(B.boxGeo(.16,y1-y0,.12),fm,x0,(y0+y1)/2,za+i*w);deco(B.boxGeo(.18,.12,zb-za),fm,x0,y0+.06,(za+zb)/2);};
       wcBox(x0-.175,x0+.175,5.6,H,z0,z1,col,{tx:'ribs'});gz(z0,-4,0,5.6);gz(0,7,0,5.6);gz(11,z1,0,5.6);gz(-4,0,3.4,5.6);gz(7,11,3.4,5.6);}
-    /* a steel balcony along the front (26 Nov), 5 m up, open steps up to it from the south: double jump from it over the parapet onto the roof */
+    /* a steel balcony along the front (26 Nov), 5 m up. Its steps were taken out (Pete, 30 Nov): you drop onto it from the roof */
     {const BY=5,bx0=x0-2.4,bx1=x0-.2,bz0=-7.5,bz1=-.5,stl=mat('#3a3d45',null,{metalness:.6,roughness:.4});wcBox(bx0,bx1,BY-.25,BY,bz0,bz1,'#5b6070',{tx:'ribs'});
       for(const [a,b,c,d] of [[bx0,bx0+.08,bz0,bz1],[bx0,bx1,bz1-.08,bz1]])box((a+b)/2,BY,(c+d)/2,b-a,1,d-c,'#3a3d45',{mat:stl,edges:false});
-      for(let z=bz0+1;z<bz1;z+=2.5)deco(B.boxGeo(.14,BY-.25,.14),stl,bx0+.2,(BY-.25)/2,z);
-      wcStairs(bz0-7.7,1,bx0,bx1,0,BY,14,.55,'#5b6070',true);}
+      for(let z=bz0+1;z<bz1;z+=2.5)deco(B.boxGeo(.14,BY-.25,.14),stl,bx0+.2,(BY-.25)/2,z);}
     wcWall('z',x1,z0,z1,0,H,[{c:7,w:3.6,y0:0,y1:3.4},{c:11.2,w:3,y0:4.6,y1:6}],col,{tx:'ribs'},.35);
     wcBox(x0-.3,x1+.3,H,H+.35,z0-.3,4,'#3a3d45');floor(x0,x1,z0,4,'#6a6f79','felt',H+.36,3);rlGlass(x0-.3,x1+.3,4,z1+.3,H+.35,4,3);
     for(const [a,b,c,d] of [[x0-.3,x1+.3,z0-.3,z0],[x0-.3,x1+.3,z1,z1+.3],[x0-.3,x0,z0-.3,z1+.3],[x1,x1+.3,z0-.3,1.5],[x1,x1+.3,3.4,z1+.3]])wcBox(a,b,H+.35,H+1.25,c,d,'#9aa0a8');
@@ -5665,17 +5663,16 @@ function railYard(){OPEN_STAIRS=true;const X=RL.X,Z=RL.Z;M.bounds={x0:-X,x1:X,z0
       for(const [px,pz] of [[x1-.55,z0+.55],[x1-.55,z1-.55],[x0+.7,z1-.55],[x0+.7,z0+.55]]){const G=new THREE.Group();M.group.add(G);const pot=new THREE.Mesh(new THREE.CylinderGeometry(.28,.22,.55,16),mat('#f2f1ec',null,{roughness:.5}));pot.position.set(px,.275,pz);pot.castShadow=true;G.add(pot);
         for(let k=0;k<7;k++){const a=k/7*Math.PI*2,l=new THREE.Mesh(new THREE.ConeGeometry(.12,.8,6),mat('#2e7d3a',null,{roughness:.7}));l.position.set(px+Math.cos(a)*.12,.85,pz+Math.sin(a)*.12);l.rotation.z=Math.cos(a)*.35;l.rotation.x=-Math.sin(a)*.35;G.add(l);}
         brk(G,px-.28,px+.28,0,1.2,pz-.28,pz+.28,25,['#2e7d3a','#3f8f3a','#f2f1ec','#7a4c2a'],{prop:'bush',snd:'bush',n:20});}}
-    // white ladder up the east wall to the roof, through the gap in the rail; fuel drums up top
-    wLadder(x1+.45,2.45,0,H+.35,-1,0);rlDrum(x0+1.3,H+.35,-6.6);rlDrum(x0+2.1,H+.35,-6.9);rlDrum(x1-1.4,H+.35,-6.4);
+    // fuel drums up top (the zip line up the east wall, through the gap in the rail, is added after the sheds)
+    rlDrum(x0+1.3,H+.35,-6.6);rlDrum(x0+2.1,H+.35,-6.9);rlDrum(x1-1.4,H+.35,-6.4);
     rlSign('ENGINE SHED','#1c1d22','#ffd23f',{stripe:'#f4c22b'},9,.9,x0-.2,6.1,3,-Math.PI/2,'#ffd27a');}
   });
-  // footbridge over the line: white ladders up the piers at both ends
+  // footbridge over the line: a zip line up to each end (30 Nov, were white ladders up the piers)
   {const z=-20,y=7.6;wcBox(-6,6,y-.3,y,z-1.75,z+1.75,'#5b6070',{tx:'rock'});for(const s of [-1,1]){wcBox(-6,6,y,y+1.2,z+s*1.7-.05,z+s*1.7+.05,'#9aa0a8');box(0,y+1.1,z+s*1.7,12,.1,.14,'#f4c22b',{solid:false,edges:false});}
-    for(const x of [-5.6,5.6])wcBox(x-.4,x+.4,0,y-.3,z-.4,z+.4,'#5b6070');
-    wLadder(-6.25,z,0,y,1,0);wLadder(6.25,z,0,y,-1,0);}
+    for(const x of [-5.6,5.6])wcBox(x-.4,x+.4,0,y-.3,z-.4,z+.4,'#5b6070');}
   /* STACKED PERCHES (25 Nov; replaced four walk-through containers you got stuck manoeuvring round and hardly used). In the south-west and north-east
      corners of the open yard: a long walk-through container on the ground (both ends wide open, no swung door leaves to snag on) with a short one
-     stacked crosswise on its far end as a covered nest, open towards the line and at one end; a white ladder up the yard side onto the lower roof,
+     stacked crosswise on its far end as a covered nest, open towards the line and at one end; a zip line up the yard side onto the lower roof (30 Nov, was a white ladder),
      a sandbag wall along its edge. In the other two corners a short closed container as plain cover */
   {const RIB={tx:'ribs'},H=3.4,tH=2.7,cast=mat('#2b2d33');
     for(const sg of [1,-1]){const x=sg*-13,z=sg*-20,L=12,W=3.4,t=.15,col=sg>0?'#e8463a':'#2f7fe0',col2=sg>0?'#f4c22b':'#3bb54a';
@@ -5687,9 +5684,34 @@ function railYard(){OPEN_STAIRS=true;const X=RL.X,Z=RL.Z;M.bounds={x0:-X,x1:X,z0
       box(nx-sg*1.6,H,z,.15,tH,6,col2,RIB);for(const e of [-1,1])box(nx+sg*1.6,H,z+e*2.4,.15,tH,1.2,col2,RIB);
       box(nx,H,z-sg*2.92,3.4,tH,.15,col2,RIB);box(nx,H+tH-.15,z,3.4,.15,6,col2,RIB);
       box(x+sg*3.5,H,z+sg*1.4,4,.9,.6,'#b7a47c',{tx:'rock',edges:false});/* sandbags along the yard-side edge of the lower roof */
-      wLadder(x+sg*1.5,z+sg*1.95,0,H,0,-sg);
       /* plain cover in the other corner of this end */
       box(sg*26,0,sg*-20,6,2.6,2.5,sg>0?'#3bb54a':'#f4c22b',RIB);}}
+  /* FAST VERTICAL ZIP LINES in place of every ladder (Pete, 30 Nov), like the Valley's lift ziplines: a 2.8 m hazard-striped pad at the foot and one
+     on top, a steel post on top with a jib reaching out over the foot pad, the cable dropping from the jib's pulley to a handle. Stand on the pad 1 s:
+     you shoot straight up, cross in over the edge (high enough to clear the parapet or rail) and drop onto the top pad, or the reverse; jump to let go.
+     Bots ride them both ways. Built here in yard coordinates (rlShift doesn't move zip lines) */
+  {M.zips=M.zips||[];const cabM=new THREE.MeshStandardMaterial({color:'#8a8f95',metalness:.55,roughness:.45,transparent:true,opacity:.72}),stl=mat('#2c3036',null,{metalness:.5,roughness:.4}),yel=mat('#ffe14d');
+    const hz=canvasTex(64,64,(g,w,h)=>{for(let i=-4;i<8;i++){g.fillStyle=i%2?'#1c1d22':'#ffe14d';g.beginPath();g.moveTo(i*12,0);g.lineTo(i*12+12,0);g.lineTo(i*12+12-h,h);g.lineTo(i*12-h,h);g.closePath();g.fill();}});
+    const zs=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#ffe14d';g.fillRect(0,0,w,h);g.fillStyle='#1c1d22';g.font='bold 38px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ZIP',w/2,h/2+2);});
+    const beam=(a,b,r,m,cyl)=>{const d=new V3(b.x-a.x,b.y-a.y,b.z-a.z),l=d.length(),o=new THREE.Mesh(cyl?new THREE.CylinderGeometry(r,r,l,6):new THREE.BoxGeometry(r,l,r),m);o.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);o.quaternion.setFromUnitVectors(new V3(0,1,0),d.normalize());M.group.add(o);return o;};
+    /* F: the foot pad, T: the top pad, E: where the post stands on top, clr: how far above the top the rider's feet cross over */
+    const vzip=(F,T,E,clr)=>{const dx=T.x-F.x,dz=T.z-F.z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,Hy=T.y+clr+ZIP_HANG;
+      const p0={x:F.x,y:F.y+ZIP_HANG,z:F.z},p2={x:T.x,y:T.y+ZIP_HANG+.05,z:T.z},l1=Hy-p0.y,l3=Hy-p2.y,len=l1+dl+l3;
+      const L={A:p0,B:p2,len,s0:0,sag:0,ux,uz,v:14,vert:1,a:{x:F.x,y:F.y,z:F.z},b:{x:T.x,y:T.y,z:T.z},
+        at(s){const d=s*len;if(d<=l1)return{x:F.x,y:p0.y+d,z:F.z};if(d<=l1+dl){const k=(d-l1)/dl;return{x:F.x+dx*k,y:Hy,z:F.z+dz*k};}return{x:T.x,y:Hy-(d-l1-dl),z:T.z};}};M.zips.push(L);
+      for(const P of [F,T]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:hz}));pd.rotation.x=-Math.PI/2;pd.position.set(P.x,P.y+.04,P.z);pd.userData.dyn=1;M.group.add(pd);}
+      const jx=F.x-E.x,jz=F.z-E.z,jl=Math.hypot(jx,jz),jux=jx/jl,juz=jz/jl;
+      beam({x:E.x,y:T.y-.2,z:E.z},{x:E.x,y:Hy+.45,z:E.z},.24,stl);collider(E.x-.12,E.x+.12,T.y,T.y+9,E.z-.12,E.z+.12);/* nobody stands on the post */const cap=deco(new THREE.BoxGeometry(.32,.1,.32),yel,E.x,Hy+.5,E.z);cap.castShadow=false;
+      beam({x:E.x+jux*.12,y:Hy+.3,z:E.z+juz*.12},{x:F.x+jux*.35,y:Hy+.3,z:F.z+juz*.35},.18,stl);beam({x:E.x,y:T.y+1.9,z:E.z},{x:E.x+jux*2.4,y:Hy+.22,z:E.z+juz*2.4},.12,stl);
+      const pl=deco(new THREE.CylinderGeometry(.17,.17,.08,14),yel,F.x,Hy+.08,F.z);pl.quaternion.setFromUnitVectors(new V3(0,1,0),new V3(-juz,0,jux));pl.castShadow=false;
+      for(const [a,b] of [[{x:F.x,y:p0.y,z:F.z},{x:F.x,y:Hy,z:F.z}],[{x:F.x,y:Hy,z:F.z},{x:E.x,y:Hy+.05,z:E.z}]]){const c=beam(a,b,.022,cabM,1);c.castShadow=false;c.userData.dyn=1;}
+      {const hb=beam({x:F.x-uz*.25,y:p0.y-.34,z:F.z+ux*.25},{x:F.x+uz*.25,y:p0.y-.34,z:F.z-ux*.25},.025,mat('#ff4fd8'),1);hb.castShadow=false;const st=beam({x:F.x,y:p0.y,z:F.z},{x:F.x,y:p0.y-.34,z:F.z},.03,stl);st.castShadow=false;}
+      const sa=Math.atan2(jux,juz);for(const fz of [-1,1]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(.55,.27),new THREE.MeshBasicMaterial({map:zs}));sg.position.set(E.x+jux*fz*.125,T.y+1.25,E.z+juz*fz*.125);sg.rotation.y=fz>0?sa:sa+Math.PI;M.group.add(sg);}
+      M.navWarps=(M.navWarps||[]).concat([{a:[F.x,F.y,F.z],b:[T.x,T.y,T.z],t:[F.x,F.z],c:2,zip:L,dir:1},{a:[T.x,T.y,T.z],b:[F.x,F.y,F.z],t:[T.x,T.z],c:2,zip:L,dir:-1}]);};
+    vzip({x:-30.6,y:0,z:-2.5},{x:-27,y:6.95,z:-2.5},{x:-25.15,z:-2.5},1.9);/* the goods shed, up its west wall (over the tall stretch of parapet) */
+    vzip({x:32.6,y:0,z:2.45},{x:29,y:7.35,z:2.45},{x:27.15,z:2.45},1.3);/* the engine shed, up its east wall through the gap in the rail */
+    for(const s of [-1,1])vzip({x:s*4.6,y:0,z:-23.2},{x:s*4.6,y:7.6,z:-20},{x:s*4.6,z:-18.5},1.6);/* each end of the footbridge, from the fence side */
+    for(const sg of [1,-1])vzip({x:sg*-12.9,y:0,z:sg*-16.6},{x:sg*-12.9,y:3.4,z:sg*-19.7},{x:sg*-12.9,z:sg*-21.3},1.1);/* the stacked perches, from the yard side */}
   // fuel drums on the ground (they blow up)
   for(const [x,z] of [[-23.6,-20],[-22.9,-20.3],[23.6,20],[22.9,20.3]])rlDrum(x,0,z);
   // painted walkway lines and a few stains on the yard
@@ -11108,7 +11130,7 @@ function makeThumb(id,force){if(!force&&thumbs[id]&&!thumbsPartial.has(id))retur
 /* menu map pictures: a hero shot of each map, rendered off-screen at a fixed high setting (2x supersampled, sharp shadows) so they look the same on every device.
    HERO_CAM = [x, y, z offsets as fractions of the map size from its centre, field of view]; maps not listed use the default three-quarter view */
 /* bump a map's number whenever its layout or look changes, so players never see its old menu picture after a publish (25 Nov) */
-const MAP_LOOK={valley:3,house:2,wreck:4,rail:4,arena:2,lagoon:4,skyhigh:3,street:2};
+const MAP_LOOK={valley:3,house:2,wreck:4,rail:5,arena:2,lagoon:4,skyhigh:3,street:2};
 const HERO_CAM={valley:[-.5,.4,.5,38],arena:[-.42,.2,.1,40],rail:[-.55,.3,.55,36],wreck:[.6,.32,-.5,36],lagoon:[-.55,.28,.55,36],street:[-.62,.36,.62,34]},HERO_DEF=[-.6,.34,.6,35];
 function shootThumb(id,keep,o){const b=M.bounds,c=M.center,r=Math.max(b.x1-b.x0,b.z1-b.z0),hc=HERO_CAM[id]||HERO_DEF;
   /* square pictures (the map picker tiles are square): the old 16:9 shot's width is kept by widening the field of view, so the square shows the same width plus more of the map above and below */

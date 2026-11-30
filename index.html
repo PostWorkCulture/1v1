@@ -6556,7 +6556,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
       const sl=Math.abs(hAt(x+.6,z)-hAt(x-.6,z))+Math.abs(hAt(x,z+.6)-hAt(x,z-.6));if(sl>.9)c.lerp(rockG,ss(.9,1.8,sl)*.55);
       if(x>8&&z<-24+(fbm(x/4,z/4)-.5)*3&&h>.3){c.lerp(sand,.92);sm=1;}
       const td=trailD(x,z)+(fbm(x/2,z/2)-.5)*.9;if(td<1.5){const k2=ss(1.5,.6,td);c.lerp(dirt,k2*.85);sm=Math.max(sm,k2*.8);}
-      const e=-sdR(x,z,-X,X,-Z,Z)+(fbm(x/3,z/3)-.5)*2.2;if(e<3.5){const k2=ss(3.5,.5,e);c.lerp(grav,k2*.75);sm=Math.max(sm,k2);}
+      const e=-sdR(x,z,-X,X,-Z,Z)+(fbm(x/3,z/3)-.5)*2.2;if(e<3.5){const k2=ss(3.5,.5,e),pn=fbm(x/5+11,z/5);if(pn<.5){c.lerp(pn<.36?dirt:grav,k2*.75);sm=Math.max(sm,k2);}}/* (30 Nov) the cliff foot: gravel scree in patches, with grass and bare earth between */
       if(h<.05){const k2=ss(.05,-.15,h);c.lerp(sand,k2*.85);sm=Math.max(sm,k2);}if(h<WY+.05){c.copy(wet).lerp(deep,ss(WY,-1.3,h));sm=1;}
       if(Math.abs(x)>62||Math.abs(z)>52){c.lerp(sand,ss(-.5,-1.8,h));sm=Math.max(sm,ss(-.5,-1.8,h));}
       C[k*3]=c.r;C[k*3+1]=c.g;C[k*3+2]=c.b;SM[k]=sm;}
@@ -6615,7 +6615,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
     for(let r=0;r<rs.length-1;r++)for(let k=0;k<N;k++){const k2=(k+1)%N,a=rs[r][k],c=rs[r][k2],e=rs[r+1][k],f=rs[r+1][k2];tri(a,e,c);tri(c,e,f);}
     const T=rs[rs.length-1];for(let k=1;k<N-1;k++)tri(T[0],T[k+1],T[k]);
     const g=new THREE.BufferGeometry();const p=new Float32Array(pos);
-    const ym=(y0+top)/2,cr=Math.cos(yaw),sr=Math.sin(yaw),ct=Math.cos(o.tilt||0),st=Math.sin(o.tilt||0);for(let i=0;i<p.length;i+=3){let lx=p[i],y=p[i+1]-ym,lz=p[i+2];if(o.tilt){const z2=lz*ct-y*st;y=lz*st+y*ct;lz=z2;}p[i]=cx+lx*cr-lz*sr;p[i+1]=ym+y;p[i+2]=cz+lx*sr+lz*cr;}
+    const ym=o.piv??(y0+top)/2,cr=Math.cos(yaw),sr=Math.sin(yaw),ct=Math.cos(o.tilt||0),st=Math.sin(o.tilt||0);for(let i=0;i<p.length;i+=3){let lx=p[i],y=p[i+1]-ym,lz=p[i+2];if(o.tilt){const z2=lz*ct-y*st;y=lz*st+y*ct;lz=z2;}p[i]=cx+lx*cr-lz*sr;p[i+1]=ym+y;p[i+2]=cz+lx*sr+lz*cr;}
     g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();
     const nn=g.attributes.normal,uv=new Float32Array(p.length/3*2);for(let i=0;i<p.length/3;i++){const ny=Math.abs(nn.getY(i)),x=p[i*3],y=p[i*3+1],z=p[i*3+2];if(ny>.7){uv[i*2]=x/4;uv[i*2+1]=z/4;}else{const nx=nn.getX(i),nz=nn.getZ(i);uv[i*2]=(Math.abs(nx)>Math.abs(nz)?z*Math.sign(nx):-x*Math.sign(nz))/4;uv[i*2+1]=y/4;}}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
     const m=new THREE.Mesh(g,o.mat||RM[Math.floor(R()*RM.length)]);m.castShadow=true;m.receiveShadow=true;M.group.add(m);
@@ -6623,7 +6623,9 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
       const cross=(ins,yb,yt)=>{const iw=w/2-ins-sx,id=d/2-ins-sz;collider(cx-iw,cx+iw,yb,yt,cz-id+zA,cz+id-zB);collider(cx-iw+xA,cx+iw-xB,yb,yt,cz-id,cz+id);};
       cross(.3,y0,top);{const iw=w/2-.3-sx,id=d/2-.3-sz;collider(cx-iw+xA/2,cx+iw-xB/2,y0,top,cz-id+zA/2,cz+id-zB/2);}
       if(b>0)for(const f of [.2,.45,.7]){const fi=f<=.45?-b+.55*b*(f/.45):-.45*b+(.12+.45*b)*Math.min(1,(f-.45)/Math.max(.05,(tp-g0)/Hv-.45));const ins=fi+.3;if(ins<.27)cross(ins,y0,g0+Hv*f);}}
-    if(!o.nokeep)keep(cx,cz,Math.max(w,d)/2+1+b);return {x:cx,z:cz,y:top};};
+    if(!o.nokeep)keep(cx,cz,Math.max(w,d)/2+1+b);
+    /* at(lx,y,lz): a point given in the slab's own frame, turned and leant the way the slab is (for grass caps and trees on a leaning cliff rock) */
+    return {x:cx,z:cz,y:top,ym,yaw,tilt:o.tilt||0,w,d,at(lx,y,lz){let yy=y-ym;if(o.tilt){const z2=lz*ct-yy*st;yy=lz*st+yy*ct;lz=z2;}return {x:cx+lx*cr-lz*sr,y:ym+yy,z:cz+lx*sr+lz*cr};}};};
   /* broken slabs tilted up on the outer top edge of a sheer face: 2-3 pieces of different size, height and lean with gaps, one wedged low (breaks a flat skyline; each solid inside) */
   const crest=(x,z,len,alongX,top,rot,tilt)=>{const n=len>3.2?3:2;let a=-len/2;for(let k=0;k<n;k++){const pl=Math.max(1.1,Math.min(2.2,(len-(n-1)*.35)/n*(.8+R()*.4))),c=a+pl/2;a+=pl+.2+R()*.3;if(c+pl/2>len/2+.4)break;
       const th=.6+R()*.8,up=k===1?.35+R()*.25:.55+R()*.5,px=x+(alongX?c:(R()-.5)*.3),pz=z+(alongX?(R()-.5)*.3:c),tl=(k%2?-1:1)*(Math.abs(tilt)*(.7+R()*.5)),ro=rot+(R()-.5)*.3;
@@ -6640,15 +6642,35 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
   const g=(x,z)=>Math.max(0,hAt(x,z));
   /* ---------- the cliff ring: heaped rock in three rows that step back and up (front heap 4-9 m, middle 8-15 m, back 14-30 m leaning 10-25 degrees),
        a ragged skyline with notches, boulders on top and scree at the foot. It all stands outside the edge (you can't reach it), so it turns and leans freely ---------- */
+  /* (Pete, 30 Nov: less dull grey round the edge) the cliff rock comes in bands of colour that alternate along the ring and between the rows (grey, sandstone, warm taupe, slate, lichen sage);
+     many tops carry a grass cap with pines and bushes; wooden lookout platforms on stilts stand in gaps in the front rows (PLAT: side, along, deck height, roof / ladder), pairs joined by a rope walkway */
+  const crag=c=>new THREE.MeshStandardMaterial({color:c,map:TX.crag,bumpMap:TX.crag,bumpScale:.06,roughness:.93,flatShading:true});
+  const RB=[['#b7b8b4','#a6a7a3','#9b9c98'],['#cdb48c','#c0a57d','#d6c29e'],['#ad9c86','#b9a891','#a08f79'],['#8e9397','#80868b','#9ba1a6'],['#a7ae96','#99a188','#b3baa2']].map(b=>b.map(crag));
+  const bandM=(ax,sg,pos,row)=>{const q=ss(.22,.78,vn(pos/14+(ax*2+(sg>0?1:0))*17.3,row*2.7+.5)),b=RB[Math.min(RB.length-1,Math.floor(q*RB.length))];return b[Math.floor(R()*b.length)];};
+  const GRM=['#6f9b44','#7ea84c','#628f3d'].map(c=>new THREE.MeshStandardMaterial({color:c,map:TX.meadow,roughness:.95,flatShading:true}));
+  const pineG={t:new THREE.CylinderGeometry(.1,.16,1.2,6).translate(0,.6,0),c:[0,1,2].map(i=>new THREE.ConeGeometry(1.1-i*.28,1.5-i*.15,7).translate(0,1.3+i*.85,0))};
+  const PNM=['#2f6b34','#3c7d3b','#2a5c30'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true})),TRM=mat('#6b4426');
+  const pine=(x,y,z,s)=>{const m=PNM[Math.floor(R()*PNM.length)],ry=R()*6.3;const t=deco(pineG.t,TRM,x,y,z,ry);t.scale.setScalar(s);t.castShadow=false;for(const gq of pineG.c){const o=deco(gq,m,x,y,z,ry);o.scale.setScalar(s);}};
+  const bushG=new THREE.IcosahedronGeometry(1,0),BSM=['#4f8a34','#5e9a3c','#6aa84a','#46802f'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true}));
+  const bush=(x,y,z,r)=>{const m=BSM[Math.floor(R()*BSM.length)];for(let k=0;k<3;k++){const o=deco(bushG,m,x+(R()-.5)*r*1.2,y+r*.3,z+(R()-.5)*r*1.2);o.scale.set(r*(.8+R()*.4),r*(.55+R()*.3),r*(.8+R()*.4));o.rotation.set(R(),R()*6,R());o.castShadow=false;}};
+  /* a grass cap on a cliff rock (same turn and lean as the rock), pines and bushes on it */
+  const dress=(c,row)=>{if(R()>[.6,.5,.4][row])return false;chunk(c.x,c.z,c.w*.9,c.d*.9,c.y+.3,c.y-.55,{nocol:1,nokeep:1,rot:c.yaw,tilt:c.tilt,piv:c.ym,mat:GRM[Math.floor(R()*GRM.length)]});
+    const top=c.y+.26,nP=R()<[.65,.45,.2][row]?1+Math.floor(R()*(row?2:3)):0;for(let k=0;k<nP;k++){const p=c.at((R()-.5)*c.w*.55,top,(R()-.5)*c.d*.55);pine(p.x,p.y-.1,p.z,(row?.9:1.4)+R()*(row?.8:1.2));}
+    const nB=1+Math.floor(R()*3);for(let k=0;k<nB;k++){const e=R()<.5,sx=R()<.5?-1:1,p=c.at(e?sx*c.w*.36:(R()-.5)*c.w*.7,top,e?(R()-.5)*c.d*.7:sx*c.d*.36);bush(p.x,p.y,p.z,.5+R()*.6);}return true;};
+  const PLAT=[[1,-1,10,8.6],[1,-1,19,8.6],[1,-1,-50,7,'roof'],[1,1,20,8,'roof'],[1,1,-40,7],[1,1,-31,7],[0,-1,-16,8],[0,-1,-7,8],[0,-1,36,6.5,'roof'],[0,1,-30,8,'roof'],[0,1,38,7,'lad']],PW=4.2,PD=3,POFF=4.6;
+  const platSpan=(ax,sg)=>{const ps=PLAT.filter(p=>p[0]===ax&&p[1]===sg).map(p=>p[2]).sort((a,b)=>a-b),r=ps.map(a=>[a-PW/2-1.6,a+PW/2+1.6]);for(let i=1;i<ps.length;i++)if(ps[i]-ps[i-1]<10)r.push([ps[i-1],ps[i]]);return r;};
   const ringSeg=(ax,sg)=>{const L=(ax?X:Z)+18,at=ax?Z:X,P=(off,al)=>ax?[al,sg*(at+off)]:[sg*(at+off),al];
     const skip=pos=>ax&&sg<0&&Math.abs(pos+30)<7.5?'falls':!ax&&sg>0&&Math.abs(pos-15)<7?'cave':null;
+    const spans=platSpan(ax,sg),byPlat=(pos,hw)=>spans.some(([a,b])=>pos+hw>a&&pos-hw<b);
     const rot=()=>(R()-.5)*.6,lean=a=>(R()<.5?-1:1)*a;
     for(let a=-L;a<L;){const s=8+R()*6,pos=a+s/2;a+=s*.72;const sk=skip(pos),notch=R()<.14;const w=s+2,d=8+R()*4,[x,z]=P(15+R()*3,pos);
-      chunk(x,z,ax?w:d,ax?d:w,sk==='falls'?18:notch?13+R()*3:17+R()*13,null,{nocol:1,nokeep:1,rot:rot(),tilt:lean(.17+R()*.27)});}
-    for(let a=-L;a<L;){const s=6+R()*4,pos=a+s/2;a+=s*.75;if(skip(pos))continue;const w=s+1,d=6+R()*3,[x,z]=P(9+R()*2,pos);const top=8+R()*7;
-      const fr=chunk(x,z,ax?w:d,ax?d:w,top,null,{nocol:1,nokeep:1,rot:rot(),tilt:lean(.1+R()*.2)});if(R()<.5)boulder(x,z,1.8+R()*1.8,{y:fr.y-.2,nocol:1,sink:.3});}
-    for(let a=-L;a<L;){const s=4+R()*3,pos=a+s/2;a+=s*.8;if(skip(pos))continue;const w=s,d=3.5+R()*2.5,H=4+R()*5,ro=R()*6.283,tl=lean(R()*.25),ext=Math.hypot(w/2,d/2)+H/2*Math.abs(Math.sin(tl))+.3,[x,z]=P(ext+R()*.6,pos);
-      const fr=chunk(x,z,ax?w:d,ax?d:w,g(x,z)+H,null,{nocol:1,nokeep:1,rot:ro,tilt:tl});if(R()<.45)boulder(x,z,1.2+R()*1.3,{y:fr.y-.3,nocol:1,sink:.3});
+      const c=chunk(x,z,ax?w:d,ax?d:w,sk==='falls'?18:notch?18+R()*4:24+R()*16,null,{nocol:1,nokeep:1,rot:rot(),tilt:lean(.17+R()*.27),mat:bandM(ax,sg,pos,0)});if(!sk)dress(c,0);}/* (Pete, 30 Nov: bigger rocks for a sense of exploring) the back row 24-40 m (was 17-30), the middle 11-20 m (was 8-15), the front heap 5.5-12 m (was 4-9) */
+    for(let a=-L;a<L;){const s=6+R()*4,pos=a+s/2;a+=s*.75;if(skip(pos))continue;const w=s+1,d=6+R()*3,bp=byPlat(pos,w/2),[x,z]=P((bp?13:9)+R()*2,pos);const top=11+R()*9;/* behind a platform the rock stands further back and upright */
+      const fr=chunk(x,z,ax?w:d,ax?d:w,top,null,{nocol:1,nokeep:1,rot:bp?0:rot(),tilt:bp?0:lean(.1+R()*.2),mat:bandM(ax,sg,pos,1)});if(!dress(fr,1)&&R()<.5)boulder(x,z,1.8+R()*1.8,{y:fr.y-.2,nocol:1,sink:.3});}
+    for(let a=-L;a<L;){const s=4+R()*3,pos=a+s/2;a+=s*.8;if(skip(pos))continue;const w=s,d=3.5+R()*2.5;if(byPlat(pos,w/2)){const [bx,bz]=P(1.2+R(),pos);boulder(bx,bz,.6+R()*.6,{nocol:1,sink:.2});continue;}
+      const H=5.5+R()*6.5,ro=R()*6.283,tl=lean(R()*.25),ext=Math.hypot(w/2,d/2)+H/2*Math.abs(Math.sin(tl))+.3,[x,z]=P(ext+R()*.6,pos);
+      const fr=chunk(x,z,ax?w:d,ax?d:w,g(x,z)+H,null,{nocol:1,nokeep:1,rot:ro,tilt:tl,mat:bandM(ax,sg,pos,2)});if(!dress(fr,2)&&R()<.45)boulder(x,z,1.2+R()*1.3,{y:fr.y-.3,nocol:1,sink:.3});
+      if(R()<.4){const [bx,bz]=P(-.4+R()*1.4,pos+(R()-.5)*s);bush(bx,hAt(bx,bz)-.15,bz,.45+R()*.4);}/* a bush at the cliff foot now and then */
       for(let k=0;k<2;k++){const r=.5+R()*1.1,[bx,bz]=P(r+.25+R()*.5,pos+(R()-.5)*s);boulder(bx,bz,r,{nocol:1,sink:.2});}}};
   for(const [ax,sg] of [[1,-1],[1,1],[0,-1],[0,1]])ringSeg(ax,sg);
   chunk(-30,-53.6,11,6,WY+13.4,null,{nocol:1,nokeep:1});/* the lip the waterfall pours over */
@@ -6685,21 +6707,26 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
   // the east crag (6.6 m): a leaning slab from the west up to the low mass, a ledge to the top; a low rock behind as cover
   {chunk(47.5,-15,8,7,6.6);crest(50.8,-15.6,4,false,6.6,.2,.28);crest(47.8,-17.9,3.4,true,6.6,-.22,-.26);chunk(41.5,-11,5,5,3.6);chunk(43.2,-14.6,3,3,5.1);chunk(51,-9.5,4,4,2.2);ramp('x',33,39.2,-11,3,g(33,-11),3.6);boulder(46,-19.6,1.1);boulder(52.6,-13,.9);F.east={x:46,y:6.6,z:-13.6};}
   // the south crags (5.2 m): ledges up the west side and the east side, a low overhang held up by a rock at each end
-  {chunk(-5,37.5,8.5,6.5,5.2);crest(-5.6,40.1,5,true,5.2,.18,.3);crest(-6.8,34.7,4,true,5.2,.16,-.28);crest(-8.6,37.2,3,false,5.2,-.2,-.24);chunk(-11.5,36.8,5,5,3.4);chunk(-15,32.8,3.4,3,1.7);chunk(-12,30.5,5,3.2,3.4,2.4);chunk(-10,30.5,1.8,1.8,2.45);chunk(.3,33.6,3,3,3.6);chunk(2.2,30.6,2.6,2.6,1.8);boulder(-2,41.8,1.1);boulder(-8.8,41.5,.9);F.south={x:-2.6,y:5.2,z:36.6};}
+  {chunk(-5,37.5,8.5,6.5,5.2);crest(-5.6,40.1,5,true,5.2,.18,.3);crest(-6.8,34.7,4,true,5.2,.16,-.28);crest(-8.6,37.2,3,false,5.2,-.2,-.24);chunk(-11.5,36.8,5,5,3.4);chunk(-15,32.8,3.4,3,1.7);chunk(-12,30.5,5,3.2,3.4,2.4);chunk(-10,30.5,1.8,1.8,2.45);chunk(.3,33.6,3,3,3.6);chunk(2.2,30.6,2.6,2.6,1.8);chunk(-.4,41.2,4,4.2,6.9);/* (30 Nov) a tower at the back, a jump up from the top */boulder(2.6,44.8,1.1);boulder(-8.8,41.5,.9);F.south={x:-2.6,y:5.2,z:36.6};}
   // the NE rocks behind the village (on the 1.6 m terrace)
-  {chunk(55,-44.5,7.5,6.5,6.6);crest(55.4,-47.1,4.4,true,6.6,-.2,-.3);crest(58.1,-43.8,3,false,6.6,.2,.26);chunk(50.5,-39.5,4.5,4.5,4.9);chunk(48,-35.6,3.2,3,3.3);boulder(57.5,-39,1);F.ne={x:54,y:6.6,z:-43.2};}
+  {chunk(55,-44.5,7.5,6.5,6.6);crest(55.4,-47.1,4.4,true,6.6,-.2,-.3);crest(58.1,-43.8,3,false,6.6,.2,.26);chunk(51.5,-39.5,6.5,4.5,4.9);/* (30 Nov) widened east so it meets the main mass along an edge (bots couldn't find the jump at the corner) */chunk(48,-35.6,3.2,3,3.3);chunk(51.4,-45.6,4.6,4.4,8.4);/* (30 Nov) a tower at the back, a lift zipline up its west face */boulder(57.5,-39,1);F.ne={x:54,y:6.6,z:-43.2};}
   // the west rocks on the rise
-  {const t3=g(-38.2,19.4)+1.7;chunk(-38.2,19.4,3,3,t3);chunk(-40.8,22.6,4.6,4.2,t3+1.6);chunk(-46,25.8,7.5,6.5,t3+3.3);crest(-49.1,25.6,4,false,t3+3.3,.2,-.28);crest(-46.6,28.5,3.4,true,t3+3.3,-.2,.26);boulder(-42,29.6,1);F.west={x:-45,y:t3+3.3,z:25.5};}
+  {const t3=g(-38.2,19.4)+1.7;chunk(-38.2,19.4,3,3,t3);chunk(-40.8,22.6,4.6,4.2,t3+1.6);chunk(-46,25.8,7.5,6.5,t3+3.3);crest(-49.1,25.6,4,false,t3+3.3,.2,-.28);crest(-46.6,28.5,3.4,true,t3+3.3,-.2,.26);chunk(-49.2,21.8,4.6,4.4,t3+5.1);/* (30 Nov) a tower at the back, a lift zipline up its west face */boulder(-42,29.6,1);F.west={x:-45,y:t3+3.3,z:25.5};}
   // the lookout on the hill, and the lakeside rocks (they also break the Crown's view of the south meadow)
   {const k=g(27.5,34.6);chunk(27.5,34.6,5.5,4.5,k+1.8);crest(30.1,35.2,2.6,false,k+1.8,.2,.26);chunk(31,32.2,2.8,2.6,g(31,32.2)+.9);chunk(25,37,3,2.6,g(25,37)+1);F.look={x:27.3,y:k+1.8,z:34.4};
-    const l=g(12,27);chunk(12,27,6.5,5.5,l+3.5);crest(11.6,29.4,3.6,true,l+3.5,.2,.28);chunk(8,28,3,2.8,l+1.8);chunk(9.6,24.2,2.8,2.4,l+1.1);boulder(15.8,24.5,.9);F.lake={x:12.5,y:l+3.5,z:26.5};}
-  // low rock groups out in the open: cover, and a jump or two up
-  for(const [x,z,parts] of [[-33,-19,[[0,0,5,4,1.6],[2.5,1.5,3,3,2.9],[-2,-2.5,2.6,2.4,1]]],[37,4,[[0,0,4.6,4,1.7],[2.5,1.8,3,3,3.1],[-2,2,2.4,2.2,1.1]]],[-31,28,[[0,0,5,4.4,1.7],[2.2,2,3,2.8,3.2],[-2.2,2.2,2.6,2.4,1]]]])
-    for(const [dx,dz,w,d,h] of parts)chunk(x+dx,z+dz,w,d,g(x+dx,z+dz)+h);
+    const l=g(12,27);chunk(12,27,6.5,5.5,l+3.5);crest(11.6,29.4,3.6,true,l+3.5,.2,.28);chunk(8,28,3,2.8,l+1.8);chunk(9.6,24.2,2.8,2.4,l+1.1);chunk(14.6,30.4,4,3.6,l+5.2);/* (30 Nov) a tower at the back */boulder(15.8,24.5,.9);F.lake={x:12.5,y:l+3.5,z:26.5};}
+  /* outcrops out in the open (Pete, 30 Nov: bigger rocks for a sense of exploring; these were three low 1-3 m groups): offset masses 5-7 m high with sheer faces,
+     a ledge from the ground (1.6-1.9 m) to a shoulder, a jump up to the main top and another to a tower; a low rock beside each as cover. Heights are above the ground at the outcrop's middle */
+  for(const [x,z,parts,G0] of [
+    [-35,-19,[[0,0,9,7,5],[5.4,1.6,4.4,5,3.3],[7.4,4.6,3,3,1.6],[-1.6,-4.5,5,4,6.8]],0],/* on the foot of the west rise: heights from the meadow below, so the main top is a short jump from the rise on its west side */
+    [44,-.5,[[0,0,8,6.5,5.2],[-5.4,1.9,4.4,4.4,3.4],[-7.6,4.8,3,2.8,1.7],[3.4,.9,3.6,4,7],[-3,5.6,2.6,2.4,1.1]]],
+    [-26,31,[[0,0,8,7,5],[4.8,-2,4,4.4,3.3],[7,-4.6,3,3,1.6],[-1.6,3.6,4.6,4,6.8],[-5.6,-3.4,2.6,2.6,1]]],
+    [46,38,[[0,0,9,6,5.4],[-5.4,-1.6,4.4,4.6,3.6],[-7.6,-4.6,3,3,1.9],[3.4,2.4,4.4,4,7.2],[-1.4,-5,2.6,2.4,1.1]]]]){const G=G0??g(x,z);
+    for(const [dx,dz,w,d,h] of parts)chunk(x+dx,z+dz,w,d,G+h);boulder(x+(R()-.5)*3,z+(R()-.5)*2,.8,{y:G+parts[0][4]});}
   // the north ledge along the cliff foot: a high path of uneven slabs past the waterfall, steps up at both ends, two rocks on it as cover, slabs leaning on the cliff behind
   {const Lw=[5.3,4.9,5.4,5.1],Le=[5.4,5,5.2];Lw.forEach((t,i)=>chunk(-53.5+i*5,-45.5,5.4,5.5,t));Le.forEach((t,i)=>chunk(-21.5+i*5,-45.5,5.4,5.5,t));chunk(-30,-46,12.5,3.4,5.3,1.6);
     chunk(-50.5,-40.9,4,3.8,3.4);chunk(-47.5,-37.4,4,3.6,1.7);chunk(-13,-40.9,3.6,3.8,3.4);chunk(-14.5,-37.2,3.5,3.4,1.7);
-    boulder(-50.5,-46.6,.9,{y:4.9});boulder(-17.5,-46.4,.85,{y:5});for(const x of [-54,-41,-19,-12])chunk(x,-49.6,3.5,2.2,9+R()*3,null,{nocol:1,nokeep:1,tilt:-.25});chunk(-44,-44.2,4.2,3.8,6.2);F.ledge={x:-44,y:6.2,z:-44.2};
+    boulder(-50.5,-46.6,.9,{y:4.9});boulder(-17.5,-46.4,.85,{y:5});for(const x of [-54,-41,-19,-12])chunk(x,-49.6,3.5,2.2,12+R()*3,null,{nocol:1,nokeep:1,tilt:-.25});chunk(-44,-44.2,4.2,3.8,6.2);F.ledge={x:-44,y:6.2,z:-44.2};
     for(const [bx,t] of [[-51,4.9],[-46,4.9],[-41,5.1],[-36.2,5.1],[-23.8,5.3],[-19,5],[-14,5]])collider(bx-.9,bx+.9,0,t,-48.3,-42.8);/* no notches where the ledge slabs meet */
     collider(-60,-36.3,0,16,-50,-48.3);collider(-23.7,-8.6,0,16,-50,-48.3);/* no dropping into the slot behind the ledge (the falls basin behind the lintel stays open) *//* a raised rock at the ledge front carries the zipline pad */}
   // the rock arch over the river: walk or wade underneath, climb either pillar, cross the top
@@ -6828,15 +6855,16 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
       for(const s of [-1,1]){const blk=deco(B.boxGeo(alongX?.16:.16,.3,.16),dark,ex+(alongX?e*.5:s*1.3),gy+.05,ez+(alongX?s*1.3:e*.5));blk.castShadow=false;}}
     keep(x,z,len/2+1.5);};
   bridge(-21.5,-23.5,10,true);bridge(31,14,10.5,false);
-  /* ---------- ziplines: 2.8 m hazard-striped pads on the rock tops, the post just behind each pad, bots ride them both ways ---------- */
-  M.zips=[];const cabM=new THREE.MeshStandardMaterial({color:'#8a8f95',metalness:.55,roughness:.45,transparent:true,opacity:.72});/* (Pete, 29 Nov) the cables a bit less visible: thinner, lighter steel, slightly see-through */const hz=canvasTex(64,64,(gx,w,h)=>{for(let i=-4;i<8;i++){gx.fillStyle=i%2?'#1c1d22':'#ffe14d';gx.beginPath();gx.moveTo(i*12,0);gx.lineTo(i*12+12,0);gx.lineTo(i*12+12-h,h);gx.lineTo(i*12-h,h);gx.closePath();gx.fill();}});
-  const zs=canvasTex(128,64,(gx,w,h)=>{gx.fillStyle='#ffe14d';gx.fillRect(0,0,w,h);gx.fillStyle='#1c1d22';gx.font='bold 38px Bungee, Impact, sans-serif';gx.textAlign='center';gx.textBaseline='middle';gx.fillText('ZIP',w/2,h/2+2);});
+  /* ---------- ziplines: 2.8 m plank pads on the rock tops, the post just behind each pad, bots ride them both ways ---------- */
+  M.zips=[];const cabM=new THREE.MeshStandardMaterial({color:'#8a8f95',metalness:.55,roughness:.45,transparent:true,opacity:.72});/* (Pete, 29 Nov) the cables a bit less visible: thinner, lighter steel, slightly see-through *//* (Pete, 30 Nov: black and yellow looked too much like a building site) the zip kit is timber, brass and rope to suit the valley: plank pads with a cream painted ring, wooden posts and jibs, brass caps, pulleys and handles, carved wooden ZIP boards */
+  const hz=canvasTex(128,128,(gx,w,h)=>{const n=6,ph=h/n;for(let i=0;i<n;i++){gx.fillStyle=['#9a6c45','#865b38','#a3764c'][i%3];gx.fillRect(0,i*ph,w,ph);gx.fillStyle='rgba(38,22,10,.6)';gx.fillRect(0,i*ph,w,2);gx.fillRect(((i*53)%96)+14,i*ph,2,ph);}gx.strokeStyle='#ece0bf';gx.lineWidth=8;gx.beginPath();gx.arc(w/2,h/2,42,0,Math.PI*2);gx.stroke();gx.strokeStyle='#4a3020';gx.lineWidth=7;gx.strokeRect(3.5,3.5,w-7,h-7);});
+  const zs=canvasTex(128,64,(gx,w,h)=>{gx.fillStyle='#6e4728';gx.fillRect(0,0,w,h);gx.fillStyle='rgba(30,16,6,.35)';for(let y=10;y<h;y+=15)gx.fillRect(0,y,w,2);gx.strokeStyle='#3e2716';gx.lineWidth=6;gx.strokeRect(3,3,w-6,h-6);gx.fillStyle='#ece0bf';gx.font='bold 36px Bungee, Impact, sans-serif';gx.textAlign='center';gx.textBaseline='middle';gx.fillText('ZIP',w/2,h/2+2);});const brass=mat('#b08a46',null,{metalness:.65,roughness:.38});
   const zip=(PA,PB,ea=0)=>{const dx=PB.x-PA.x,dz=PB.z-PA.z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,PO=1.85;
     const A={x:PA.x-ux*PO,y:PA.y+ZIP_HANG+.75+ea,z:PA.z-uz*PO},Bn={x:PB.x+ux*PO,y:PB.y+ZIP_HANG+.75,z:PB.z+uz*PO},len=Math.hypot(Bn.x-A.x,Bn.z-A.z);
     const L={A,B:Bn,len,s0:PO/len,sag:Math.min(3.4,len*.045),ux,uz,a:{x:PA.x,y:PA.y,z:PA.z},b:{x:PB.x,y:PB.y,z:PB.z}};M.zips.push(L);
     const pts=[];for(let i=0;i<=40;i++){const q=zipAt(L,i/40);pts.push(new V3(q.x,q.y,q.z));}const cb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.022,6,false),cabM);cb.castShadow=false;cb.userData.dyn=1;M.group.add(cb);
     for(const [P,E] of [[PA,A],[PB,Bn]]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:hz}));pd.rotation.x=-Math.PI/2;pd.position.set(P.x,P.y+.04,P.z);pd.userData.dyn=1;M.group.add(pd);
-      box(E.x,P.y,E.z,.24,E.y+.5-P.y,.24,'#2c3036',{extra:{metalness:.5,roughness:.4},solid:false});collider(E.x-.12,E.x+.12,P.y,P.y+9,E.z-.12,E.z+.12);/* the pole's collider runs well above its cap, so nobody can stand on a zipline pole */const cap=deco(new THREE.BoxGeometry(.32,.1,.32),mat('#ffe14d'),E.x,E.y+.55,E.z);cap.castShadow=false;
+      box(E.x,P.y,E.z,.26,E.y+.5-P.y,.26,'#9a6a42',{mat:woodM,solid:false});collider(E.x-.12,E.x+.12,P.y,P.y+9,E.z-.12,E.z+.12);/* the pole's collider runs well above its cap, so nobody can stand on a zipline pole */const cap=deco(new THREE.BoxGeometry(.32,.1,.32),brass,E.x,E.y+.55,E.z);cap.castShadow=false;
       for(const fz of [-1,1]){const sgn=new THREE.Mesh(new THREE.PlaneGeometry(.55,.27),new THREE.MeshBasicMaterial({map:zs}));sgn.position.set(E.x,P.y+1.6,E.z+fz*.125);sgn.rotation.y=fz>0?0:Math.PI;M.group.add(sgn);}}
     M.navWarps=(M.navWarps||[]).concat([{a:[PA.x,PA.y,PA.z],b:[PB.x,PB.y,PB.z],t:[PA.x,PA.z],c:2,zip:L,dir:1},{a:[PB.x,PB.y,PB.z],b:[PA.x,PA.y,PA.z],t:[PB.x,PB.z],c:2,zip:L,dir:-1}]);};
   zip(F.crown,F.ledge);zip(F.look,F.isl1,.3);/* a little higher at the lookout so riders clear its rock *//* (Pete, 29 Nov: too many across) the east crag to the south crags and the NE rocks to the lakeside rocks were taken out */
@@ -6849,16 +6877,35 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
     const p0={x:px,y:py+ZIP_HANG,z:pz},p2={x:T.x,y:T.y+ZIP_HANG+.05,z:T.z},l1=Hy-p0.y,l2=Math.hypot(dl,p2.y-Hy),len=l1+l2,ye=Hy+(p2.y-Hy)*(dl+PO)/dl;
     const L={A:p0,B:p2,len,s0:0,sag:0,ux,uz,v:11,vert:1,a:{x:px,y:py,z:pz},b:{x:T.x,y:T.y,z:T.z},
       at(s){const d=s*len;if(d<=l1)return{x:px,y:p0.y+d,z:pz};const k=(d-l1)/l2;return{x:px+dx*k,y:Hy+(p2.y-Hy)*k,z:pz+dz*k};}};M.zips.push(L);
-    const stl=mat('#2c3036',null,{metalness:.5,roughness:.4}),yel=mat('#ffe14d');
+    const stl=woodM,yel=brass;
     for(const [x,y,z] of [[px,py,pz],[T.x,T.y,T.z]]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:hz}));pd.rotation.x=-Math.PI/2;pd.position.set(x,y+.04,z);pd.userData.dyn=1;M.group.add(pd);}
     beam({x:E.x,y:T.y-.2,z:E.z},{x:E.x,y:Hy+.45,z:E.z},.24,stl);collider(E.x-.12,E.x+.12,T.y,T.y+9,E.z-.12,E.z+.12);const cap=deco(new THREE.BoxGeometry(.32,.1,.32),yel,E.x,Hy+.5,E.z);cap.castShadow=false;
     const tip={x:px-ux*.35,y:Hy+.3,z:pz-uz*.35};beam({x:E.x+ux*.12,y:Hy+.3,z:E.z+uz*.12},tip,.18,stl);beam({x:E.x,y:T.y+1.9,z:E.z},{x:E.x-ux*2.4,y:Hy+.22,z:E.z-uz*2.4},.12,stl);
     const pl=deco(new THREE.CylinderGeometry(.17,.17,.08,14),yel,px,Hy+.08,pz);pl.quaternion.setFromUnitVectors(new V3(0,1,0),new V3(-uz,0,ux));pl.castShadow=false;
     for(const [a,b] of [[{x:px,y:p0.y,z:pz},{x:px,y:Hy,z:pz}],[{x:px,y:Hy,z:pz},{x:E.x,y:ye,z:E.z}]]){const c=beam(a,b,.022,cabM,1);c.castShadow=false;c.userData.dyn=1;}
-    {const hb=beam({x:px-uz*.25,y:p0.y-.34,z:pz+ux*.25},{x:px+uz*.25,y:p0.y-.34,z:pz-ux*.25},.025,mat('#ff4fd8'),1);hb.castShadow=false;const st=beam({x:px,y:p0.y,z:pz},{x:px,y:p0.y-.34,z:pz},.03,stl);st.castShadow=false;}
+    {const hb=beam({x:px-uz*.25,y:p0.y-.34,z:pz+ux*.25},{x:px+uz*.25,y:p0.y-.34,z:pz-ux*.25},.03,brass,1);hb.castShadow=false;const st=beam({x:px,y:p0.y,z:pz},{x:px,y:p0.y-.34,z:pz},.022,cabM,1);st.castShadow=false;}
     const sa=Math.atan2(ux,uz);for(const fz of [-1,1]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(.55,.27),new THREE.MeshBasicMaterial({map:zs}));sg.position.set(E.x+ux*fz*.125,T.y+1.25,E.z+uz*fz*.125);sg.rotation.y=fz>0?sa:sa+Math.PI;M.group.add(sg);}
     M.navWarps=(M.navWarps||[]).concat([{a:[px,py,pz],b:[T.x,T.y,T.z],t:[px,pz],c:2,zip:L,dir:1},{a:[T.x,T.y,T.z],b:[px,py,pz],t:[T.x,T.z],c:2,zip:L,dir:-1}]);};
-  vzip(4.5,-33.4,{x:4.5,y:10.6,z:-28.4});/* the Crown's summit tower, from the village side */vzip(15.2,-17.2,{x:15.2,y:8.6,z:-12.5});/* the midstone's tower */vzip(46.5,-8,{x:46.5,y:6.6,z:-14.1});/* the east crag, from the north */
+  /* the wooden lookout platforms on the cliffs (PLAT, looks only: they stand outside the edge): a plank deck on four posts with X braces, a rail round the open sides, a crate or two;
+     'roof' adds a lean-to roof, 'lad' a ladder up from the scree; two platforms close together on one side are joined by a sagging plank walkway with rope rails */
+  {const pw=mat('#7a5232','cedar',{roughness:.85}),pdk=mat('#a77a4e','boards',{roughness:.85}),rope=mat('#cdb88e',null,{roughness:.95}),rf=mat('#6b3a22','cedar',{roughness:.8});
+    for(const [ax,sg,al,hy,o1] of PLAT){const at=ax?Z:X,W3=(a,f,y)=>ax?{x:a,y,z:sg*(at+f)}:{x:sg*(at+f),y,z:a};
+      const bx=(a,f,y,wa,h,wf,m)=>{const p=W3(a,f,0);box(p.x,y,p.z,ax?wa:wf,h,ax?wf:wa,'#7a5232',{mat:m,solid:false,...SO});};
+      const fi=POFF-PD/2,fo=POFF+PD/2,a0=al-PW/2,a1=al+PW/2,top=o1==='roof'?hy+2.6:hy+1.05;
+      bx(al,POFF,hy-.16,PW,.16,PD,pdk);bx(al,fi+.1,hy-.42,PW,.26,.2,pw);bx(al,fo-.1,hy-.42,PW,.26,.2,pw);
+      for(const a of [a0+.12,a1-.12])for(const f of [fi+.12,fo-.12]){const gy=hAt(W3(a,f,0).x,W3(a,f,0).z)-.3;bx(a,f,gy,.22,top-gy,.22,pw);}
+      for(const f of [fi+.12,fo-.12]){const gy=hAt(W3(al,f,0).x,W3(al,f,0).z);beam(W3(a0+.12,f,gy+.6),W3(a1-.12,f,hy-.5),.1,pw);beam(W3(a1-.12,f,gy+.6),W3(a0+.12,f,hy-.5),.1,pw);}
+      for(const y of [hy+.5,hy+1]){bx(al,fi+.06,y-.04,PW,.08,.08,pw);for(const a of [a0+.06,a1-.06])bx(a,POFF,y-.04,.08,.08,PD,pw);}
+      bx(al+PW*.25,fo-.6,hy,.7,.7,.7,mat('#8a5a36','wood'));if(R()<.6)bx(al+PW*.25-.15,fo-.65,hy+.7,.45,.45,.45,mat('#8a5a36','wood'));
+      if(o1==='roof'){const r=new THREE.Mesh(B.boxGeo(ax?PW+.7:PD+.9,.14,ax?PD+.9:PW+.7),rf),p=W3(al,POFF,hy+2.75);r.position.set(p.x,p.y,p.z);if(ax)r.rotation.x=-sg*.22;else r.rotation.z=sg*.22;r.castShadow=true;M.group.add(r);}
+      if(o1==='lad'){const gy=hAt(W3(a0+.8,fi-.5,0).x,W3(a0+.8,fi-.5,0).z);for(const s of [-.28,.28])beam(W3(a0+.8+s,fi-.75,gy-.1),W3(a0+.8+s,fi-.05,hy+1),.07,pw);for(let y=gy+.35;y<hy+.9;y+=.4){const k=(y-gy)/(hy+1-gy);bx(a0+.8,fi-.75+.7*k,y,.6,.05,.05,pw);}}}
+    for(const [ax,sg] of [[1,-1],[1,1],[0,-1],[0,1]]){const ps=PLAT.filter(p=>p[0]===ax&&p[1]===sg).sort((a,b)=>a[2]-b[2]);for(let i=1;i<ps.length;i++){const A=ps[i-1],Bp=ps[i];if(Bp[2]-A[2]>=10||A[3]!==Bp[3])continue;
+      const at=ax?Z:X,W3=(a,f,y)=>ax?{x:a,y,z:sg*(at+f)}:{x:sg*(at+f),y,z:a},s0=A[2]+PW/2,s1=Bp[2]-PW/2,hy=A[3],sag=.35;
+      for(let a=s0+.25;a<s1-.1;a+=.5){const k=(a-s0)/(s1-s0),y=hy-.08-sag*Math.sin(Math.PI*k),p=W3(a,POFF,y);const pl=new THREE.Mesh(B.boxGeo(ax?.42:1.2,.06,ax?1.2:.42),pdk);pl.position.copy(p);M.group.add(pl);}
+      for(const f of [POFF-.6,POFF+.6])for(let q=0;q<6;q++){const ya=k=>hy+.95-sag*Math.sin(Math.PI*k),k0=q/6,k1=(q+1)/6;const c=beam(W3(s0+(s1-s0)*k0,f,ya(k0)),W3(s0+(s1-s0)*k1,f,ya(k1)),.035,rope,1);c.castShadow=false;}}}}
+  vzip(4.5,-33.4,{x:4.5,y:10.6,z:-28.4});/* the Crown's summit tower, from the village side */vzip(15.2,-17.2,{x:15.2,y:8.6,z:-12.5});/* the midstone's tower */vzip(46.5,-8,{x:46.5,y:6.6,z:-14.1});
+  /* (Pete, 30 Nov: lifts up the highest points) the west rocks' tower (about 10 m), the NE rocks' tower (8.4 m) and the south-east outcrop's tower */
+  vzip(-55,22,{x:-49.4,y:g(-38.2,19.4)+6.8,z:22});vzip(45.4,-45.6,{x:51,y:8.4,z:-45.6});vzip(55,40.4,{x:49.6,y:g(46,38)+7.2,z:40.4});/* the east crag, from the north */
   /* the shop: on the lake's east shore, near the middle */
   M.shopAt=[{x:24,z:-1,y:g(24,-1),q:1}];keep(24,-1,4);
   /* low rock ledges against the cliff foot all round, where there's room (more levels at the edges) */
@@ -6883,7 +6930,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
     const eye=new THREE.SphereGeometry(.022,6,4);eye.translate(0,.315,0);
     const mk=(geo,m,n,place)=>{const im=new THREE.InstancedMesh(geo,m,n),o=new THREE.Object3D(),c=new THREE.Color();let k=0;for(let tr=0;tr<n*8&&k<n;tr++){const r=place();if(!r)continue;o.position.set(r[0],hAt(r[0],r[1])-.02,r[1]);o.rotation.set((R()-.5)*.5,R()*6.3,(R()-.5)*.5);o.scale.setScalar(r[2]);o.updateMatrix();im.setMatrixAt(k,o.matrix);if(r[3])im.setColorAt(k,c.set(r[3]));k++;}
       im.count=k;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=false;im.receiveShadow=true;im.userData.dyn=1;M.group.add(im);};
-    const grassy=(x,z)=>{const h=hAt(x,z);return h>.05&&!inBld(x,z)&&!(x>8&&z<-24)&&-sdR(x,z,-X,X,-Z,Z)>2.5;};
+    const grassy=(x,z)=>{const h=hAt(x,z);return h>.05&&!inBld(x,z)&&!(x>8&&z<-24)&&(-sdR(x,z,-X,X,-Z,Z)>2.5||fbm(x/5+11,z/5)>=.5);};
     mk(tuft,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9,side:2}),3200,()=>{const x=(R()-.5)*118,z=(R()-.5)*98;if(!grassy(x,z))return null;const td=trailD(x,z);if(td<1.1)return null;if(td>2.6&&R()<.55)return null;return [x,z,.8+R()*.8,['#4f8a2c','#6aa83c','#7fbf48','#5a9634'][Math.floor(R()*4)]];});
     {const n=520,ims=[new THREE.InstancedMesh(stem,new THREE.MeshStandardMaterial({color:'#4a8a2c',roughness:.9}),n),new THREE.InstancedMesh(head,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.6,side:2}),n),new THREE.InstancedMesh(eye,new THREE.MeshStandardMaterial({color:'#f2c230',roughness:.6}),n)],o=new THREE.Object3D(),c=new THREE.Color();let k=0;
       for(let tr=0;tr<4000&&k<n;tr++){const x=(R()-.5)*114,z=(R()-.5)*94;if(!grassy(x,z)||trailD(x,z)<1.3)continue;const col=['#ffffff','#ffd21f','#9b6bff','#ff6fa8','#ffffff'][Math.floor(R()*5)],m=2+Math.floor(R()*2);
@@ -11130,7 +11177,7 @@ function makeThumb(id,force){if(!force&&thumbs[id]&&!thumbsPartial.has(id))retur
 /* menu map pictures: a hero shot of each map, rendered off-screen at a fixed high setting (2x supersampled, sharp shadows) so they look the same on every device.
    HERO_CAM = [x, y, z offsets as fractions of the map size from its centre, field of view]; maps not listed use the default three-quarter view */
 /* bump a map's number whenever its layout or look changes, so players never see its old menu picture after a publish (25 Nov) */
-const MAP_LOOK={valley:3,house:2,wreck:4,rail:5,arena:2,lagoon:4,skyhigh:3,street:2};
+const MAP_LOOK={valley:4,house:2,wreck:4,rail:5,arena:2,lagoon:4,skyhigh:3,street:2};
 const HERO_CAM={valley:[-.5,.4,.5,38],arena:[-.42,.2,.1,40],rail:[-.55,.3,.55,36],wreck:[.6,.32,-.5,36],lagoon:[-.55,.28,.55,36],street:[-.62,.36,.62,34]},HERO_DEF=[-.6,.34,.6,35];
 function shootThumb(id,keep,o){const b=M.bounds,c=M.center,r=Math.max(b.x1-b.x0,b.z1-b.z0),hc=HERO_CAM[id]||HERO_DEF;
   /* square pictures (the map picker tiles are square): the old 16:9 shot's width is kept by widening the field of view, so the square shows the same width plus more of the map above and below */

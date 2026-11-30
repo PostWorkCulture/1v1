@@ -130,6 +130,7 @@ Last updated: 2026-11-30
 - Effects: the yellow halo/light above shops (removed 25 Nov), stun stars over the head (removed 24 Nov), floating yellow/pink butterflies, confetti, coloured particle squares, black zig-zag cracks, building smoke, green downed smoke, revive glow, respawn burst, white finisher flash, cartoon outlines, clouds.
 - Beach Please: the jetties and glass promenade walkway (removed 24 Nov).
 - Railed: the ground-level walk-through containers (replaced by stacked perches, 25 Nov); ladders (replaced by fast vertical zip lines, 30 Nov); the steps up to the engine shed's front balcony (removed 30 Nov).
+- Valley: black-and-yellow hazard-striped zip kit (replaced by timber and brass, 30 Nov); the long east crag–south crags and NE rocks–lakeside diagonal ziplines (removed 29 Nov).
 - Arena: the live floor's marked hazard panels that shocked (replaced by unmarked trapdoors, 24 Nov) and the 6-pillar layout.
 - Street Life: the 4 smaller side buildings, the big buildings' middle floor, the hospital theme (red, crosses, medical kit, helipad) and the home's brown cedar (all removed 24 Nov).
 - Other: the separate aim control (touch Aim button, right-click aim, Aim-when-firing setting), the UMP's micro red dot and the Vector's holo box, throne-room crown scene, laser/flashlight on the M4, sprinting, bells in finishers, the red barn on Street Life.
@@ -142,6 +143,7 @@ Last updated: 2026-11-30
 - High alert setting (Pete): a soft yellow glow round the screen edge when someone further than 12 m away aims at you with a clear line to you; off at close range, through walls, for bat holders and while you're down. On by default; Settings → Crosshair & hits.
 - Shop guns replace the bat, not your gun (Pete): buying the Swarm or Flamethrower puts it on slot 2 in place of the bat; your own gun stays on 1. When it's out of ammo the bat comes back on 2 and you're switched to your gun. Bots work the same way.
 - Railed (Pete): the steps up to the engine shed's front balcony removed (you drop onto it from the roof); every ladder replaced by a fast vertical zip line, like the Valley's: up the goods shed's west wall, the engine shed's east wall, each end of the footbridge and both stacked perches. Bots ride them both ways.
+- Valley (Pete: bigger rocks for a sense of exploring, less dull grey, zip kit looked like a building site): taller cliff ring, the meadow rock groups now 5-7 m outcrops plus a new south-east one, towers on the south crags, NE, west and lakeside rocks; cliffs in alternating colour bands with grassy, pine-topped caps, patchy scree at the foot and 11 wooden lookout platforms on stilts (looks only); three more lift ziplines up the highest points (six in all, bots too); zip kit now timber and brass instead of black-and-yellow.
 - Gun balance (Pete agreed after a review showed the M4 out-killing the SMGs up close and out-ranging the AKM in practice): M4 full damage to 25 m (was 45), 45% by 70 m (was 110); MP5 20 a hit (was 16), Vector 17 (was 14); spread while firing MP5 and Vector 0.45 (were 0.9 / 0.8), Dual Pistols 0.5 (was 0.9).
 
 ### 2026-11-29

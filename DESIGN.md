@@ -13,7 +13,7 @@ How to use it:
 
 Updating: a scheduled task adds the day's entry to Part 3 (and adjusts Parts 1–2) at the end of each day, from that day's commits. Chats that make a design decision can also update it in the same commit. Pushing only this file does not redeploy the game.
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 ---
 
@@ -65,7 +65,7 @@ Last updated: 2026-11-29
 - Controls are kept few: E throws a shop grenade if you have one, otherwise uses your lethal (no separate T key); the phone's single Item button does the same and shows the picture and count of whatever it will use next (Gold Grenade, grenade, mine, stun, molotov) (Pete 26 Nov); no wall building and no Sentry.
 - The barbed-wire bat is always the 2nd slot: 1 = gun, 2 = bat (3 also works), and the wheel or the phone Swap button flips between them. You're 40% faster with the bat out (not in Rumble) and it swings twice as quick (every 0.275 s); ADS with the bat does nothing; it downs in 3 hits (34 a hit, Rumble too). No fists anywhere.
 - Bat colours: every spawn you get one of six bats at random, same shape: classic white and red, Gold, Toxic (neon green and purple), Candy (pink, yellow, cyan), Galaxy (starry purple) and Lava (black with glowing cracks). The Gold Bat is the lucky one and must look it: bright polished gold with glitter flecks, a warm glow, little stars twinkling all over it, a gold swing arc with glitter and a shower of gold on every hit; its name glows gold on the HUD. 50 a hit, downs in 2. Your bat's colour shows on the HUD.
-- No overpowered outliers; headshots do extra damage on all guns. ARs/SMGs: faster fire, lighter hits, bigger mags. AKM is the long-range AR. ARs fire faster with lighter hits (Pete, 26 Nov: they felt sluggish): AKM 22 damage every 0.1 s, M4 20 every 0.085 s. Shotguns only one-shot at point blank, otherwise max 75%.
+- No overpowered outliers; headshots do extra damage on all guns. ARs/SMGs: faster fire, lighter hits, bigger mags. AKM is the long-range AR. ARs fire faster with lighter hits (Pete, 26 Nov: they felt sluggish): AKM 22 damage every 0.1 s, M4 20 every 0.085 s. Each gun wins its own range (30 Nov, the M4 was beating everything): SMGs win inside about 10 m (MP5 20 a hit, Vector 17, spread while firing 0.45; Dual Pistols 0.5), the M4 is the all-rounder with full damage to 25 m (falling to 45% by 70 m), the AKM owns long range (full damage to 55 m). Shotguns only one-shot at point blank, otherwise max 75%.
 - Sights (Pete, 24 Nov): two designs only. ARs (AKM, M4) use the twin steel-blade sight; SMGs (MP5, Vector, UMP) and the Dual Pistols use the round ring sight. SMG dots are blue; AR and pistol dots red. No other red dots/holos on those guns. Small aiming dots, no glow ring round red dots; shiny triggers and mirror scopes.
 - No aim button (Pete, 24 Nov): holding Fire aims down sights while shooting (left click or touch Fire); snipers, the Rocket Launcher, the Swarm and the SPAS-12 (26 Nov) hold Fire to aim and fire on release. Right click is the throwable (Pete, 26 Nov): hold to aim it, let go to throw, same as G; while a hold-to-aim gun is held aimed, right click cancels the aim instead. No touch Aim button, no right-click aim, no "Aim when firing" setting.
 - Sniper scopes zoom in hard (Pete, 24 Nov): HDR 12° field of view, Vanguard 27° (about 1.6x closer than before); look speed through a scope scales with the zoom. Letting go of Fire always drops the scope; nothing can leave you stuck aiming.
@@ -136,6 +136,9 @@ Last updated: 2026-11-29
 ---
 
 ## Part 3 – Daily log (newest first)
+
+### 2026-11-30
+- Gun balance (Pete agreed after a review showed the M4 out-killing the SMGs up close and out-ranging the AKM in practice): M4 full damage to 25 m (was 45), 45% by 70 m (was 110); MP5 20 a hit (was 16), Vector 17 (was 14); spread while firing MP5 and Vector 0.45 (were 0.9 / 0.8), Dual Pistols 0.5 (was 0.9).
 
 ### 2026-11-29
 - Fighter select countdown removed (Pete: no 30 s timer).

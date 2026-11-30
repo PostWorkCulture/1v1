@@ -191,7 +191,9 @@ Controls: WASD move · Space jump (press again in mid-air to double jump, free; 
 
 **Guns** are one list of 11: M4, AKM, Crossbow, SPAS-12, MP5, Vector, UMP, Dual Pistols, Rocket Launcher, HDR and Vanguard. There is no secondary slot.
 
-**Vector** – one of the fastest-firing guns (about 22 rounds a second, 14 damage a bullet, 25-round mag, so it empties in about a second); almost no kick but the spread opens up fast if you hold the trigger. Hot-pink "Super V" lower under a flat-top gunmetal upper with a full rail, flip sights, weapon light, slotted shroud and brake, and a folding skeleton stock.
+**Vector** – one of the fastest-firing guns (about 22 rounds a second, 17 damage a bullet, 25-round mag, so it empties in about a second); almost no kick but the spread opens up fast if you hold the trigger.
+
+**Gun balance (30 Nov 2026)** – the M4 was out-killing the SMGs at their own range and out-ranging the AKM in practice, so: the M4 keeps full damage only out to 25 m (was 45 m), dropping to 45% by 70 m (was 110 m), which makes it the all-rounder and leaves long range to the AKM (full damage to 55 m); the MP5 hits for 20 (was 16; 5 body shots, about 0.22 s) and the Vector for 17 (was 14; 6 body shots, about 0.23 s), so inside 10 m the SMGs clearly win; and the spread while firing (holding Fire aims) is tighter on the MP5 and Vector (0.45, were 0.9 and 0.8) and the Dual Pistols (0.5, was 0.9). Hot-pink "Super V" lower under a flat-top gunmetal upper with a full rail, flip sights, weapon light, slotted shroud and brake, and a folding skeleton stock.
 
 **P90** – 50-round bullpup (15 damage a bullet) with hip-fire almost as tight as aiming; slower to aim and a 1.3 s reload. Sculpted charcoal body with neon green trim, trigger and thumbhole cut-outs, a smoked see-through top mag showing the rounds lying crossways and an orange follower, a rounded ring sight and a flash hider.
 

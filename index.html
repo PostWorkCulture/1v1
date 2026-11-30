@@ -7657,10 +7657,10 @@ const GUNS={
   gar:{name:'M4',base:'ar',dmg:20,head:1.8,rate:.085,mag:30,reload:2.2,spread:1.05,adsSpread:.2,ads:ADS_T,pellets:1,fall:[25,70],zoom:33,auto:true,kick:.009,bloom:.08,color:'#ffc23d',note:'Gold M4: fast-firing all-round AR, lighter hits, 30-round mag'},
   smg:{name:'MP5',dmg:20,head:1.6,rate:.055,mag:25,reload:1.5,spread:.8,adsSpread:.45,ads:ADS_T,pellets:1,fall:[8,26],zoom:48,auto:true,kick:.006,bloom:.13,color:'#a05ad6',note:'Shreds up close, falls off fast'},
   ump:{name:'UMP',base:'smg',dmg:18,head:1.6,rate:.095,mag:25,reload:2,spread:.75,adsSpread:.35,ads:ADS_T,pellets:1,fall:[20,48],zoom:40,auto:true,kick:.007,bloom:.1,color:'#2f6bff',note:'Long-range SMG: heavy rounds that hold their damage out to about 20 m'},
-  swarm:{name:'Swarm',base:'rocket',type:'proj',dmg:15,radius:1.6,head:1,rate:.75,burst:4,burstGap:.075,mag:8,reload:3,spread:.6,adsSpread:.2,speed:20,maxSpeed:40,accel:60,grav:0,zoom:40,auto:false,kick:.03,bloom:0,ads:ADS_T,color:'#ff7a1f',note:'Bought from the shop. Micro-missiles, 4 per pull that curve onto what you aim at, small splash each; two mags, then your own gun comes back'},
+  swarm:{name:'Swarm',base:'rocket',type:'proj',dmg:15,radius:1.6,head:1,rate:.75,burst:4,burstGap:.075,mag:8,reload:3,spread:.6,adsSpread:.2,speed:20,maxSpeed:40,accel:60,grav:0,zoom:40,auto:false,kick:.03,bloom:0,ads:ADS_T,color:'#ff7a1f',note:'Bought from the shop. Micro-missiles, 4 per pull that curve onto what you aim at, small splash each; takes your bat\'s slot, and the bat comes back once it\'s empty'},
   vector:{name:'Vector',base:'smg',dmg:17,head:1.6,rate:.045,mag:25,reload:1.6,spread:.75,adsSpread:.45,ads:ADS_T,pellets:1,fall:[7,22],zoom:50,auto:true,kick:.004,bloom:.17,color:'#ff2e88',note:'Shreds point-blank, empties in about a second'},
   shotgun:{name:'SPAS-12',dmg:13,head:1.3,rate:.8,mag:6,reload:2,spread:2.4,adsSpread:1.8,ads:ADS_T,pellets:9,fall:[9,26],zoom:50,auto:false,kick:.05,bloom:0,color:'#e85d22',note:'Heavy pump: one shot downs point-blank, otherwise up to 75% of their health'},
-  flamer:{name:'Flamethrower',type:'flame',dmg:6,head:1,rate:.05,mag:60,reload:0,noReload:true,range:16,spread:0,adsSpread:0,ads:ADS_T,pellets:1,zoom:58,auto:true,kick:0,bloom:0,color:'#ff6a1a',note:'Shop only: a 16 m jet of fire that sets people alight; about 3 s of fuel'},
+  flamer:{name:'Flamethrower',type:'flame',dmg:6,head:1,rate:.05,mag:60,reload:0,noReload:true,range:16,spread:0,adsSpread:0,ads:ADS_T,pellets:1,zoom:58,auto:true,kick:0,bloom:0,color:'#ff6a1a',note:'Shop only: a 16 m jet of fire that sets people alight; about 3 s of fuel; takes your bat\'s slot until it\'s empty'},
   rocket:{name:'Rocket Launcher',type:'proj',dmg:68,direct:125,radius:4.5,head:1,rate:1,mag:1,reload:3,spread:.35,adsSpread:0,speed:30,maxSpeed:58,accel:90,grav:0,zoom:26,auto:false,kick:.07,bloom:0,ads:ADS_T,color:'#3bb54a',note:'Direct hit 125, splash up to 68'},
   bat:{name:'Bat',type:'melee',dmg:34,head:1,rate:.275,mag:Infinity,reload:0,reach:3.0,arc:1.05,lunge:5,spread:0,adsSpread:0,zoom:62,auto:true,kick:0,bloom:0,color:'#d81e28',note:'Barbed-wire bat: always your 2nd slot, in one of six colours at random. 34 a hit (3 hits to down; the Gold Bat 50, 2 hits), big knockback, speed boost while held'},
   duals:{name:'Dual Pistols',base:'pistol',dmg:30,head:1.8,rate:.16,mag:24,reload:2,spread:1.6,adsSpread:.5,ads:ADS_T,pellets:1,fall:[10,28],zoom:70,auto:true,kick:.015,bloom:.18,color:'#e9edf5',note:'Two hard-hitting pistols, alternate fire, 24 rounds'},
@@ -8388,9 +8388,10 @@ const tg=f=>`<span class="${f===ME||(S.players!=='ffa'&&f.team===ME.team)?'y':'o
 function setupRoster(){const P=S.players,n=P==='ffa'?ffaN():0;if(n)ensureBots(n-1);FS=P==='2v2'?[ME,B2,BOT,B3]:P==='ffa'?[ME,...BOTS.slice(0,n-1)]:[ME,BOT];
   ME.team=0;if(P==='2v2'){B2.team=0;BOT.team=1;B3.team=1;}else BOTS.forEach((b,i)=>b.team=i+1);
   for(const b of BOTS)if(!FS.includes(b)){b.alive=false;b.ch.root.visible=false;if(b._tag)b._tag.style.opacity=0;}}
-const gunOf=f=>f.slot===2?'bat':f.primary; /* one gun (slot 0) and the bat (slot 2); there is no secondary slot any more */
+const gunOf=f=>f.slot===2?(f.shopGun||'bat'):f.primary; /* one gun (slot 0) and the bat (slot 2); there is no secondary slot any more. A shop gun (Swarm, Flamethrower) takes the bat's slot until it's out of ammo (Pete, 30 Nov) */
+function shopGunOut(f){if(!f.shopGun)return;f.shopGun=null;f.swarmMags=0;f.flameT=0;if(f.guns){f.slot=-1;equip(f,0);}} /* shop gun spent: the bat is back in slot 2 and you're holding your own gun */
 function equip(f,slot){if(f.slot===slot&&f.guns[gunOf(f)].visible)return;if(f.relSnd&&window.SFX){window.SFX.stop(f.relSnd,.06);f.relSnd=null;}if(S.state==='fight')sfx('swap',f,{range:6});f.slot=slot;f.reloadT=0;f.burstN=0;f.burstT=0;f.switchT=0; /* swapping is instant */for(const k in f.guns)f.guns[k].visible=k===gunOf(f);}
-function resetFighter(f,sp){if(sp)f.lastSpawn={x:sp.x,z:sp.z,map:S.map};f.edgeFall=null;if(NET.role!=='client')rollBat(f);if(f.ch)f.ch.root.visible=true;if(f.primary==='flamer'){f.primary=f.flamerPrev||'gar';}f.flamerPrev=null;if(f.primary==='swarm'&&f.swarmPrev!=null){f.primary=f.swarmPrev;}f.swarmPrev=null;f.flameT=0;f.onLadder=null;f.ladK=0;f.ladHid=0;f.dazeT=0;f.corpse=false;f.stunT=0;f.hitBy=null;f.crouchOn=false;f.sprinting=false;resetCons(f);f.jolt=0;if(f.ch&&f.ch.headG)f.ch.headG.visible=true;f.thrownT=0;const C=CHARS[f.char];untintLook(f);f.ghostShown=null;f.hpMax=C.hp;f.fuel=2.5;f.airJ=0;f.burnT=0;f.downed=false;f.downedBy=null;f.dhp=0;f.bleed=0;f.revive=0;f.finishing=null;f.slowT=0;
+function resetFighter(f,sp){if(sp)f.lastSpawn={x:sp.x,z:sp.z,map:S.map};f.edgeFall=null;if(NET.role!=='client')rollBat(f);if(f.ch)f.ch.root.visible=true;f.shopGun=null;f.swarmMags=0;f.flameT=0;f.onLadder=null;f.ladK=0;f.ladHid=0;f.dazeT=0;f.corpse=false;f.stunT=0;f.hitBy=null;f.crouchOn=false;f.sprinting=false;resetCons(f);f.jolt=0;if(f.ch&&f.ch.headG)f.ch.headG.visible=true;f.thrownT=0;const C=CHARS[f.char];untintLook(f);f.ghostShown=null;f.hpMax=C.hp;f.fuel=2.5;f.airJ=0;f.burnT=0;f.downed=false;f.downedBy=null;f.dhp=0;f.bleed=0;f.revive=0;f.finishing=null;f.slowT=0;
   f.ch.root.rotation.x=0;f.ch.root.rotation.z=0;f.ch.bubble.visible=false;setGhost(f,1);
   f.pos.set(sp.x,0,sp.z);f.vel.set(0,0,0);f.yaw=sp.yaw;f.pitch=0;f.hp=f.hpMax;f.alive=true;f.grounded=true;f.ammo={};f.ammo[f.primary]=GUNS[f.primary].mag;
   f.fireT=0;f.reloadT=0;f.burstN=0;f.burstT=0;f.bloom=0;f.cv=0;f.crouching=false;f.swingT=0;f.pos.y=sp.y||0;f.lastHurt=-9;f.ads=false;f.slot=-1;equip(f,0);f.switchT=0;f.ch.root.visible=true;f.scale=SC;f.ch.root.scale.setScalar(SC);
@@ -8558,7 +8559,7 @@ const MAP_SIZE={valley:[3,'120 × 100 m'],wreck:[2,'70 × 50 m'],street:[2,'70 �
 const S={optic:false,touch:(()=>{const v=store.get('duel:touch',null);return v===null?matchMedia('(pointer:coarse)').matches:!!v;})(),mode:store.get('duel:mode','duel')==='rumble'?'rumble':'duel',one:false,fin:store.get('duel:fin','random'),state:'off',map:'street',/* Street Life is picked when the game opens */gun:'gar',cons:'stun',xp:store.get('duel:xp2',null)??store.get('duel:xp',0)*10,fx:store.get('duel:fx','random'),players:(p=>PLAYERS[p]?p:'1v1')(store.get('duel:players','1v1')),ffaN:Math.min(8,+store.get('duel:ffan',4)||4),dmLen:[2,4,6].includes(+store.get('duel:dmlen',4))?+store.get('duel:dmlen',4):4,char:'wednesday',diff:(d=>['easy','normal','hard'].includes(d)?d:d==='extreme'?'hard':'easy')(store.get('duel:diff','easy')),/* Extreme was removed: anyone who had it gets Hard */randMap:false,randChar:true,randGun:true,randCons:true,score:[0,0],round:1,timer:90,t:0,ts:1,slowT:0,
   stats:null,shake:0,lockAt:0,record:store.get('duel:record',{}),menuT:0,locked:false,lockOK:true,paused:false};
 function snapFighter(f){return {id:FS.indexOf(f),team:f.team,char:f.char,x:+f.pos.x.toFixed(3),y:+f.pos.y.toFixed(3),z:+f.pos.z.toFixed(3),vx:+f.vel.x.toFixed(3),vy:+f.vel.y.toFixed(3),vz:+f.vel.z.toFixed(3),
-  yaw:+f.yaw.toFixed(4),pitch:+f.pitch.toFixed(4),hp:f.hp,armor:f.armor||0,alive:f.alive,downed:!!f.downed,slot:f.slot,gun:gunOf(f),ammo:Object.assign({},f.ammo),reloadT:f.reloadT,nades:f.nades||0,ads:!!f.ads,crouch:!!f.crouching};}
+  yaw:+f.yaw.toFixed(4),pitch:+f.pitch.toFixed(4),hp:f.hp,armor:f.armor||0,alive:f.alive,downed:!!f.downed,slot:f.slot,gun:gunOf(f),sg:f.shopGun||null,ammo:Object.assign({},f.ammo),reloadT:f.reloadT,nades:f.nades||0,ads:!!f.ads,crouch:!!f.crouching};}
 function snapshot(){return {t:+S.t.toFixed(3),round:S.round,timer:+S.timer.toFixed(2),state:S.state,score:S.score.slice(),seed:S.seed,f:FS.map(snapFighter)};}
 function applySnap(sn){for(const x of sn.f){const f=FS[x.id];if(!f)continue;f.pos.set(x.x,x.y,x.z);f.vel.set(x.vx,x.vy,x.vz);f.yaw=x.yaw;f.pitch=x.pitch;f.hp=x.hp;f.armor=x.armor;f.alive=x.alive;f.downed=x.downed;Object.assign(f.ammo,x.ammo);f.nades=x.nades;
     // other players' climbing isn't sent, so tell it from where they are: up inside a ladder's space means they're on it (drives the climbing animation)
@@ -8586,7 +8587,7 @@ function spreadDir(d,deg){if(deg<=0)return d.clone();const a=deg*Math.PI/180*Mat
 function curSpread(f){const g=GUNS[gunOf(f)];let s=f.ads?g.adsSpread:g.spread;if(f===ME&&f.ads&&VM_GUNS.includes(gunOf(f)))s=lerp(g.spread,g.adsSpread,VM.aim??VM.raise);if(f.ads&&f.scopeKit&&OPTIC_GUNS.includes(gunOf(f)))s*=.6;const sp=Math.hypot(f.vel.x,f.vel.z),sgn=g.pellets>1;if(sp>2)s*=sgn?1.15:1.45;if(!f.grounded)s*=sgn?1.35:2.2;if(f.ads&&gunOf(f)==='sniper'&&sp>2)s+=1.2;if(f.crouching)s*=.65;const aimed=f.ads&&(f!==ME||!VM_GUNS.includes(gunOf(f))||VM.raise>.9);return s+f.bloom*(aimed?.3:1);}
 const hasAmmo=(f,id)=>(GUNS[id]&&GUNS[id].mag===Infinity)||f.ammo[id]>0; /* the bat never runs out, even if no ammo entry was made for them */
 function canFire(f){return !f.onLadder&&!f.edgeFall&&f.alive&&f.fireT<=0&&f.reloadT<=0&&f.switchT<=0&&hasAmmo(f,gunOf(f))&&S.state==='fight';}
-function startReload(f){const id=gunOf(f);if(f.reloadT>0||(f.ammo[id]||0)>0||f.ammo[id]>=GUNS[id].mag|| /* reloads only when the mag is empty: no reload button, no topping up (bots included) */!isFinite(GUNS[id].mag)||GUNS[id].noReload)return;if(id==='swarm'&&f.swarmPrev!=null&&--f.swarmMags<=0){swarmOut(f);return;} /* picked-up Swarm: one mag (2 shots), then it's gone */f.reloadT=GUNS[id].reload>0?GUNS[id].reload:1;f.reloadMax=f.reloadT;{const L=3.4,r=clamp(L/f.reloadT,.95,1.2);f.relSnd=sfx('reload',f,{rate:r,jitter:0,offset:Math.max(0,L-f.reloadT*r),vol:f===ME?1:.8,range:8});}}
+function startReload(f){const id=gunOf(f);if(f.reloadT>0||(f.ammo[id]||0)>0||f.ammo[id]>=GUNS[id].mag|| /* reloads only when the mag is empty: no reload button, no topping up (bots included) */!isFinite(GUNS[id].mag)||GUNS[id].noReload)return;if(id==='swarm'&&f.shopGun==='swarm'&&--f.swarmMags<=0){shopGunOut(f);return;} /* bought Swarm: one mag (2 shots), then the bat is back */f.reloadT=GUNS[id].reload>0?GUNS[id].reload:1;f.reloadMax=f.reloadT;{const L=3.4,r=clamp(L/f.reloadT,.95,1.2);f.relSnd=sfx('reload',f,{rate:r,jitter:0,offset:Math.max(0,L-f.reloadT*r),vol:f===ME?1:.8,range:8});}}
 const projs=[];
 // black rocket with thin yellow bands, fins and a flickering exhaust flame (built along +z, nose forward)
 const swarmMesh=()=>{const g=new THREE.Group(),Z=q=>q.rotateX(Math.PI/2);g.add(new THREE.Mesh(Z(new THREE.CylinderGeometry(.032,.032,.26,10)),mat('#f2f4f7',null,{roughness:.4})));
@@ -8902,12 +8903,12 @@ function swmGroup(){const grp=new THREE.Group(),spin=new THREE.Group(),m=heroMod
   grp.userData.dyn=1;SWM.spin=spin;SWM.ring=ring;return grp;}
 function placeSwarm(){if(!SWM.grp||SWM.grp.parent!==M.group){SWM.grp=swmGroup();M.group.add(SWM.grp);}let p=null;for(let k=0;k<6&&!p;k++){const q=shoeSpot();if(q&&!(SHOE.vis&&Math.hypot(q.x-SHOE.x,q.z-SHOE.z)<4))p=q;}
   if(!p){SWM.vis=false;SWM.grp.visible=false;SWM.back=5;return;}SWM.x=p.x;SWM.y=p.y;SWM.z=p.z;SWM.grp.position.set(p.x,p.y+.35,p.z);SWM.grp.visible=true;SWM.vis=true;SWM.back=0;}
-function swarmOut(f){if(f.primary!=='swarm'||f.swarmPrev==null)return;f.primary=f.swarmPrev;f.swarmPrev=null;f.swarmMags=0;if(f.guns)equip(f,f.slot);}
-function resetSwarm(){for(const f of FS){if(f.primary==='swarm'&&f.swarmPrev!=null){f.primary=f.swarmPrev;f.swarmPrev=null;if(f.guns)equip(f,f.slot);}}if(!SWM.grp||SWM.grp.parent!==M.group){SWM.grp=swmGroup();M.group.add(SWM.grp);}SWM.vis=false;SWM.grp.visible=false;SWM.back=PICKUP_DELAY;}
+function swarmOut(f){if(f.shopGun==='swarm')shopGunOut(f);}
+function resetSwarm(){for(const f of FS)swarmOut(f);if(!SWM.grp||SWM.grp.parent!==M.group){SWM.grp=swmGroup();M.group.add(SWM.grp);}SWM.vis=false;SWM.grp.visible=false;SWM.back=PICKUP_DELAY;}
 function updSwarm(dt){if(!SWM.grp)return;if(SWM.grp.visible){SWM.grp.visible=false;SWM.vis=false;}return;/* Pete 27 Nov: no Swarm lying on the map any more; it's bought from the shop */if(!SWM.vis){if(S.state==='fight'){SWM.back-=dt;if(SWM.back<=0)placeSwarm();}return;}
   SWM.spin.rotation.y+=dt*1.6;SWM.spin.position.y=Math.sin(S.t*2.2)*.1;SWM.ring.material.opacity=.55+Math.sin(S.t*4)*.2;if(S.state!=='fight')return;
-  for(const f of FS){if(!f.alive||f.downed||f.finishing||f.primary==='swarm'||f.primary==='flamer')continue;if(Math.hypot(f.pos.x-SWM.x,f.pos.z-SWM.z)<PICK_R&&Math.abs(f.pos.y-SWM.y)<1.6){
-    f.swarmPrev=f.primary;f.primary='swarm';f.ammo.swarm=GUNS.swarm.mag;f.swarmMags=1;f.slot=-1;equip(f,0);SWM.vis=false;SWM.grp.visible=false;SWM.back=SWM_BACK;
+  for(const f of FS){if(!f.alive||f.downed||f.finishing||f.shopGun)continue;if(Math.hypot(f.pos.x-SWM.x,f.pos.z-SWM.z)<PICK_R&&Math.abs(f.pos.y-SWM.y)<1.6){
+    f.shopGun='swarm';f.ammo.swarm=GUNS.swarm.mag;f.swarmMags=1;f.slot=-1;equip(f,2);SWM.vis=false;SWM.grp.visible=false;SWM.back=SWM_BACK;
     emit(SWM.x,SWM.y+.9,SWM.z,{n:28,speed:5,up:2,size:.15,life:.5,grav:0,colors:[SWM_C,'#ffffff','#ffd0a0']});sfx('bing',f,{range:12});
     if(f===ME)feedMsg('<span class="y">You</span><em>picked up the Swarm</em>');else feedMsg(`${tg(f)}<em>picked up the Swarm</em>`);break;}}}
 function updPlates(dt){for(const P of M.plates||[]){if(P.back>0){P.back-=dt;if(P.back<=0){if(P.move){P.move=0;movePlate(P);}P.grp.visible=true;}continue;}P.plate.rotation.y+=dt*2;P.grp.position.y=P.y+.9+Math.sin(S.t*2.5)*.12;
@@ -9151,7 +9152,7 @@ function fireFlame(f,origin,dir){const id='flamer',g=GUNS[id];f.fireT=g.rate;f.a
     if(f===ME){S.stats.dmg+=dm;S.flHit=(S.flHit||0)+dm;if(S.t-(S.flHitT??-9)>.25){S.flHitT=S.t;hitMarker(false);dmgNumber(v,Math.round(S.flHit),false);S.flHit=0;}}}
   if(flHitAny&&f===ME)S.stats.hits++;
   flameOut(f);}
-function flameOut(f){if(f.primary!=='flamer'||f.ammo.flamer>0)return;f.primary=f.flamerPrev||'gar';f.flamerPrev=null;f.flameT=0;equip(f,f.slot);}
+function flameOut(f){if(f.shopGun!=='flamer'||f.ammo.flamer>0)return;shopGunOut(f);}
 function fire(f,origin,dir,fromBurst){const id=gunOf(f),g=GUNS[id];if(id!=='crossbow'){f.shotT=S.t;S.lastShooter=f;f.shotP=f.pos.clone();}
 
   if(g.type==='melee'){f.fireT=g.rate;f.kick=1;sfx(id==='bat'?'batswing':'swing',f,{jitter:.08,wpn:1});f.sh=(f.sh||0)+1;if(f===ME)S.stats.shots++;melee(f);return;}
@@ -9458,8 +9459,8 @@ const SHOP_CD=30;
 const SHOP_ITEMS=[
   {id:'gold',name:'Gold Grenade',desc:'1 grenade · double damage · T',col:'#ffc61a',ic:'★',guns:1,can:f=>!(f.goldNade>0),buy:f=>{f.goldNade=1;}},
   {id:'armor',name:'Armour',desc:'Full armour (100)',col:'#2f7fe0',ic:'A',can:f=>(f.armor||0)<100,buy:f=>{f.armor=100;}},
-  {id:'swarm',name:'Swarm',desc:'Micro-missiles · swaps in for your gun',col:SWM_C,ic:'S',guns:1,can:f=>f.primary!=='swarm'&&f.primary!=='flamer',buy:f=>{f.swarmPrev=f.primary;f.primary='swarm';f.ammo.swarm=GUNS.swarm.mag;f.swarmMags=1;f.slot=-1;equip(f,0);}},
-  {id:'flamer',name:'Flamethrower',desc:'3s of fire · swaps in for your gun',col:'#ff5a1a',ic:'F',guns:1,can:f=>f.primary!=='flamer'&&f.primary!=='swarm',buy:f=>{f.flamerPrev=f.primary;f.primary='flamer';f.ammo.flamer=GUNS.flamer.mag;f.slot=-1;equip(f,0);}},
+  {id:'swarm',name:'Swarm',desc:'Micro-missiles · takes your bat\'s slot',col:SWM_C,ic:'S',guns:1,can:f=>!f.shopGun,buy:f=>{f.shopGun='swarm';f.ammo.swarm=GUNS.swarm.mag;f.swarmMags=1;f.slot=-1;equip(f,2);}},
+  {id:'flamer',name:'Flamethrower',desc:'3s of fire · takes your bat\'s slot',col:'#ff5a1a',ic:'F',guns:1,can:f=>!f.shopGun,buy:f=>{f.shopGun='flamer';f.ammo.flamer=GUNS.flamer.mag;f.slot=-1;equip(f,2);}},
   {id:'speed',name:'Speed',desc:'+50% for 30s',col:'#f08a24',ic:'»',can:f=>(f.speedT||0)<45,buy:f=>{f.speedT=(f.speedT||0)+30;}}];
 const shopList=()=>SHOP_ITEMS.filter(it=>S.mode==='rumble'?!it.guns:!it.rumble);
 function resetShopKit(f){f.shopCD=0;f.armor=0;f.scopeKit=false;f.nades=0;f.goldNade=0;f.nadeT=0;f.speedT=0;}
@@ -9580,7 +9581,7 @@ const NO_RANGE_SWAP=new Set(['grenade','stun','molotov','mine','bat']);
 function botGunPick(f,a,dist,see){/* one gun and the bat: bots pull the bat when someone is right on top of them and their gun is a poor fit up close */
   if(!see||f.switchT>0||f.burstN>0||NO_RANGE_SWAP.has(f.primary)||CLOSE(f.primary)||S.t<(a.gpT||0))return;
   const c=BOT_SWAP[S.diff]||BOT_SWAP.normal;a.gpT=S.t+rnd(c.t[0],c.t[1]);if(Math.random()>c.p)return;
-  const cur=gunOf(f),oth=f.slot===2?f.primary:'bat';
+  const cur=gunOf(f),oth=f.slot===2?f.primary:(f.shopGun||'bat');
   if(rangeFit(f,oth,dist,a.style)-rangeFit(f,cur,dist,a.style)>c.m){equip(f,f.slot===2?0:2);
     if((f.ammo[gunOf(f)]??1)<=0)startReload(f);}}
 function prefRange(id){return {reaper:36,titan:30,vanguard:26,phantom:28,duals:11,sniper:34,ar:20,gar:22,smg:10,flamer:6,vector:9,shotgun:5,rocket:16,crossbow:22,bat:1.5,pistol:12,revolver:16}[id]||12;}
@@ -9714,7 +9715,7 @@ function botThink(f,dt){if(S.test)return{wx:0,wz:0,jump:false};botReckless(f);co
     return{wx,wz,jump,jumpPress:false};}
   const P=a.P||STYLES.duelist,dist=Math.hypot(T.pos.x-f.pos.x,T.pos.z-f.pos.z),id=gunOf(f),pr=prefRange(id)*(CLOSE(id)?1:P.range);
   // weapon choice
-  if(f.slot===2&&f.primary!=='bat'&&(!see||dist>6))equip(f,0); /* back to the gun once the fight isn't point-blank */
+  if(f.slot===2&&!f.shopGun&&f.primary!=='bat'&&(!see||dist>6))equip(f,0); /* back to the gun once the fight isn't point-blank */
   botGunPick(f,a,dist,see);
   if(f.cons&&consReady(f)){const cid=f.cons;
     if(cid==='mine'&&!a.mineAt&&(!see&&a.lostT>6||see&&dist<9)&&Math.random()<dt*.35)useCons(f);
@@ -10260,7 +10261,7 @@ function updHUD(dt){updLB();{/* the floating Home icon is gone: Home is on the p
       txt('dt-ammo',rl?'':inf?'':String(V.ammo[vid]??0));const ft=fb.firstChild,t=rl?'Reloading':empty&&!g.noReload?'Reload':'Fire';if(ft.textContent!==t)ft.textContent=t;
       if(fb.classList.contains('rl')!==rl)fb.classList.toggle('rl',rl);if(rl)fb.style.setProperty('--rl',(1-V.reloadT/(V.reloadMax||1)).toFixed(3));
       if(fb.classList.contains('low')!==lo)fb.classList.toggle('low',lo);if(fb.classList.contains('empty')!==empty)fb.classList.toggle('empty',empty);}}
-  $('d-slot1').classList.toggle('on',V.slot!==2);$('d-slot3').classList.toggle('on',V.slot===2);txt('d-slot1n',V.primary==='bat'?batName(V):GUNS[V.primary].name);txt('d-slot3n',batName(V));$('d-slot3n').classList.toggle('goldbat',V.batSkin==='gold');}
+  $('d-slot1').classList.toggle('on',V.slot!==2);$('d-slot3').classList.toggle('on',V.slot===2);txt('d-slot1n',V.primary==='bat'?batName(V):GUNS[V.primary].name);txt('d-slot3n',V.shopGun?GUNS[V.shopGun].name:batName(V));$('d-slot3n').classList.toggle('goldbat',!V.shopGun&&V.batSkin==='gold');}
   const holo=holoOn(ME);{const ho=$('d-holo');if(ho.hidden===holo)ho.hidden=!holo;if(holo&&ho.dataset.g!==id){ho.dataset.g=id;ho.style.setProperty('--sc',XHAIR[id]);}}
   const scoped=ME.ads&&isSn(id)&&ME.alive;{const sc=$('d-scope');if(sc.hidden===scoped)sc.hidden=!scoped;if(scoped){const c=GUNS[id].zoom<=24?'hdr':'kar';if(sc.className!==c){sc.className=c;sc.style.setProperty('--sc',XHAIR[id]);}}}
   const ovR=ME.ads&&ME.alive&&!ME.downed&&(VM.aim??VM.raise)>.85&&S.state!=='menu';{const rp=$('d-rpg'),lk=$('d-lock'),onR=ovR&&id==='rocket',onS=ovR&&id==='swarm';if(rp.hidden===onR)rp.hidden=!onR;if(lk.hidden===onS)lk.hidden=!onS;
@@ -13154,6 +13155,7 @@ function netApplySnap(sn){NET.lastRx=performance.now();if(sn.tr&&M.trapSet)M.tra
   S.state=sn.state;S.timer=sn.timer;S.t0=sn.t0;S.round=sn.round;S.matchOver=sn.matchOver;
   for(const x of sn.f){const f=FS[netMap(x.id)];if(!f)continue;
     if(x.char&&f.char!==x.char)setLook(f,x.char);f.team=x.team;if(f!==ME)f.name=x.name;f.primary=x.prim||f.primary;if(f!==ME)f.gsk=x.gs?{g:f.primary,s:x.gs}:null;if(x.bs&&f.batSkin!==x.bs){f.batSkin=x.bs;if(f.guns)setBatSkin(f.guns.bat,x.bs);}f.cons=x.cons;
+    if(x.sg!==undefined&&(f.shopGun||null)!==x.sg){f.shopGun=x.sg;if(f.slot===2)f.slot=-1;} /* the host says who holds a shop gun in the bat's slot; -1 forces the re-equip below */
     f.hp=x.hp;f.armor=x.armor;f.alive=x.alive;f.downed=x.downed;f.k=x.k;f.d=x.d;f.as=x.as;f.nades=x.nades;
     if(x.cn!==undefined){f.goldNade=x.gold;f.speedT=x.spd;f.consN=x.cn;}
     const tp=new V3(x.x,x.y,x.z);

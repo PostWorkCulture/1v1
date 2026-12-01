@@ -6082,7 +6082,7 @@ function skyWin(seed,facade,lit){const r=onePr(seed),cells=[];for(let y=0;y<16;y
 function cityBox(x,y0,z,w,h,d,ry,m,cast){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv;for(let f=0;f<6;f++){const su=f<2?d:w;for(let v=0;v<4;v++){const i=f*4+v;if(f===2||f===3)uv.setXY(i,.01,.01);else uv.setXY(i,uv.getX(i)*su/12,uv.getY(i)*h/18);}}
   const o=new THREE.Mesh(g,m);o.position.set(x,y0+h/2,z);o.rotation.y=ry||0;o.castShadow=!!cast;o.receiveShadow=!!cast;M.group.add(o);return o;}
 /* ---------- Rooftop Run (Pete, 1 Dec; replaces the Sky High pool terrace): a city block of nine rooftops at different heights at dusk, 3 m gaps between them.
-   Miss a jump or step off and you fall: Man Down. Steel bridges, lift zips and two long zips across the block join the roofs (no stairs, Pete 1 Dec: jump and zip);
+   Miss a jump or step off and you fall: Man Down. Lift zips and two long zips across the block join the roofs (no stairs or walkways, Pete 1 Dec: jump and zip);
    glass bannisters on a few roof edges, a billboard with a catwalk, stairwell huts, air-con units, skylights and neon signs on top. Point-symmetric, so both halves play the same ---------- */
 function skyHigh(){const X=35,Z=25;/* 70 x 50 m */M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};const pr=onePr(4242);OPEN_STAIRS=true;
   try{document.fonts&&document.fonts.load('40px Creepster');}catch(e){}/* the Man Down lettering, fetched ahead of time */
@@ -6110,11 +6110,7 @@ function skyHigh(){const X=35,Z=25;/* 70 x 50 m */M.bounds={x0:-X,x1:X,z0:-Z,z1:
     const pm=mat('#4a4c54','slab'),pp=(a,b,c,d)=>box((a+b)/2,h,(c+d)/2,b-a,1.1,d-c,'#4a4c54',{mat:pm,...SO});
     if(x0<=-X+.01)pp(x0,x0+.35,z0,z1);if(x1>=X-.01)pp(x1-.35,x1,z0,z1);if(z0<=-Z+.01)pp(x0,x1,z0,z0+.35);if(z1>=Z-.01)pp(x0,x1,z1-.35,z1);
     RF.push({x0,x1,z0,z1,h});};
-  /* a level steel bridge over a gap: grated deck, waist-high rails along both sides */
-  const bridge=(x0,x1,z0,z1,y)=>{box((x0+x1)/2,y-.22,(z0+z1)/2,x1-x0,.22,z1-z0,'#5b6070',{mat:grate,...SO});const ax=x1-x0>z1-z0;
-    for(const sd of [0,1]){const a=ax?(sd?z1-.05:z0+.05):(sd?x1-.05:x0+.05);box(ax?(x0+x1)/2:a,y,ax?a:(z0+z1)/2,ax?x1-x0:.08,1,ax?.08:z1-z0,'#3a3f46',{mat:steel,...SO});
-      for(let q=0;q<=2;q++){const c=ax?x0+(x1-x0)*q/2:z0+(z1-z0)*q/2;deco(B.boxGeo(.1,1,.1),steel,ax?c:a,y+.5,ax?a:c).castShadow=false;}}
-    RF.push({x0,x1,z0,z1,h:y});};
+  /* (no walkways between the roofs, Pete 1 Dec: you jump the gaps or zip) */
   /* a glass bannister along part of a roof edge: 1.1 m panes between slim steel posts with a steel top rail; one hit smashes a pane */
   const glassRail=(ax,at,a0,a1,y)=>{const L=a1-a0,n=Math.max(1,Math.round(L/2)),w=L/n;
     for(let i=0;i<n;i++){const c=a0+(i+.5)*w;box(ax?c:at,y,ax?at:c,ax?w-.04:.06,1.1,ax?.06:w-.04,'#cfeeff',{mat:SKY_GLASS,prop:'glass',hp:1,snd:'frost',wood:false,shadow:false});}
@@ -6162,8 +6158,6 @@ function skyHigh(){const X=35,Z=25;/* 70 x 50 m */M.bounds={x0:-X,x1:X,z0:-Z,z1:
     {const [a,b,c,d]=R(-35,-16,-25,0);roof(a,b,c,d,HB,fl?1:4,LK.B[fl]);}/* B: offices with the billboard */
     {const [a,b,c,d]=R(-13,-1,11,25);roof(a,b,c,d,HD,fl?4:1,LK.D[fl]);}/* D: the tall one */
     {const [a,b,c,d]=R(2,13,11,25);roof(a,b,c,d,HB,fl?0:3,LK.E[fl]);}/* E */
-    /* C to A: a level bridge */{const [a,b,c,d]=R(-16.05,-12.95,4.3,6.7);bridge(a,b,c,d,HA);}
-    /* B to E (the opposite one, mirrored): level bridge over the west gap */{const [a,b,c,d]=R(-16.05,-12.95,-19.2,-16.8);bridge(a,b,c,d,HB);}
     /* lift zips (Pete, 1 Dec: no stairs, jump and zip; then fewer zips): A up to B and C up to D, plus the long one across */
     {const F=P(-29,5.4),T=P(-29,-2.4),E=P(-29,-4.3);vzip({...F,y:HA},{...T,y:HB},E,1);}
     {const F=P(-7,6.3),T=P(-7,13.4),E=P(-7,15.3);vzip({...F,y:HA},{...T,y:HD},E,1);}
@@ -6534,7 +6528,7 @@ function layoutRemap(st,fx,fz){const ax=[new THREE.Vector3(1,0,0),new THREE.Vect
 const MAPS={
  testarena:{modes:['duel'],dev:true,name:'Test Arena',desc:'A plain yard for working on a fighter: half dark tarmac, half pale tiles, on grass, with a few boxes to jump on and a dark wall',sw:['#55b443','#4a4d55','#d9dce1'],build(){testArenaMap();}},
  arena:{modes:['duel'],in1v1:true,name:'Arena',desc:'An open floor with a few pillars and a colourful cross ramp in the middle',sw:['#d9dce1','#e8463a','#2f7fe0'],env:ARENA_NIGHT,build(){arenaMap();}},
- skyhigh:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Rooftop Run',desc:'A city block of rooftops at dusk: gaps to jump, steel bridges, lift zips, glass bannisters, a billboard catwalk and neon. Miss a jump and you fall',sw:['#ff7a59','#2d2457','#ff4fd8'],
+ skyhigh:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Rooftop Run',desc:'A city block of rooftops at dusk: gaps to jump, lift zips, glass bannisters, a billboard catwalk and neon. Miss a jump and you fall',sw:['#ff7a59','#2d2457','#ff4fd8'],
   env:{top:'#2a2358',mid:'#ff7f5c',bot:'#6a3458',ex:.44,fog:['#a0607a',70,520],hemi:['#ffc0cc','#4a3a5a',1.35],sun:['#ff9a66',2.3],sunOff:[-64,16,-26],fill:.34,glow:['#ff8a5a',.95],disc:['#ffd8b0',.04],clouds:['#ffa0b0','#b07090']},build(){skyHigh();}},
  lagoon:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Lagoon',desc:'One big deck on stilts over a turquoise lagoon: high boardwalks at each end, bridges over to the thatched shop canopy in the middle, a tiki bar either side, palm islands at sunset',sw:['#2fd0c8','#b88250','#ff9fb6'],
   env:{top:'#4256b8',mid:'#ffb08e',bot:'#3fbfca',ex:.4,fog:['#f6b2a8',90,620],hemi:['#c6d2ff','#8a7c78',1.35],sun:['#ffc89c',2.4],sunOff:[-44,22,-58],fill:.32,glow:['#ffb070',.9],disc:['#fff0c8',.04],clouds:['#ffc4d6','#ff97b0']},build(){lagoonMap();}},

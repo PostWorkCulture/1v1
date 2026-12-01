@@ -3857,18 +3857,13 @@ tex('encaustic',256,256,(g,w,h)=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){const
     g.fillStyle='#cdc3b0';g.fillRect(0,0,128,2);g.fillRect(0,0,2,128);g.restore();}});
 tex('cedar',128,128,(g,w,h)=>{let a=99;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};const T=['#b9784a','#a86a40','#c4875a','#9e6239','#b47448'];
   for(let i=0;i<8;i++){g.fillStyle=T[Math.floor(R()*T.length)];g.fillRect(i*16,0,16,h);g.strokeStyle='rgba(70,40,20,.18)';for(let k=0;k<3;k++){g.beginPath();const xx=i*16+3+R()*10;g.moveTo(xx,0);g.lineTo(xx+R()*2-1,h);g.stroke();}g.fillStyle='rgba(30,20,10,.55)';g.fillRect(i*16,0,2,h);}});
-/* the arcade's textures (Street Life): a classic arcade carpet (neon shapes on red, and on deep purple for upstairs), a starry ceiling, and a loud memphis wall */
-function arcadeCarpet(g,w,h,base,seed){g.fillStyle=base;g.fillRect(0,0,w,h);let a=seed;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};const C=['#3de0ff','#ffe14d','#ff4fd8','#3bb54a','#a05ad6','#ffffff'];
-  const put=(fn)=>{for(const dx of [-w,0,w])for(const dy of [-h,0,h]){g.save();g.translate(dx,dy);fn();g.restore();}};/* drawn wrapped so the tile repeats with no seams */
-  for(let i=0;i<26;i++){const x=R()*w,y=R()*h,c=C[Math.floor(R()*C.length)],k=Math.floor(R()*4),r=6+R()*10,an=R()*6.28;
-    put(()=>{g.save();g.translate(x,y);g.rotate(an);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=3;
-      if(k===0){g.beginPath();g.arc(0,0,r,0,7);g.stroke();}
-      else if(k===1){g.beginPath();g.moveTo(0,-r);g.lineTo(r*.9,r*.6);g.lineTo(-r*.9,r*.6);g.closePath();g.fill();}
-      else if(k===2){g.beginPath();g.moveTo(-r*1.4,0);for(let q=0;q<5;q++)g.quadraticCurveTo(-r*1.4+q*r*.7+r*.35,(q%2?1:-1)*r*.7,-r*1.4+(q+1)*r*.7,0);g.stroke();}
-      else{g.fillRect(-r*.35,-r,r*.7,r*2);g.fillRect(-r,-r*.35,r*2,r*.7);}
-      g.restore();});}}
-tex('arcadecarpet',192,192,(g,w,h)=>arcadeCarpet(g,w,h,'#b3122c',4242));
-tex('arcadecarpet2',192,192,(g,w,h)=>arcadeCarpet(g,w,h,'#35106a',777));
+/* the arcade's textures (Street Life): plain dark floor tiles (Pete, 1 Dec: the neon-shape carpets were too much; 1 m tiles, each a shade apart, thin dark joints;
+   graphite downstairs, deep plum upstairs, the floor lights do the colour), a starry ceiling, and a loud memphis wall */
+function arcadeTile(g,w,h,base,seed){g.fillStyle=base;g.fillRect(0,0,w,h);let a=seed;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};const s=w/2;
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){const l=(R()-.5)*.08;g.fillStyle=l>0?`rgba(255,255,255,${l})`:`rgba(0,0,0,${-l})`;g.fillRect(i*s,j*s,s,s);}
+  g.fillStyle='rgba(0,0,0,.4)';for(let i=0;i<2;i++){g.fillRect(i*s,0,2,h);g.fillRect(0,i*s,w,2);}}
+tex('arcadefloor',128,128,(g,w,h)=>arcadeTile(g,w,h,'#3a3846',4242));
+tex('arcadefloor2',128,128,(g,w,h)=>arcadeTile(g,w,h,'#3b2f4f',777));
 tex('arcadeceil',192,192,(g,w,h)=>{g.fillStyle='#2a0b57';g.fillRect(0,0,w,h);let a=99;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};
   for(let i=0;i<70;i++){g.fillStyle=['#ffffff','#ffe14d','#3de0ff','#ff4fd8'][i%4];g.globalAlpha=.4+R()*.6;const s=1+R()*2.5;g.fillRect(R()*w,R()*h,s,s);}g.globalAlpha=1;});
 tex('arcadewall',256,256,(g,w,h)=>{g.fillStyle='#1f3fff';g.fillRect(0,0,w,h);let a=31;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};
@@ -4380,8 +4375,32 @@ function dressHouse(th,S,k,f,cx,cz,H,F,loft){const X=S.X,Z=S.Z,u2=m=>m/k,R=Math.
     for(const v of [-1.9,-1.0])cab(5.45,v,'u-');/* clear of the back door */
     // upstairs in the loft room: basketball games against the back wall, cabinets down the side, a dance machine
     hoop(4.7,.8,'u-',F);hoop(4.7,3.2,'u-',F);for(const u of [1.4,2.6])cab(u,5.0,'v-',F);dance(1.6,2.2,'v-',F);
-    /* upstairs carpet (purple arcade carpet, round the top of the stairs) */
-    for(const [u0,u1,v0,v1] of [[.15,5.85,-2.25,5.35],[.15,.75,-5.35,-2.25],[4.85,5.85,-5.35,-2.25]])S.floor(u0,u1,v0,v1,F+.025,'#ffffff','arcadecarpet2');
+    /* upstairs floor (plain plum tiles, round the top of the stairs) */
+    for(const [u0,u1,v0,v1] of [[.15,5.85,-2.25,5.35],[.15,.75,-5.35,-2.25],[4.85,5.85,-5.35,-2.25]])S.floor(u0,u1,v0,v1,F+.025,'#ffffff','arcadefloor2');
+    /* and the same plain tiles on the open terrace (it showed the starry ceiling's top), round the glass square */
+    for(const [u0,u1,v0,v1] of [[-5.85,-3.5,-5.35,5.35],[-1.0,-.15,-5.35,5.35],[-3.5,-1.0,-5.35,-1.25],[-3.5,-1.0,1.25,5.35]])S.floor(u0,u1,v0,v1,F+.012,'#ffffff','arcadefloor2');
+    /* floor lights (Pete, 1 Dec): LED strips set into the floor along the rooms and round the stairwell, all drifting slowly together through pink, cyan, yellow and purple,
+       and round uplights in soft pools of light that swell and fade one after another. Light only: flat in the floor, nothing to trip on, hide behind or shoot */
+    {const glowTx=canvasTex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.6)');gr.addColorStop(.6,'rgba(255,255,255,.18)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+      const PAL=['#ff4fd8','#3de0ff','#ffe14d','#a05ad6'].map(c=>new THREE.Color(c)),n=PAL.length,hue=(t,o,out)=>{const p=((t/5+o)%n+n)%n,i=Math.floor(p),f=p-i;return out.copy(PAL[i]).lerp(PAL[(i+1)%n],f*f*(3-2*f));};
+      const stripM=new THREE.MeshBasicMaterial({color:'#ff4fd8',toneMapped:false}),lamps=[],flat=(geo,m,u,v,y)=>{const o=new THREE.Mesh(geo,m);o.rotation.x=-Math.PI/2;o.position.set(X(u),y,Z(v));o.renderOrder=2;M.group.add(o);return o;};
+      /* the glow the strips throw on the floor either side: a soft band, brightest along the middle */
+      const bandTx=canvasTex(64,8,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);}),
+        bandU=new THREE.MeshBasicMaterial({map:bandTx,color:'#ff4fd8',transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}),bandV=bandU.clone();bandV.map=bandTx.clone();bandV.map.center.set(.5,.5);bandV.map.rotation=Math.PI/2;bandV.map.needsUpdate=true;
+      // a strip from (u0,v0) to (u1,v1), along u or along v, 8 cm wide, in a 70 cm band of glow
+      const strip=(u0,u1,v0,v1,y)=>{const al=u0!==u1,len=(al?Math.abs(u1-u0):Math.abs(v1-v0))*k,cu=(u0+u1)/2,cv=(v0+v1)/2;
+        flat(new THREE.PlaneGeometry(al?len:.08,al?.08:len),stripM,cu,cv,y);flat(new THREE.PlaneGeometry(al?len+.3:.7,al?.7:len+.3),al?bandV:bandU,cu,cv,y-.004);};
+      const lamp=(u,v,y)=>{const dm=new THREE.MeshBasicMaterial({color:'#ffffff',toneMapped:false}),pm=new THREE.MeshBasicMaterial({map:glowTx,color:'#ffffff',transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+        const d=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.03,20),dm);d.position.set(X(u),y+.012,Z(v));M.group.add(d);flat(new THREE.PlaneGeometry(3.6,3.6),pm,u,v,y+.006);lamps.push({dm,pm});};
+      // downstairs: down both sides of the front room, along the back room, round the glass square in the ceiling, and two in the back room
+      const g0=.035;strip(-5.6,-.4,-4.2,-4.2,g0);strip(-5.6,-.4,4.2,4.2,g0);strip(.4,5.0,3.8,3.8,g0);
+      for(const [u,v] of [[-4.4,-2.2],[-.9,-2.2],[-.9,2.2],[-4.4,2.2],[2.4,1.6],[4.3,1.6]])lamp(u,v,.02);
+      // upstairs: along the stairwell edge and down the front of the loft room, three uplights
+      const g1=F+.035;strip(.4,4.6,-1.95,-1.95,g1);strip(.45,.45,-1.6,4.6,g1);
+      for(const [u,v] of [[1.6,-.9],[3.4,-.9],[3.0,2.0]])lamp(u,v,F+.025);
+      const tmp=new THREE.Color(),WHT=new THREE.Color('#ffffff');/* each uplight a little further round the colours than the last; its disc whitens at the top of each swell */
+      M.life.push(t=>{hue(t,0,stripM.color);bandU.color.copy(stripM.color);bandV.color.copy(stripM.color);
+        lamps.forEach((L,i)=>{const b=.5+.5*Math.sin(t*1.7-i*1.1);hue(t,.35+i*.5,tmp);L.pm.color.copy(tmp);L.dm.color.copy(tmp).lerp(WHT,.35*b);L.pm.opacity=.45+.55*b;});});}
     /* game posters, a high-score board and a GAME ON neon sign on the walls */
     const PT=[['STAR RAID','#ff4fd8','#1b1035'],['TURBO 99','#ffe14d','#e8463a'],['GHOST MAZE','#3de0ff','#111216'],['PIXEL PUNCH','#3bb54a','#2a0b57'],['SKY BLAST','#ff7a1a','#1f3fff'],['ROBO RALLY','#ffffff','#c2127f']];let pI=0;
     const poster=(u,v,y,dir)=>{const [tt,fg,bg]=PT[pI++%PT.length],sd=pI*977;const tx=canvasTex(180,256,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);let a=sd;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};
@@ -4539,7 +4558,7 @@ function wLadder(x,z,y0,y1,nx,nz,len=1.1){const lm=mat('#eef0f3',null,{metalness
 function houseA(cx,cz,flip,wall,roof,trim,loft,k=1,hop,th){const S=St(cx,cz,flip,k),{H,F,T,L,LH,NS,RUN,two:TWO}=houseDims(th),inner='#f3efe6',WH=th==='hospital';
   /* the hospital is white all through: floors, walls, the partition, the upper floors and the stairs */
   const SL=WH?(SL_FUN?['#ffffff','arcadeceil']:['#f7f8fa','tile']):th==='home'?['#ffffff','greyoak']:['#b9895a','wood'],SC=WH?(SL_FUN?'#1b1035':'#e3e7ec'):th==='home'?'#c9c2b6':'#8a5a34';/* the home: grey-washed oak upstairs and pale stairs */
-  const FL={garage:['#9a9da3',null],hospital:[SL_FUN?'#ffffff':'#f7f8fa',SL_FUN?'arcadecarpet':'tile'],store:['#ece5d6','tile']}[th]||['#c99a5b','wood'];S.floor(-5.85,5.85,-5.35,5.35,.02,FL[0],FL[1]);
+  const FL={garage:['#9a9da3',null],hospital:[SL_FUN?'#ffffff':'#f7f8fa',SL_FUN?'arcadefloor':'tile'],store:['#ece5d6','tile']}[th]||['#c99a5b','wood'];S.floor(-5.85,5.85,-5.35,5.35,.02,FL[0],FL[1]);
   // ground floor
   const GW=th==='home'||th==='hospital',HOME=th==='home',GO={mat:HOUSE_GLASS,prop:'glass',hp:1,snd:'frost',wood:false,shadow:false,edges:false};
   if(!GW){S.wall('u',-6,-5.5,5.5,0,H,[DOOR(0),WIN(-3.6),WIN(3.6)],wall);S.wall('u',6,-5.5,5.5,0,H,[DOOR(1.6,4.2),WIN(-3.6)],wall);

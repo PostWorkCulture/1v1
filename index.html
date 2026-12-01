@@ -3858,19 +3858,17 @@ tex('encaustic',256,256,(g,w,h)=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){const
 tex('cedar',128,128,(g,w,h)=>{let a=99;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};const T=['#b9784a','#a86a40','#c4875a','#9e6239','#b47448'];
   for(let i=0;i<8;i++){g.fillStyle=T[Math.floor(R()*T.length)];g.fillRect(i*16,0,16,h);g.strokeStyle='rgba(70,40,20,.18)';for(let k=0;k<3;k++){g.beginPath();const xx=i*16+3+R()*10;g.moveTo(xx,0);g.lineTo(xx+R()*2-1,h);g.stroke();}g.fillStyle='rgba(30,20,10,.55)';g.fillRect(i*16,0,2,h);}});
 /* the arcade's textures (Street Life): plain dark floor tiles (Pete, 1 Dec: the neon-shape carpets were too much; 1 m tiles, each a shade apart, thin dark joints;
-   graphite downstairs, deep plum upstairs, the floor lights do the colour), a starry ceiling, and a loud memphis wall */
+   graphite downstairs, deep plum upstairs, the floor lights do the colour), the ceiling and the middle wall */
 function arcadeTile(g,w,h,base,seed){g.fillStyle=base;g.fillRect(0,0,w,h);let a=seed;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};const s=w/2;
   for(let i=0;i<2;i++)for(let j=0;j<2;j++){const l=(R()-.5)*.08;g.fillStyle=l>0?`rgba(255,255,255,${l})`:`rgba(0,0,0,${-l})`;g.fillRect(i*s,j*s,s,s);}
   g.fillStyle='rgba(0,0,0,.4)';for(let i=0;i<2;i++){g.fillRect(i*s,0,2,h);g.fillRect(0,i*s,w,2);}}
 tex('arcadefloor',128,128,(g,w,h)=>arcadeTile(g,w,h,'#3a3846',4242));
 tex('arcadefloor2',128,128,(g,w,h)=>arcadeTile(g,w,h,'#3b2f4f',777));
-tex('arcadeceil',192,192,(g,w,h)=>{g.fillStyle='#2a0b57';g.fillRect(0,0,w,h);let a=99;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};
-  for(let i=0;i<70;i++){g.fillStyle=['#ffffff','#ffe14d','#3de0ff','#ff4fd8'][i%4];g.globalAlpha=.4+R()*.6;const s=1+R()*2.5;g.fillRect(R()*w,R()*h,s,s);}g.globalAlpha=1;});
-tex('arcadewall',256,256,(g,w,h)=>{g.fillStyle='#1f3fff';g.fillRect(0,0,w,h);let a=31;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};
-  g.lineWidth=7;g.strokeStyle='#ff4fd8';g.beginPath();for(let x=0;x<=w;x+=32)g.lineTo(x,40+((x/32)%2?-18:18));g.stroke();
-  g.strokeStyle='#ffe14d';g.beginPath();for(let x=0;x<=w;x+=32)g.lineTo(x,170+((x/32)%2?18:-18));g.stroke();
-  for(let i=0;i<16;i++){const x=R()*w,y=60+R()*90,r=4+R()*7;g.fillStyle=['#3de0ff','#ffffff','#3bb54a','#ffe14d'][i%4];if(i%2){g.beginPath();g.arc(x,y,r,0,7);g.fill();}else g.fillRect(x-r,y-r,r*2,r*2);}
-  g.fillStyle='rgba(0,0,0,.35)';for(let x=0;x<w;x+=12)for(let y=212;y<h;y+=12)g.fillRect(x+((y/12)%2)*6,y,4,4);});
+/* the ceiling: plain deep purple ceiling tiles (no stars since 1 Dec) */
+tex('arcadeceil',128,128,(g,w,h)=>{g.fillStyle='#2a1450';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.28)';for(let i=0;i<2;i++){g.fillRect(i*w/2,0,2,h);g.fillRect(0,i*h/2,w,2);}
+  g.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<2;i++){g.fillRect(i*w/2+2,0,1,h);g.fillRect(0,i*h/2+2,w,1);}});
+/* the middle wall: plain electric blue (Pete, 1 Dec: no more zigzags, dots and confetti) */
+tex('arcadewall',16,16,(g,w,h)=>{g.fillStyle='#1f3fff';g.fillRect(0,0,w,h);});
 /* boards: vertical cladding boards in light greys, so a colour can tint them */
 tex('boards',128,128,(g,w,h)=>{let a=77;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};const T=['#ffffff','#f3f3f3','#fafafa','#ececec','#f7f7f7'];
   for(let i=0;i<8;i++){g.fillStyle=T[Math.floor(R()*T.length)];g.fillRect(i*16,0,16,h);g.strokeStyle='rgba(0,0,0,.06)';for(let k=0;k<2;k++){g.beginPath();const xx=i*16+3+R()*10;g.moveTo(xx,0);g.lineTo(xx+R()*2-1,h);g.stroke();}g.fillStyle='rgba(0,0,0,.28)';g.fillRect(i*16,0,2,h);}});
@@ -4312,66 +4310,143 @@ function dressHouse(th,S,k,f,cx,cz,H,F,loft){const X=S.X,Z=S.Z,u2=m=>m/k,R=Math.
     for(const [u,v,y] of [[-5.3,-5.0,F],[-4.75,-5.0,F],[-5.3,-5.0,F+.6]])Bx(u,v,y,.8,.6,.8,'#c99a5b',{tx:'wood',prop:'crate',hp:50});
   }
   if(th==='hospital'&&SL_FUN){
-    /* Street Life's second building is the ARCADE (24 Nov; it was a hospital): yellow trim and roof, ARCADE on a big board under the porch, glowing star signs on the
-       front corners, the side walls and the loft wall, a big glowing star on the ridge, and game machines all round the walls on both floors (the middle of each room stays open) */
+    /* Street Life's second building is the ARCADE (24 Nov; it was a hospital): black frames and roof, ARCADE on a big board under the porch,
+       and game machines all round the walls on both floors (the middle of each room stays open). No stars anywhere (Pete, 1 Dec: the star signs on the walls,
+       the big star on the terrace, the stars on the ceiling and the one on the board are all gone) */
     const L=DIM.L,T=DIM.T,YL='#2c3036'/* frames outside: the home's black */,D={solid:false,edges:false},TH={name:'ARCADE',bg:'#1b1035',fg:'#ffe14d',ac:'#ff4fd8',ac2:'#3de0ff'};
     const sb=(u0,u1,v0,v1,y0,y1,c,o)=>S.box(Math.min(u0,u1),Math.max(u0,u1),Math.min(v0,v1),Math.max(v0,v1),y0,y1,c,o||D);
-    const star=(g,cx,cy,r,fill,line)=>{g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;g.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}g.closePath();g.fillStyle=fill;g.fill();if(line){g.lineWidth=r*.12;g.strokeStyle=line;g.stroke();}};
-    const drawIcon=(g,w,h)=>star(g,w/2,h*.53,w*.42,'#ffe14d','#ff4fd8');
-    const iconTex=bg=>canvasTex(256,256,(g,w,h)=>{if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle='#ffe14d';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);}else g.clearRect(0,0,w,h);drawIcon(g,w,h);});
-    const signM=new THREE.MeshBasicMaterial({map:iconTex(TH.bg)}),plaqueM=new THREE.MeshBasicMaterial({map:iconTex(null),transparent:true,alphaTest:.1});
-    const plaque=(u,v,y,s,ax,m,t=.06)=>ax==='u'?sb(u-u2(t/2),u+u2(t/2),v-u2(s/2),v+u2(s/2),y-s/2,y+s/2,null,Object.assign({mat:m},D)):sb(u-u2(s/2),u+u2(s/2),v-u2(t/2),v+u2(t/2),y-s/2,y+s/2,null,Object.assign({mat:m},D));
     // the big board under the porch roof
-    /* the board's word scrolls slowly to the left, round and round (one ARCADE at a time; the picture wraps with a star across the seam) */
+    /* the board's word scrolls slowly to the left, round and round (one ARCADE at a time; a short pink-and-cyan bar marks the seam) */
     const big=canvasTex(2048,176,(g,w,h)=>{g.fillStyle=TH.bg;g.fillRect(0,0,w,h);g.fillStyle=TH.ac;g.fillRect(0,0,w,14);g.fillRect(0,h-14,w,14);
-      for(const sx of [-80,w-80]){g.save();g.translate(sx,8);g.scale(160/256,160/256);drawIcon(g,256,256);g.restore();}/* a star across the seam */
+      for(const sx of [0,w]){g.fillStyle=TH.ac;g.fillRect(sx-46,h/2-22,92,14);g.fillStyle=TH.ac2;g.fillRect(sx-46,h/2+8,92,14);}
       g.font='bold 132px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';if('letterSpacing' in g)g.letterSpacing='18px';g.shadowColor=TH.ac;g.shadowBlur=18;g.fillStyle=TH.fg;g.fillText(TH.name,w/2,h/2+6);g.shadowBlur=0;});
     big.wrapS=THREE.RepeatWrapping;big.needsUpdate=true;M.life.push((t,dt)=>{big.offset.x=(big.offset.x+dt*.06)%1;});/* about 17 s to go round */
     const pu=-6-2.05/k,sy0=H-1.45;sb(pu+u2(.02),pu+u2(.16),-3.45,3.45,sy0,H,YL,{solid:false});panel(pu+u2(.01),0,sy0+.725,6.9*k-.3,1.3,new THREE.MeshBasicMaterial({map:big}),'u-');
-    /* (no blade signs on the front corners since 24 Nov) */
-    for(const sv of [-1,1])plaque(.95,sv*(5.65+u2(.05)),F+1.95,1.7,'v',plaqueM,.04);plaque(-.15-u2(.05),1.0,L+1.95,1.8,'u',plaqueM,.04);
+    /* (no blade signs on the front corners since 24 Nov; no star plaques on the walls since 1 Dec) */
     // yellow belt at the floor line, yellow corner posts, porch rail caps; the porch roof keeps a white tiled floor
     for(const sv of [-1,1]){sb(-6,6,sv*5.35,sv*5.67,H,F,YL);for(const su of [-1,1])sb(su*(6.15+u2(.06)),su*(6.15-u2(.3)),sv*(5.65+u2(.06)),sv*(5.65-u2(.3)),0,T,YL);}
     sb(pu-u2(.02),pu+u2(.27),-4.02,4.02,F+1,F+1.1,YL);for(const v of [-4,4])sb(pu,-6.15,v-u2(.14),v+u2(.14),F+1,F+1.1,YL);S.floor(pu,-6.15,-4,4,F+.02,'#f7f8fa','tile');
     /* (no star on the ridge since 24 Nov: the roof is plain black) */
-    /* ---- the game machines: all solid, they chip and break when shot (back next round); screens play, marquees glow ---- */
+    /* ---- the game machines: all solid, they chip and break when shot (back next round); screens play, marquees glow.
+       Detailed since Pete's 1 Dec ask (better textures and quality): black cabinets with colourful side art (a neon sweep and a pixel alien) and neon edging,
+       a lit marquee with each game's name, a bezel round the screen, a printed control panel with a stick and four buttons, a coin door with glowing slots;
+       the claw machines are glass cases of plush toys between chrome posts under a lit CLAW header; the pinball stands on chrome legs with a proper playfield
+       under glass and a lit backbox; racers have a bucket seat with bolsters and a headrest; the dance stage a neon rim; the hoop games a backboard, net and score display ---- */
     const neon=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false}),scr=seed=>new THREE.MeshBasicMaterial({map:liveTV(128,96,'show',seed),toneMapped:false});
-    const CC=['#2f63c8','#a05ad6','#e8463a','#3bb54a','#ff7a1a','#1b1035','#ff4fd8','#2f7fe0'],NC=['#ff4fd8','#3de0ff','#ffe14d','#3bb54a'];let nI=0;
-    // dir: which way the machine faces ('u-','u+','v-','v+'); fo(d) = local point d metres out in front; th(w,h,t) = a panel w wide, t thick across the facing
-    const fr=dir=>{const ax=dir[0],sg=dir[1]==='+'?1:-1;return{ax,sg,fo:(u,v,d)=>ax==='u'?[u+sg*u2(d),v]:[u,v+sg*u2(d)],pg:(w,h,t)=>ax==='u'?gB(t,h,w):gB(w,h,t)};};
-    // classic upright cabinet: screen, glowing marquee, joystick and buttons on the control deck
-    const cab=(u,v,dir,y=0)=>{const i=nI++,c=CC[i%CC.length],F2=fr(dir),b=Bx(u,v,y,.8,1.8,.8,c,{chip:true,hp:120});if(!b)return;
-      const [su,sv]=F2.fo(u,v,.41);kid(b,F2.pg(.62,.46,.02),scr(i+3),su,sv,y+1.3);kid(b,gB(.84,.2,.84),neon(NC[i%4]),u,v,y+1.9);
-      const [cu,cv]=F2.fo(u,v,.5);kid(b,F2.pg(.7,.06,.22),'#1c1d22',cu,cv,y+.95);const [ju,jv]=F2.fo(u,v,.52);kid(b,gC(.025,.025,.14,6),'#1c1d22',ju,jv,y+1.05);kid(b,new THREE.SphereGeometry(.05,8,6),'#e8463a',ju,jv,y+1.13);
-      for(const o of [.14,.24])kid(b,gC(.035,.035,.04,8),NC[(i+1)%4],F2.ax==='u'?cu:cu+u2(o),F2.ax==='u'?cv+u2(o):cv,y+1.0);};
-    // pinball: a long low table with a lit playfield under glass and a backbox standing at the far end
-    const pinball=(u,v,dir)=>{const F2=fr(dir),ax=F2.ax,b=Bx(u,v,0,ax==='u'?1.4:.7,1.0,ax==='u'?.7:1.4,'#1b1035',{chip:true,hp:110});if(!b)return;
-      const pf=canvasTex(64,128,(g,w,h)=>{g.fillStyle='#2a1a5e';g.fillRect(0,0,w,h);for(let i=0;i<9;i++){g.fillStyle=NC[i%4];g.beginPath();g.arc(8+((i*23)%48),12+i*12,5,0,7);g.fill();}g.fillStyle='#ffe14d';g.fillRect(14,h-14,14,4);g.fillRect(36,h-14,14,4);});
-      kid(b,ax==='u'?gB(1.3,.04,.6):gB(.6,.04,1.3),new THREE.MeshBasicMaterial({map:pf}),u,v,1.02);const [bu,bv]=F2.fo(u,v,-.62);const bb=kid(b,F2.pg(.7,.75,.12),'#1b1035',bu,bv,1.45);kid(b,F2.pg(.58,.5,.02),scr(nI++),...F2.fo(bu,bv,.07),1.48);kid(b,F2.pg(.74,.08,.16),neon('#ff4fd8'),bu,bv,1.86);};
-    // claw machine: glass box of prizes on a pink base, a gantry and claw over them, a glowing top
-    const claw=(u,v)=>{const b=Bx(u,v,0,1.1,2.0,1.1,'#ff4fd8',{chip:true,hp:140});if(!b)return;kid(b,gB(1.0,.85,1.0),new THREE.MeshLambertMaterial({color:'#dff4ff',transparent:true,opacity:.35}),u,v,1.45);
-      for(let j=0;j<8;j++)kid(b,new THREE.SphereGeometry(.12,10,8),['#ffe14d','#3de0ff','#7fd8ff','#3bb54a','#ff8fab','#a05ad6','#ff7a1a','#ffffff'][j],u+u2((j%3-1)*.27),v+u2((j>3?.22:-.22)),1.12);
-      kid(b,gB(.04,.4,.04),'#c9ced6',u,v,1.65);kid(b,gB(.18,.06,.18),'#c9ced6',u,v,1.45);kid(b,gB(1.12,.18,1.12),neon('#ffe14d'),u,v,2.0);};
-    // racing game: a bucket seat facing a big screen cabinet with a steering wheel
-    const racer=(u,v,dir)=>{const i=nI++,F2=fr(dir),[su,sv]=F2.fo(u,v,.85);const seat=Bx(su,sv,0,.7,.5,.7,'#e8463a',{chip:true,hp:80});if(seat)kid(seat,F2.pg(.66,.6,.12),'#1c1d22',...F2.fo(su,sv,.3),.85);/* the seat in front of the screen, its back to the room */
-      const b=Bx(u,v,0,.95,1.65,.95,'#1c1d22',{chip:true,hp:120});if(!b)return;kid(b,F2.pg(.82,.55,.02),scr(i+7),...F2.fo(u,v,.48),1.15);kid(b,F2.pg(.97,.14,.97),neon(NC[i%4]),u,v,1.72);
-      const wh=kid(b,new THREE.TorusGeometry(.17,.03,6,16),'#2b2d33',...F2.fo(u,v,.6),.95);if(wh)wh.rotation.y=F2.ax==='u'?Math.PI/2:0;};
-    // dance machine: a low lit stage with arrow pads (step up onto it) and a screen tower behind
-    const dance=(u,v,dir,y=0)=>{const F2=fr(dir),ax=F2.ax,ar=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#1b1035';g.fillRect(0,0,w,h);const P=[[64,22,0],[106,64,1],[64,106,2],[22,64,3]];
-        P.forEach(([x,y,r],i)=>{g.save();g.translate(x,y);g.rotate(r*Math.PI/2);g.fillStyle=NC[i];g.beginPath();g.moveTo(0,-16);g.lineTo(14,4);g.lineTo(5,4);g.lineTo(5,16);g.lineTo(-5,16);g.lineTo(-5,4);g.lineTo(-14,4);g.closePath();g.fill();g.restore();});});
-      const st=Bx(u,v,y,1.7,.18,1.7,'#1b1035',{chip:false});if(st)kid(st,gB(1.66,.02,1.66),new THREE.MeshBasicMaterial({map:ar,toneMapped:false}),u,v,y+.19);
-      const [tu,tv]=F2.fo(u,v,-1.15);/* the screen tower behind the stage, facing the dancer */const b=Bx(tu,tv,y,ax==='u'?.5:1.4,2.1,ax==='u'?1.4:.5,'#1b1035',{chip:true,hp:120});if(b){kid(b,F2.pg(1.1,.7,.02),scr(nI++),...F2.fo(tu,tv,.26),y+1.5);kid(b,F2.pg(1.42,.12,.52),neon('#3de0ff'),tu,tv,y+2.12);}};
-    // basketball game: a ramped lane with balls, the net cage and a lit backboard at the far end
-    const hoop=(u,v,dir,y=0)=>{const F2=fr(dir),ax=F2.ax,b=Bx(u,v,y,ax==='u'?2.3:1.0,.85,ax==='u'?1.0:2.3,'#2f63c8',{chip:true,hp:120});if(!b)return;
-      for(let j=0;j<4;j++)N(...F2.fo(u,v,.6-j*.22).map((q,ii)=>ii===(ax==='u'?1:0)?q+u2(j%2?.16:-.16):q),y+.85,.22,.22,.22,'#ff7a1a',{geo:new THREE.SphereGeometry(.11,10,8),snd:'bounce1'});
-      const [bu,bv]=F2.fo(u,v,-1.1);kid(b,F2.pg(1.0,.7,.06),neon('#ffffff'),bu,bv,y+2.4);kid(b,F2.pg(.4,.3,.07),neon('#e8463a'),bu,bv,y+2.3);for(const s of [-1,1])kid(b,gB(.05,1.6,.05),'#c9ced6',...(ax==='u'?[bu,bv+u2(s*.45)]:[bu+u2(s*.45),bv]),y+1.65);
-      const rim=kid(b,new THREE.TorusGeometry(.2,.02,6,16),'#ff7a1a',...F2.fo(bu,bv,.25),y+2.05);if(rim)rim.rotation.x=Math.PI/2;};
+    const CC=['#2f63c8','#a05ad6','#e8463a','#3bb54a','#ff7a1a','#14b8c4','#ff4fd8','#2f7fe0'],NC=['#ff4fd8','#3de0ff','#ffe14d','#3bb54a'];let nI=0;
+    const GN=['TURBO 99','GHOST MAZE','PIXEL PUNCH','SKY BLAST','ROBO RALLY','NEON DRIFT','BLOCK DROP','LASER DUEL','ZAP ZONE','MEGA BLOX'];
+    const TXC={},tx=(key,w,h,draw)=>TXC[key]||(TXC[key]=canvasTex(w,h,draw)),MC={};
+    const litM=(key,t)=>MC['l'+key]||(MC['l'+key]=new THREE.MeshBasicMaterial({map:t,toneMapped:false})),artM=(key,t)=>MC['a'+key]||(MC['a'+key]=new THREE.MeshStandardMaterial({map:t,roughness:.45,metalness:.05}));
+    const CAB='#16141e',chrome=mat('#d5d9df',null,{metalness:.8,roughness:.25}),glassM=()=>new THREE.MeshStandardMaterial({color:'#e8f6ff',transparent:true,opacity:.16,roughness:.05,metalness:.1,depthWrite:false});
+    // a little pixel alien for the side art (11 x 8)
+    const INV=['00100000100','00010001000','00111111100','01101110110','11111111111','10111111101','10100000101','00011011000'];
+    const pix=(g,x,y,s,col)=>{g.fillStyle=col;INV.forEach((r,j)=>{for(let i=0;i<11;i++)if(r[i]==='1')g.fillRect(x+i*s,y+j*s,s-1,s-1);});};
+    // side art: the machine's colour, shaded top to bottom, with a bold neon sweep, a pixel alien and a black edge
+    const sideTx=(c,ac)=>tx('side'+c+ac,128,256,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,255,255,.14)');gr.addColorStop(.6,'rgba(0,0,0,.1)');gr.addColorStop(1,'rgba(0,0,0,.5)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+      g.fillStyle=ac;g.beginPath();g.moveTo(0,h*.6);g.lineTo(w,h*.36);g.lineTo(w,h*.47);g.lineTo(0,h*.71);g.closePath();g.fill();g.globalAlpha=.55;g.beginPath();g.moveTo(0,h*.76);g.lineTo(w,h*.52);g.lineTo(w,h*.55);g.lineTo(0,h*.79);g.closePath();g.fill();g.globalAlpha=1;
+      pix(g,(w-77)/2,h*.12,7,'rgba(255,255,255,.9)');g.strokeStyle='#0d0c12';g.lineWidth=10;g.strokeRect(0,0,w,h);});
+    const sideMat=(c,ac)=>artM('side'+c+ac,sideTx(c,ac));
+    // a lit marquee with the game's name
+    const marqTx=(name,ac)=>tx('mq'+name+ac,256,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,ac);gr.addColorStop(1,'#1b1035');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,w,h);
+      g.font='bold 30px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='#120c22';g.strokeText(name,w/2,h/2+2);g.shadowColor=ac;g.shadowBlur=14;g.fillStyle='#ffffff';g.fillText(name,w/2,h/2+2);g.shadowBlur=0;
+      g.fillStyle='#ffffff';g.globalAlpha=.6;g.fillRect(0,2,w,2);g.fillRect(0,h-4,w,2);g.globalAlpha=1;});
+    const marq=(name,ac)=>litM('mq'+name+ac,marqTx(name,ac));
+    // the coin door: two glowing coin slots, the price and a return flap
+    const coinM=litM('coin',tx('coin',64,96,(g,w,h)=>{g.fillStyle='#1d1e24';g.fillRect(0,0,w,h);g.strokeStyle='#5a5f68';g.lineWidth=3;g.strokeRect(5,5,w-10,h-10);
+      for(const x of [16,38]){g.fillStyle='#ff5a1a';g.fillRect(x,18,10,20);g.fillStyle='#ffd27a';g.fillRect(x+3,21,4,14);}
+      g.fillStyle='#e9ecf0';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('1 CREDIT',w/2,54);g.fillStyle='#0c0c10';g.fillRect(16,62,32,20);g.fillStyle='#8a9099';g.fillRect(27,69,10,6);}));
+    // the control panel's printed top in the machine's neon colour
+    const ctlM=ac=>artM('ctl'+ac,tx('ctl'+ac,128,48,(g,w,h)=>{g.fillStyle='#101016';g.fillRect(0,0,w,h);g.fillStyle=ac;g.globalAlpha=.9;g.fillRect(0,0,w,5);g.globalAlpha=.22;g.fillRect(0,5,w,h-5);g.globalAlpha=.45;g.strokeStyle='#ffffff';g.lineWidth=2;g.beginPath();g.arc(32,26,12,0,7);g.stroke();g.globalAlpha=1;}));
+    // dir: which way the machine faces ('u-','u+','v-','v+'); fo(d) = local point d metres out in front; pg(w,h,t) = a panel w wide, t thick across the facing;
+    // sg2(l,h,t) = a slab l long front to back and t across; lr(u,v,s) = the point s metres off to the machine's side
+    const fr=dir=>{const ax=dir[0],sg=dir[1]==='+'?1:-1;return{ax,sg,fo:(u,v,d)=>ax==='u'?[u+sg*u2(d),v]:[u,v+sg*u2(d)],pg:(w,h,t)=>ax==='u'?gB(t,h,w):gB(w,h,t),sg2:(l,h,t)=>ax==='u'?gB(l,h,t):gB(t,h,l),lr:(u,v,s)=>ax==='u'?[u,v+u2(s)]:[u+u2(s),v]};};
+    const PG=new Map(),pl=(w,h)=>{const kk=w+'|'+h;if(!PG.has(kk))PG.set(kk,new THREE.PlaneGeometry(w,h));return PG.get(kk);};
+    // a flat picture on the front of a machine part, d metres out from (u,v), facing out
+    const facePl=(b,F2,dir,u,v,d,y,w,h,m)=>{const [a,c]=F2.fo(u,v,d);return kid(b,pl(w,h),m,a,c,y,face[dir]);};
+    // side art on both sides of a body l long and h tall (its middle at height y); half = half its width
+    const sideArt=(b,F2,u,v,half,y,l,h,m)=>{for(const s of [-1,1])kid(b,F2.sg2(l,h,.012),m,...F2.lr(u,v,s*(half+.006)),y);};
+    // classic upright cabinet: black with side art in its own colour, neon edging, a lit marquee under a hood, the screen in a bezel, a control panel with a stick and four buttons, a coin door
+    const cab=(u,v,dir,y=0)=>{const i=nI++,c=CC[i%CC.length],ac=NC[i%4],F2=fr(dir),b=Bx(u,v,y,.8,1.8,.8,CAB,{chip:true,hp:120});if(!b)return;b.color=c;
+      sideArt(b,F2,u,v,.4,y+.9,.8,1.8,sideMat(c,ac));
+      for(const s of [-1,1])kid(b,gB(.024,1.8,.024),neon(ac),...F2.lr(...F2.fo(u,v,.4),s*.4),y+.9);
+      facePl(b,F2,dir,u,v,.403,y+1.63,.76,.2,marq(GN[i%GN.length],ac));kid(b,F2.pg(.8,.04,.12),CAB,...F2.fo(u,v,.46),y+1.76);
+      facePl(b,F2,dir,u,v,.403,y+1.2,.7,.56,mat('#08080c',null,{roughness:.3}));kid(b,F2.pg(.6,.44,.02),scr(i+3),...F2.fo(u,v,.41),y+1.2);
+      const [cu,cv]=F2.fo(u,v,.5);kid(b,F2.pg(.76,.07,.22),CAB,cu,cv,y+.92);kid(b,F2.pg(.72,.006,.2),ctlM(ac),cu,cv,y+.958);
+      const [ju,jv]=F2.lr(cu,cv,-.18);kid(b,gC(.018,.018,.12,6),'#1c1d22',ju,jv,y+1.02);kid(b,new THREE.SphereGeometry(.045,12,8),'#e8463a',ju,jv,y+1.09);
+      for(let j=0;j<4;j++)kid(b,gC(.03,.03,.03,12),neon(NC[(i+j+1)%4]),...F2.lr(...F2.fo(u,v,j<2?.45:.55),.04+(j%2)*.12),y+.975);
+      facePl(b,F2,dir,u,v,.403,y+.5,.26,.39,coinM);facePl(b,F2,dir,u,v,.403,y+.05,.8,.1,mat('#0b0b0f'));};
+    // pinball: a black cabinet with side art on four chrome legs, the playfield (lanes, bumpers, targets, slingshots, flippers) under glass, a chrome lock-down bar,
+    // flipper buttons, and a backbox with its screen and lit name at the far end
+    const pfM=litM('pf',tx('pf',128,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a0b57');gr.addColorStop(1,'#0b2a5e');g.fillStyle=gr;g.fillRect(0,0,w,h);
+      g.strokeStyle='#ffffff';g.lineWidth=3;for(const x of [40,64,88]){g.beginPath();g.moveTo(x,10);g.lineTo(x,42);g.stroke();}
+      [[40,82,'#ff4fd8'],[88,82,'#3de0ff'],[64,114,'#ffe14d']].forEach(([x,y,c])=>{g.fillStyle=c;g.beginPath();g.arc(x,y,13,0,7);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,5,0,7);g.fill();});
+      g.fillStyle='#3bb54a';for(let i=0;i<5;i++)g.fillRect(20+i*20,152,12,6);g.strokeStyle='#ff7a1a';g.lineWidth=2;g.beginPath();g.arc(64,176,30,Math.PI*1.1,Math.PI*1.9);g.stroke();
+      g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(14,192);g.lineTo(36,224);g.lineTo(14,224);g.fill();g.beginPath();g.moveTo(114,192);g.lineTo(92,224);g.lineTo(114,224);g.fill();
+      g.fillStyle='#ffe14d';g.save();g.translate(42,234);g.rotate(.4);g.fillRect(-2,-4,26,8);g.restore();g.save();g.translate(86,234);g.rotate(Math.PI-.4);g.fillRect(-2,-4,26,8);g.restore();
+      g.strokeStyle='#c9ced6';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4);}));
+    const pinball=(u,v,dir)=>{const F2=fr(dir),b=Bx(u,v,0,F2.ax==='u'?1.4:.7,1.0,F2.ax==='u'?.7:1.4,CAB,{chip:true,hp:110,mat:INVIS,edges:false,shadow:false});if(!b)return;b.color='#a05ad6';
+      kid(b,F2.sg2(1.4,.42,.7),CAB,u,v,.78);sideArt(b,F2,u,v,.35,.78,1.4,.42,sideMat('#a05ad6','#3de0ff'));
+      for(const s of [-1,1])for(const d of [-.62,.62])kid(b,gC(.03,.03,.58,8),chrome,...F2.lr(...F2.fo(u,v,d),s*.3),.29);
+      const pf=kid(b,pl(.62,1.32),pfM,u,v,1.0);if(pf){pf.rotation.x=-Math.PI/2;pf.rotation.z=face[dir];}kid(b,F2.sg2(1.36,.012,.66),glassM(),u,v,1.03);
+      kid(b,F2.pg(.72,.05,.08),chrome,...F2.fo(u,v,.67),1.02);for(const s of [-1,1])kid(b,F2.sg2(.06,.06,.03),neon('#ffe14d'),...F2.lr(...F2.fo(u,v,.58),s*.36),.9);
+      const [bu,bv]=F2.fo(u,v,-.62);kid(b,F2.pg(.7,.8,.14),CAB,bu,bv,1.42);sideArt(b,F2,bu,bv,.35,1.42,.14,.8,sideMat('#a05ad6','#3de0ff'));
+      facePl(b,F2,dir,bu,bv,.072,1.4,.62,.5,mat('#08080c'));kid(b,F2.pg(.54,.4,.02),scr(nI++),...F2.fo(bu,bv,.075),1.4);facePl(b,F2,dir,bu,bv,.072,1.73,.66,.14,marq('NEON NIGHTS','#ff4fd8'));};
+    // claw machine: a pink base with side art, a prize chute and PRIZES sign, a glass case of plush toys between chrome posts, the claw on its gantry, a lit CLAW header with bulbs
+    const clawM=litM('clawhd',tx('clawhd',256,64,(g,w,h)=>{g.fillStyle='#ff4fd8';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,h*.72,w,h*.28);g.font='bold 40px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';
+      g.lineWidth=6;g.strokeStyle='#5a0b48';g.strokeText('CLAW',w/2,h/2+2);g.fillStyle='#ffe14d';g.fillText('CLAW',w/2,h/2+2);g.fillStyle='#fff6d8';for(let x=8;x<w;x+=24){g.beginPath();g.arc(x,6,3,0,7);g.arc(x+12,h-6,3,0,7);g.fill();}}));
+    const TOY=['#ffe14d','#3de0ff','#ff8fab','#3bb54a','#a05ad6','#ff7a1a','#ffffff','#7fd8ff','#ff4f6a','#b6f05a'];
+    const claw=(u,v)=>{const b=Bx(u,v,0,1.1,2.0,1.1,'#ff4fd8',{chip:true,hp:140,mat:INVIS,edges:false,shadow:false});if(!b)return;b.color='#ff4fd8';
+      kid(b,gB(1.1,1.0,1.1),sideMat('#ff4fd8','#ffe14d'),u,v,.5);kid(b,gB(1.04,.78,1.04),glassM(),u,v,1.39);
+      for(const su of [-1,1])for(const sv of [-1,1])kid(b,gB(.05,.8,.05),chrome,u+u2(su*.525),v+u2(sv*.525),1.4);
+      for(let j=0;j<12;j++){const c=TOY[(j+Math.round(u*3))%TOY.length],pu=u+u2(((j*37)%9/8-.5)*.8),pv=v+u2(((j*53)%7/6-.5)*.8),yy=1.1+(j%3)*.06,r=.09+(j%4)*.015;
+        if(kid(b,new THREE.SphereGeometry(r,12,10),c,pu,pv,yy)&&j%2===0)for(const s of [-1,1])kid(b,new THREE.SphereGeometry(r*.35,8,6),c,pu+u2(s*r*.6),pv,yy+r*.85);/* every other toy a bear with ears */}
+      kid(b,gB(1.0,.03,.04),chrome,u,v,1.76);kid(b,gB(.04,.03,1.0),chrome,u,v,1.76);kid(b,gC(.006,.006,.28,4),'#2b2d33',u,v,1.61);kid(b,gC(.06,.04,.06,10),chrome,u,v,1.45);
+      for(let j=0;j<3;j++){const a=j*Math.PI*2/3,p=kid(b,gB(.014,.13,.014),chrome,u+u2(Math.cos(a)*.045),v+u2(Math.sin(a)*.045),1.37);if(p){p.rotation.y=-a;p.rotation.z=.4;}}
+      kid(b,gB(1.12,.24,1.12),clawM,u,v,1.9);kid(b,gB(1.14,.04,1.14),CAB,u,v,2.04);
+      const F2=fr('v-');/* they stand against the wall, facing into the room */facePl(b,F2,'v-',u,v,.553,.4,.34,.3,mat('#120f18'));facePl(b,F2,'v-',u,v,.553,.78,.56,.13,marq('PRIZES','#ffe14d'));};
+    // racing game: a red bucket seat (bolsters, headrest, a neon trim) facing a big screen cabinet with side art, a lit marquee, a dash and a steering wheel
+    const racer=(u,v,dir)=>{const i=nI++,ac=NC[i%4],c=CC[(i+2)%CC.length],F2=fr(dir),[su,sv]=F2.fo(u,v,.85);const seat=Bx(su,sv,0,.7,.5,.7,'#1c1d22',{chip:true,hp:80});
+      if(seat){seat.color='#e8463a';kid(seat,F2.pg(.56,.1,.5),'#e8463a',su,sv,.53);kid(seat,F2.pg(.62,.7,.12),'#e8463a',...F2.fo(su,sv,.3),.85);kid(seat,F2.pg(.3,.16,.1),'#c22f28',...F2.fo(su,sv,.32),1.28);
+        for(const s of [-1,1])kid(seat,F2.sg2(.5,.22,.07),'#c22f28',...F2.lr(...F2.fo(su,sv,.04),s*.3),.62);kid(seat,F2.pg(.64,.04,.04),neon(ac),...F2.fo(su,sv,.36),.5);}/* the seat in front of the screen, its back to the room */
+      const b=Bx(u,v,0,.95,1.65,.95,CAB,{chip:true,hp:120});if(!b)return;b.color=c;sideArt(b,F2,u,v,.475,.825,.95,1.65,sideMat(c,ac));
+      facePl(b,F2,dir,u,v,.478,1.12,.9,.66,mat('#08080c',null,{roughness:.3}));kid(b,F2.pg(.82,.55,.02),scr(i+7),...F2.fo(u,v,.48),1.12);facePl(b,F2,dir,u,v,.478,1.53,.9,.2,marq(GN[i%GN.length],ac));
+      kid(b,F2.pg(.97,.05,.97),neon(ac),u,v,1.67);kid(b,F2.pg(.72,.12,.28),CAB,...F2.fo(u,v,.6),.8);
+      const wh=kid(b,new THREE.TorusGeometry(.17,.03,8,20),'#2b2d33',...F2.fo(u,v,.66),.97);if(wh)wh.rotation.y=F2.ax==='u'?Math.PI/2:0;};
+    // dance machine: a low stage with lit arrow pads and a neon rim (step up onto it) and a screen tower behind, with side art, speakers and a lit name
+    const danceM=litM('dance',tx('dance',128,128,(g,w,h)=>{g.fillStyle='#1b1035';g.fillRect(0,0,w,h);g.strokeStyle='#3a2a6a';g.lineWidth=2;for(const p of [43,85]){g.beginPath();g.moveTo(p,0);g.lineTo(p,h);g.moveTo(0,p);g.lineTo(w,p);g.stroke();}
+      [[64,22,0],[106,64,1],[64,106,2],[22,64,3]].forEach(([x,y,r],i)=>{g.save();g.translate(x,y);g.rotate(r*Math.PI/2);g.fillStyle=NC[i];g.beginPath();g.moveTo(0,-16);g.lineTo(14,4);g.lineTo(5,4);g.lineTo(5,16);g.lineTo(-5,16);g.lineTo(-5,4);g.lineTo(-14,4);g.closePath();g.fill();g.restore();});}));
+    const spkM=artM('spk',tx('spk',64,64,(g,w,h)=>{g.fillStyle='#16141e';g.fillRect(0,0,w,h);g.fillStyle='#0a0a0e';g.beginPath();g.arc(32,32,26,0,7);g.fill();g.strokeStyle='#3a3d45';g.lineWidth=3;g.beginPath();g.arc(32,32,26,0,7);g.stroke();g.fillStyle='#2b2d33';g.beginPath();g.arc(32,32,9,0,7);g.fill();}));
+    const dance=(u,v,dir,y=0)=>{const F2=fr(dir),ax=F2.ax;
+      const st=Bx(u,v,y,1.7,.18,1.7,CAB,{chip:false});if(st){kid(st,gB(1.66,.02,1.66),danceM,u,v,y+.19);for(const s of [-1,1]){kid(st,gB(1.72,.03,.04),neon('#3de0ff'),u,v+u2(s*.84),y+.18);kid(st,gB(.04,.03,1.72),neon('#3de0ff'),u+u2(s*.84),v,y+.18);}}
+      const [tu,tv]=F2.fo(u,v,-1.15);/* the screen tower behind the stage, facing the dancer */const b=Bx(tu,tv,y,ax==='u'?.5:1.4,2.1,ax==='u'?1.4:.5,CAB,{chip:true,hp:120});
+      if(b){b.color='#a05ad6';sideArt(b,F2,tu,tv,.7,y+1.05,.5,2.1,sideMat('#a05ad6','#3de0ff'));facePl(b,F2,dir,tu,tv,.253,y+1.5,1.2,.8,mat('#08080c',null,{roughness:.3}));kid(b,F2.pg(1.1,.7,.02),scr(nI++),...F2.fo(tu,tv,.26),y+1.5);
+        facePl(b,F2,dir,tu,tv,.253,y+2.0,1.3,.2,marq('DANCE BEAT','#3de0ff'));for(const s of [-1,1])facePl(b,F2,dir,...F2.lr(tu,tv,s*.45),.253,y+.6,.36,.36,spkM);kid(b,F2.pg(1.42,.06,.52),neon('#3de0ff'),tu,tv,y+2.12);}};
+    // basketball game: a lane with side art and a court-board top, balls, a cage of steel posts, a lit backboard with a score display, a rim and a net
+    const courtM=artM('court',tx('court',64,128,(g,w,h)=>{g.fillStyle='#c98a4b';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=8){g.fillStyle=x%16?'rgba(0,0,0,.06)':'rgba(255,255,255,.05)';g.fillRect(x,0,8,h);}g.strokeStyle='#ffffff';g.lineWidth=3;g.strokeRect(3,3,w-6,h-6);g.beginPath();g.arc(w/2,0,22,0,Math.PI);g.stroke();}));
+    const boardM=litM('board',tx('board',256,192,(g,w,h)=>{g.fillStyle='#f4f6f8';g.fillRect(0,0,w,h);g.fillStyle='#0b0b14';g.fillRect(0,0,w,58);g.font='bold 26px monospace';g.textAlign='center';g.fillStyle='#ff4f4f';g.fillText('SCORE 24',w/2,28);g.fillStyle='#ffe14d';g.font='bold 16px monospace';g.fillText('TIME 0:42',w/2,50);
+      g.strokeStyle='#e8463a';g.lineWidth=8;g.strokeRect(78,92,100,76);g.strokeStyle='#2f63c8';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10);}));
+    const netM=new THREE.MeshBasicMaterial({color:'#ffffff',wireframe:true,transparent:true,opacity:.8});
+    const hoop=(u,v,dir,y=0)=>{const F2=fr(dir),ax=F2.ax,b=Bx(u,v,y,ax==='u'?2.3:1.0,.85,ax==='u'?1.0:2.3,CAB,{chip:true,hp:120});if(!b)return;b.color='#2f63c8';
+      sideArt(b,F2,u,v,.5,y+.425,2.3,.85,sideMat('#2f63c8','#ffe14d'));kid(b,F2.sg2(2.26,.01,.96),courtM,u,v,y+.855);for(const s of [-1,1])kid(b,F2.sg2(2.3,.06,.05),neon('#ffe14d'),...F2.lr(u,v,s*.48),y+.88);
+      for(let j=0;j<4;j++)N(...F2.fo(u,v,.6-j*.22).map((q,ii)=>ii===(ax==='u'?1:0)?q+u2(j%2?.16:-.16):q),y+.85,.22,.22,.22,'#ff7a1a',{geo:new THREE.SphereGeometry(.11,12,10),snd:'bounce1'});
+      const [bu,bv]=F2.fo(u,v,-1.1);kid(b,F2.pg(1.0,.75,.06),CAB,bu,bv,y+2.4);facePl(b,F2,dir,bu,bv,.032,y+2.4,.96,.72,boardM);
+      for(const s of [-1,1])kid(b,gB(.05,1.6,.05),chrome,...F2.lr(bu,bv,s*.45),y+1.65);kid(b,F2.pg(.95,.04,.04),chrome,bu,bv,y+2.8);
+      const [ru,rv]=F2.fo(bu,bv,.25);const rim=kid(b,new THREE.TorusGeometry(.2,.02,8,20),'#ff7a1a',ru,rv,y+2.05);if(rim)rim.rotation.x=Math.PI/2;
+      kid(b,new THREE.CylinderGeometry(.2,.13,.3,12,2,true),netM,ru,rv,y+1.9);};
     // the front room: cabinets all down both side walls, two racers and a pinball by the front, a dance machine in the corner by the stairs side
     for(const u of [-5.2,-4.2,-3.2,-2.2,-1.2])cab(u,5.0,'v-');for(const u of [-2.4,-1.4])cab(u,-5.0,'v+');/* none tight against the stair corner, so the space under the landing stays open */
     racer(-5.3,-3.6,'u+');racer(-5.3,3.4,'u+');pinball(-5.0,-5.0+u2(.1),'v+');
     // the back room: claw machines and air hockey along the walls, cabinets by the back door
     claw(5.3,4.9);claw(4.1,4.9);
-    {const b=Bx(2.3,4.55,0,2.1,.8,1.1,'#1c1d22',{chip:true,hp:120});if(b){kid(b,gB(2.0,.04,1.0),neon('#3de0ff'),2.3,4.55,.82);for(const s of [-1,1])N(2.3+u2(s*.7),4.55,.84,.12,.05,.12,'#e8463a',{cyl:1});}}
+    /* air hockey: a black table with side art, a lit white top (centre line, face-off circles, goals at each end), chrome rails, two mallets and a puck */
+    {const top=litM('hockey',tx('hockey',256,128,(g,w,h)=>{g.fillStyle='#eef6ff';g.fillRect(0,0,w,h);g.fillStyle='rgba(61,224,255,.18)';for(let x=6;x<w;x+=10)for(let y=6;y<h;y+=10)g.fillRect(x,y,2,2);
+        g.strokeStyle='#e8463a';g.lineWidth=4;g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke();g.beginPath();g.arc(w/2,h/2,22,0,7);g.stroke();g.strokeStyle='#2f63c8';g.lineWidth=3;for(const x of [w*.25,w*.75]){g.beginPath();g.arc(x,h/2,14,0,7);g.stroke();}
+        g.fillStyle='#16141e';g.fillRect(0,h/2-20,6,40);g.fillRect(w-6,h/2-20,6,40);g.strokeStyle='#3de0ff';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);}));
+      const F2=fr('v-'),b=Bx(2.3,4.55,0,2.1,.8,1.1,CAB,{chip:true,hp:120});if(b){b.color='#3de0ff';kid(b,gB(2.0,.02,1.0),top,2.3,4.55,.81);
+        for(const s of [-1,1]){kid(b,gB(2.1,.05,.05),chrome,2.3,4.55+u2(s*.525),.83);kid(b,gB(.05,.05,1.1),chrome,2.3+u2(s*1.025),4.55,.83);}facePl(b,F2,'v-',2.3,4.55,.553,.42,2.0,.66,artM('hkside',tx('hkside',256,84,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f7fe0');gr.addColorStop(1,'#0d1b4a');g.fillStyle=gr;g.fillRect(0,0,w,h);
+          g.fillStyle='#3de0ff';g.fillRect(0,h-18,w,5);g.globalAlpha=.5;g.fillRect(0,h-10,w,3);g.globalAlpha=1;g.font='bold 30px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffffff';g.shadowColor='#3de0ff';g.shadowBlur=10;g.fillText('AIR HOCKEY',w/2,h*.4);g.shadowBlur=0;
+          g.strokeStyle='#0d0c12';g.lineWidth=6;g.strokeRect(0,0,w,h);})));
+        for(const s of [-1,1])N(2.3+u2(s*.7),4.55,.84,.12,.05,.12,'#e8463a',{cyl:1});kid(b,gC(.04,.04,.012,14),'#16141e',2.3+u2(.15),4.55-u2(.1),.826);}}
     for(const v of [-1.9,-1.0])cab(5.45,v,'u-');/* clear of the back door */
     // upstairs in the loft room: basketball games against the back wall, cabinets down the side, a dance machine
     hoop(4.7,.8,'u-',F);hoop(4.7,3.2,'u-',F);for(const u of [1.4,2.6])cab(u,5.0,'v-',F);dance(1.6,2.2,'v-',F);
@@ -4402,11 +4477,15 @@ function dressHouse(th,S,k,f,cx,cz,H,F,loft){const X=S.X,Z=S.Z,u2=m=>m/k,R=Math.
       M.life.push(t=>{hue(t,0,stripM.color);bandU.color.copy(stripM.color);bandV.color.copy(stripM.color);
         lamps.forEach((L,i)=>{const b=.5+.5*Math.sin(t*1.7-i*1.1);hue(t,.35+i*.5,tmp);L.pm.color.copy(tmp);L.dm.color.copy(tmp).lerp(WHT,.35*b);L.pm.opacity=.45+.55*b;});});}
     /* game posters, a high-score board and a GAME ON neon sign on the walls */
-    const PT=[['STAR RAID','#ff4fd8','#1b1035'],['TURBO 99','#ffe14d','#e8463a'],['GHOST MAZE','#3de0ff','#111216'],['PIXEL PUNCH','#3bb54a','#2a0b57'],['SKY BLAST','#ff7a1a','#1f3fff'],['ROBO RALLY','#ffffff','#c2127f']];let pI=0;
-    const poster=(u,v,y,dir)=>{const [tt,fg,bg]=PT[pI++%PT.length],sd=pI*977;const tx=canvasTex(180,256,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);let a=sd;const R=()=>{a=(a*16807)%2147483647;return a/2147483647;};
-        for(let i=0;i<9;i++)for(let j=0;j<7;j++)if(R()<.55){g.fillStyle=R()<.5?fg:'#ffffff';g.fillRect(36+j*16,70+i*12,14,10);}
-        g.strokeStyle=fg;g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);g.font='bold 26px Bungee, Impact, sans-serif';g.textAlign='center';g.fillStyle=fg;g.fillText(tt,w/2,44);g.font='bold 14px Impact, sans-serif';g.fillStyle='#ffffff';g.fillText('INSERT COIN',w/2,h-24);});
-      panel(u,v,y,1.1,1.55,new THREE.MeshLambertMaterial({map:tx}),dir);};
+    /* the posters are framed (Pete, 1 Dec): a black frame with a thin chrome line, the art (a glow behind a big pixel alien, sun stripes, the title, INSERT COIN) and a soft sheen of glass */
+    const PT=[['NOVA RAID','#ff4fd8','#1b1035'],['TURBO 99','#ffe14d','#e8463a'],['GHOST MAZE','#3de0ff','#111216'],['PIXEL PUNCH','#3bb54a','#2a0b57'],['SKY BLAST','#ff7a1a','#1f3fff'],['ROBO RALLY','#ffffff','#c2127f']];let pI=0;
+    const poster=(u,v,y,dir)=>{const [tt,fg,bg]=PT[pI++%PT.length];const t=canvasTex(180,256,(g,w,h)=>{g.fillStyle='#0d0c12';g.fillRect(0,0,w,h);g.strokeStyle='#c9ced6';g.lineWidth=2;g.strokeRect(9,9,w-18,h-18);
+        const x0=14,y0=14,W=w-28,Hh=h-28,gr=g.createLinearGradient(0,y0,0,y0+Hh);gr.addColorStop(0,bg);gr.addColorStop(1,'#07060c');g.fillStyle=gr;g.fillRect(x0,y0,W,Hh);
+        const rg=g.createRadialGradient(w/2,128,4,w/2,128,70);rg.addColorStop(0,fg);rg.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.45;g.fillStyle=rg;g.fillRect(x0,y0,W,Hh);g.globalAlpha=1;
+        g.fillStyle=fg;for(let i=0;i<4;i++)g.fillRect(x0,176+i*10,W,4-i*.7);pix(g,(w-99)/2,94,9,fg);
+        g.font='bold 24px Bungee, Impact, sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#07060c';g.strokeText(tt,w/2,50);g.fillStyle='#ffffff';g.fillText(tt,w/2,50);g.font='bold 13px Impact, sans-serif';g.fillStyle=fg;g.fillText('INSERT COIN',w/2,h-28);
+        const sh=g.createLinearGradient(0,0,w,h);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.45,'rgba(255,255,255,.09)');sh.addColorStop(.55,'rgba(255,255,255,0)');g.fillStyle=sh;g.fillRect(x0,y0,W,Hh);});
+      panel(u,v,y,1.1,1.55,new THREE.MeshLambertMaterial({map:t}),dir);};
     poster(-.15-u2(.02),2.4,2.1,'u-');poster(-.15-u2(.02),4.3,2.1,'u-');poster(.13+u2(.02),2.4,2.3,'u+');poster(.13+u2(.02),4.3,2.3,'u+');
     poster(5.2,5.33-u2(.01),F+2.3,'v-');poster(5.2,-5.33+u2(.01),F+2.4,'v+');poster(.16+u2(.02),4.6,F+2.2,'u+');
     {const hs=canvasTex(256,220,(g,w,h)=>{g.fillStyle='#0b0b14';g.fillRect(0,0,w,h);g.strokeStyle='#3de0ff';g.lineWidth=6;g.strokeRect(4,4,w-8,h-8);g.font='bold 24px Bungee, Impact, sans-serif';g.textAlign='center';g.fillStyle='#ffe14d';g.fillText('HIGH SCORES',w/2,38);
@@ -4417,8 +4496,7 @@ function dressHouse(th,S,k,f,cx,cz,H,F,loft){const X=S.X,Z=S.Z,u2=m=>m/k,R=Math.
     // neon tubes along the tops of the walls inside, and coloured stripes leading in from the door
     for(const [y0,u0,u1] of [[H-.5,-5.9,-.2],[F+DIM.LH-.6,.2,5.9]])for(const sv of [-1,1])sb(u0,u1,sv*5.3-u2(.03),sv*5.3+u2(.03),y0,y0+.06,null,Object.assign({mat:neon(sv>0?'#ff4fd8':'#3de0ff')},D));
     for(const [v,c] of [[0,'#ff4fd8'],[.35,'#3de0ff']])decal(-3,v,6*k*.95,.16,c,1,.035);
-    // the terrace floor carries a big neon star, where the helipad was
-    {const m=new THREE.Mesh(new THREE.PlaneGeometry(4.2,4.2),new THREE.MeshBasicMaterial({map:iconTex(null),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.rotation.z=face['u-'];m.position.set(X(-4.6),L+.02,Z(-3.2));M.group.add(m);}
+    /* (no big neon star on the terrace floor since 1 Dec) */
   }
   if(th==='home'){
     /* a fire in the hearth (no chimney stack outside since 26 Nov: it was in the way round the back) */
@@ -4557,7 +4635,7 @@ function wLadder(x,z,y0,y1,nx,nz,len=1.1){const lm=mat('#eef0f3',null,{metalness
 // two-storey house; balcony over the porch, optional attic loft that opens onto a rooftop terrace
 function houseA(cx,cz,flip,wall,roof,trim,loft,k=1,hop,th){const S=St(cx,cz,flip,k),{H,F,T,L,LH,NS,RUN,two:TWO}=houseDims(th),inner='#f3efe6',WH=th==='hospital';
   /* the hospital is white all through: floors, walls, the partition, the upper floors and the stairs */
-  const SL=WH?(SL_FUN?['#ffffff','arcadeceil']:['#f7f8fa','tile']):th==='home'?['#ffffff','greyoak']:['#b9895a','wood'],SC=WH?(SL_FUN?'#1b1035':'#e3e7ec'):th==='home'?'#c9c2b6':'#8a5a34';/* the home: grey-washed oak upstairs and pale stairs */
+  const SL=WH?(SL_FUN?['#ffffff','arcadeceil']:['#f7f8fa','tile']):th==='home'?['#ffffff','greyoak']:['#b9895a','wood'],SC=WH?(SL_FUN?'#f2f3f5'/* the arcade's stairs white (Pete, 1 Dec) */:'#e3e7ec'):th==='home'?'#c9c2b6':'#8a5a34';/* the home: grey-washed oak upstairs and pale stairs */
   const FL={garage:['#9a9da3',null],hospital:[SL_FUN?'#ffffff':'#f7f8fa',SL_FUN?'arcadefloor':'tile'],store:['#ece5d6','tile']}[th]||['#c99a5b','wood'];S.floor(-5.85,5.85,-5.35,5.35,.02,FL[0],FL[1]);
   // ground floor
   const GW=th==='home'||th==='hospital',HOME=th==='home',GO={mat:HOUSE_GLASS,prop:'glass',hp:1,snd:'frost',wood:false,shadow:false,edges:false};
@@ -4637,11 +4715,18 @@ function houseA(cx,cz,flip,wall,roof,trim,loft,k=1,hop,th){const S=St(cx,cz,flip
       grid(H,-4.8,4.7,[.75,4.85,-5.35,-2.25],[-3.5,-1.0,-1.25,1.25]);if(!TWO)grid(T,-4.8,4.7,[-.15,4.55,2.25,5.35]);grid(R2,1.0,5.0);
       for(const [u,v] of [[-3.2,0],[2.6,0]])pl(u,v,H-1.2,13,18);if(!TWO)for(const [u,v] of [[-3.2,-2.6],[-3.2,2.6],[2.6,-3.6],[3,.8]])pl(u,v,T-1.2,22,18);pl(3,-1,R2-1.2,11,16);
       /* the stairs stand out: a red nosing on every step with a cool LED strip glowing under it, and a lit strip up each side */
-      const red=mat(SL_FUN?'#f4c22b':'#d3302a'),led=new THREE.MeshBasicMaterial({color:'#bff3ff'}),SO={solid:false,edges:false,shadow:false};
+      /* the arcade's stairs (Pete, 1 Dec): white treads, a brushed-steel nosing with a black grip strip on every step, a warm-white LED glowing under each nosing,
+         a slim steel edge up each side, and a white side panel down the open side with a thin pink light line along it */
+      const red=SL_FUN?mat('#d5d9df',null,{metalness:.75,roughness:.32}):mat('#d3302a'),led=new THREE.MeshBasicMaterial({color:SL_FUN?'#fff1d8':'#bff3ff'}),SO={solid:false,edges:false,shadow:false};
+      const grip=mat('#24262c',null,{roughness:.9}),edge=SL_FUN?red:led;
       const trim=(uS,dir,v0,v1,y0,n,rise,run)=>{for(let i=0;i<n;i++){const a=uS+dir*run*i,top=y0+rise*(i+1);
           S.box(Math.min(a,a+dir*.12),Math.max(a,a+dir*.12),v0,v1,top-.06,top+.015,null,Object.assign({mat:red},SO));
+          if(SL_FUN)S.box(Math.min(a+dir*.03,a+dir*.09),Math.max(a+dir*.03,a+dir*.09),v0+.06,v1-.06,top+.015,top+.022,null,Object.assign({mat:grip},SO));
           S.box(Math.min(a-dir*.02,a),Math.max(a-dir*.02,a),v0+.08,v1-.08,top-.2,top-.12,null,Object.assign({mat:led},SO));
-          for(const vv of [v0+.03,v1-.03])S.box(Math.min(a,a+dir*run),Math.max(a,a+dir*run),vv-.03,vv+.03,top+.015,top+.05,null,Object.assign({mat:led},SO));}};
+          for(const vv of [v0+.03,v1-.03])S.box(Math.min(a,a+dir*run),Math.max(a,a+dir*run),vv-.03,vv+.03,top+.015,top+(SL_FUN?.03:.05),null,Object.assign({mat:edge},SO));}
+        if(SL_FUN){/* the side panel on the open side (v1), following the flight up, with its light line */const pink=new THREE.MeshBasicMaterial({color:'#ff6fd8',toneMapped:false});
+          for(let i=0;i<n;i++){const a=uS+dir*run*i,b=a+dir*run,top=y0+rise*(i+1);S.box(Math.min(a,b),Math.max(a,b),v1,v1+.04,top-rise*1.6-.05,top-.06,'#ffffff',SO);
+            S.box(Math.min(a,b),Math.max(a,b),v1+.04,v1+.05,top-.3,top-.27,null,Object.assign({mat:pink},SO));}}};
       trim(1.3,1,-5.3,-2.4,0,NS,F/NS,RUN);if(!TWO)trim(1,1,2.4,5.3,F,NS,(L-F)/NS,RUN);}
     /* wall-washers: a little fitting on the slab band and a soft beam fanning up the wall above it */
     if(!WASHT)WASHT=canvasTex(64,128,(g,w,h)=>{for(let y=0;y<h;y++){const t=y/h,a=Math.pow(t,1.6)*.9,hw=w*(.18+.32*(1-t));const gr=g.createLinearGradient(w/2-hw,0,w/2+hw,0);

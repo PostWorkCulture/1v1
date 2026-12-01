@@ -12124,7 +12124,7 @@ function applyGunSkin(root,id){const sk=GSKINS[id];if(!sk)return root;root.updat
   const info=new Map();const box=new THREE.Box3(),sz=new THREE.Vector3();
   root.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;const m=o.material;
     if(!info.has(m)){const glow=m.isMeshBasicMaterial||(m.emissive&&m.emissiveIntensity>.4&&skLum(m.emissive)>.05&&!m.emissiveMap);
-      const skip=m.isMeshBasicMaterial&&m.map||m.userData.noSkin||m.transparent&&!glow||m.transmission>0||(m.map&&m.transparent)||m.isMeshPhysicalMaterial&&m.transmission>0||m.isSpriteMaterial||m.blending===THREE.AdditiveBlending;
+      const skip=m.isMeshBasicMaterial&&m.map||m.userData.noSkin||m.userData.ret|| /* the red-dot reticle stays red and keeps fading in as you aim, whatever the skin (Pete, 1 Dec: no red dot on the AKM) */m.transparent&&!glow||m.transmission>0||(m.map&&m.transparent)||m.isMeshPhysicalMaterial&&m.transmission>0||m.isSpriteMaterial||m.blending===THREE.AdditiveBlending;
       info.set(m,{m,meshes:[],area:0,glow,skip,metal:(m.metalness||0)>=.7,L:m.color?skLum(m.color):0});}
     const I=info.get(m);I.meshes.push(o);o.geometry.computeBoundingBox&&o.geometry.computeBoundingBox();box.copy(o.geometry.boundingBox||new THREE.Box3());box.getSize(sz).multiply(o.getWorldScale(new THREE.Vector3()));I.area+=sz.x*sz.y+sz.y*sz.z+sz.x*sz.z;});
   const L=[...info.values()].filter(I=>!I.skip);const paint=L.filter(I=>!I.glow).sort((a,b)=>b.area-a.area);if(!paint.length)return root;

@@ -6540,7 +6540,9 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
     const o=sdR(x,z,-63,63,-53,53);if(o>0&&!(x>58&&Math.abs(z-15)<4.5))h=h+(-2.6-h)*ss(0,7,o);/* beyond the cliff ring it falls away to the sea */
     return h;};
   pad(-48,8,9,3.2);pad(-40,-38,4.5,0);pad(24,-1,2.6,0);
-  const HUTS=[[18,-40,'s',7,5.5,'#6b3a22'],[30,-43,'s',8,6,'#7a4a2a'],[42,-38,'w',6.5,5.5,'#5a3020'],[24,-30,'e',6.5,5,'#8a5a3a'],[51.5,-26,'w',7,5.5,'#6b3a22']];
+  /* x, z, door side, w, d, roof; walls, corner posts (Pete, 30 Nov: a little colour variation so each cabin is a landmark): honey pine with a red-brown roof, silver-weathered timber with a slate roof,
+     dark walnut with a moss-green roof, red-stained boards with a dark roof, sage-washed boards with a terracotta roof */
+  const HUTS=[[18,-40,'s',7,5.5,'#6b3a22','#c99660','#5a3a22'],[30,-43,'s',8,6,'#56606a','#a9a397','#55514a'],[42,-38,'w',6.5,5.5,'#55703f','#7a5236','#3a2618'],[24,-30,'e',6.5,5,'#3e2a1c','#a95a44','#4a2a1c'],[51.5,-26,'w',7,5.5,'#9a5434','#9aa684','#4f5a40']];
   for(const [x,z] of HUTS)pad(x,z,4.6,1.6);pad(31,-35,3,1.6);
   /* height grid, 0.5 m, shared by the ground mesh, M.floorAt and the shot/sight ray (terrainRay) */
   const G0x=-82,G0z=-72,GS=.5,NX=329,NZ=289,HG=new Float32Array(NX*NZ);for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)HG[j*NX+i]=H(G0x+i*GS,G0z+j*GS);
@@ -6634,7 +6636,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
       chunk(px,pz,alongX?pl:th,alongX?th:pl,top+up,top-1.3,{nocol:1,nokeep:1,rot:ro,tilt:tl});const hx=Math.max(.15,(alongX?pl:th)/2-.35),hz=Math.max(.15,(alongX?th:pl)/2-.35);
       if(alongX)collider(px-hx,px+hx,top-1.3,top+up-.05,pz-hz,pz+hz);else{const dz=pl/4*Math.sin(tl);/* leaning lengthwise: two stepped boxes follow the slope */collider(px-hx,px+hx,top-1.3,top+up-.05-dz,pz-hz,pz);collider(px-hx,px+hx,top-1.3,top+up-.05+dz,pz,pz+hz);}}};
   /* a boulder: solid (a box collider inside it) when it's big enough to hide behind or trip over, looks-only below that */
-  const boulder=(x,z,r,o={})=>{const sy=.72+R()*.25,g0=o.y??hAt(x,z),cy=g0+r*sy*(o.sink??.45);const b=deco(new THREE.IcosahedronGeometry(r,0),RM[Math.floor(R()*RM.length)],x,cy,z);b.rotation.set(R()*.6,R()*6.3,R()*.6);b.scale.y=sy;
+  const boulder=(x,z,r,o={})=>{const sy=.72+R()*.25,g0=o.y??hAt(x,z),cy=g0+r*sy*(o.sink??.45);const b=deco(new THREE.IcosahedronGeometry(r,0),o.mat||RM[Math.floor(R()*RM.length)],x,cy,z);b.rotation.set(R()*.6,R()*6.3,R()*.6);b.scale.y=sy;
     if(r>=.45&&!o.nocol){const hw=r*.58;collider(x-hw,x+hw,g0-.6,cy+r*sy*.62,z-hw,z+hw);}return b;};
   /* a fallen slab leaning against a rock: walk straight up it. Looks: one tilted slab; colliders: low steps under it (0.35 m or less each) */
   const ramp=(ax,a0,a1,c,W,yA,yB,o={})=>{const L=Math.abs(a1-a0),dy=yB-yA,s=dy/(a1-a0),tl=Math.atan(s),mid=(a0+a1)/2,ym=(yA+yB)/2,cx=ax==='x'?mid:c,cz=ax==='x'?c:mid;
@@ -6647,13 +6649,14 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
   /* (Pete, 30 Nov: less dull grey round the edge) the cliff rock comes in bands of colour that alternate along the ring and between the rows (grey, sandstone, warm taupe, slate, lichen sage);
      many tops carry a grass cap with pines and bushes; wooden lookout platforms on stilts stand in gaps in the front rows (PLAT: side, along, deck height, roof / ladder), pairs joined by a rope walkway */
   const crag=c=>new THREE.MeshStandardMaterial({color:c,map:TX.crag,bumpMap:TX.crag,bumpScale:.06,roughness:.93,flatShading:true});
-  const RB=[['#b7b8b4','#a6a7a3','#9b9c98'],['#cdb48c','#c0a57d','#d6c29e'],['#ad9c86','#b9a891','#a08f79'],['#8e9397','#80868b','#9ba1a6'],['#a7ae96','#99a188','#b3baa2']].map(b=>b.map(crag));
+  /* (Pete, 30 Nov: what's outside the map must read as out of bounds) everything past the edge is darker and duller than the rock you can climb: the cliff bands, their grass, trees, boulders and platforms */
+  const RB=[['#7c7e7f','#727475','#86888a'],['#8e8170','#857866','#968a78'],['#7d7268','#776b60','#85796e'],['#64686c','#5c6064','#6c7074'],['#737a6c','#6c7365','#7b8274']].map(b=>b.map(crag)),RBD=()=>{const b=RB[Math.floor(R()*RB.length)];return b[Math.floor(R()*b.length)];};
   const bandM=(ax,sg,pos,row)=>{const q=ss(.22,.78,vn(pos/14+(ax*2+(sg>0?1:0))*17.3,row*2.7+.5)),b=RB[Math.min(RB.length-1,Math.floor(q*RB.length))];return b[Math.floor(R()*b.length)];};
-  const GRM=['#6f9b44','#7ea84c','#628f3d'].map(c=>new THREE.MeshStandardMaterial({color:c,map:TX.meadow,roughness:.95,flatShading:true}));
+  const GRM=['#4f6a3a','#58723f','#4a6236'].map(c=>new THREE.MeshStandardMaterial({color:c,map:TX.meadow,roughness:.95,flatShading:true}));
   const pineG={t:new THREE.CylinderGeometry(.1,.16,1.2,6).translate(0,.6,0),c:[0,1,2].map(i=>new THREE.ConeGeometry(1.1-i*.28,1.5-i*.15,7).translate(0,1.3+i*.85,0))};
-  const PNM=['#2f6b34','#3c7d3b','#2a5c30'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true})),TRM=mat('#6b4426');
+  const PNM=['#24502a','#2d5a30','#22482a'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true})),TRM=mat('#6b4426');
   const pine=(x,y,z,s)=>{const m=PNM[Math.floor(R()*PNM.length)],ry=R()*6.3;const t=deco(pineG.t,TRM,x,y,z,ry);t.scale.setScalar(s);t.castShadow=false;for(const gq of pineG.c){const o=deco(gq,m,x,y,z,ry);o.scale.setScalar(s);}};
-  const bushG=new THREE.IcosahedronGeometry(1,0),BSM=['#4f8a34','#5e9a3c','#6aa84a','#46802f'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true}));
+  const bushG=new THREE.IcosahedronGeometry(1,0),BSM=['#3f6634','#46703a','#4e7a3e','#3a5e30'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true}));
   const bush=(x,y,z,r)=>{const m=BSM[Math.floor(R()*BSM.length)];for(let k=0;k<3;k++){const o=deco(bushG,m,x+(R()-.5)*r*1.2,y+r*.3,z+(R()-.5)*r*1.2);o.scale.set(r*(.8+R()*.4),r*(.55+R()*.3),r*(.8+R()*.4));o.rotation.set(R(),R()*6,R());o.castShadow=false;}};
   /* a grass cap on a cliff rock (same turn and lean as the rock), pines and bushes on it */
   const dress=(c,row)=>{if(R()>[.6,.5,.4][row])return false;chunk(c.x,c.z,c.w*.9,c.d*.9,c.y+.3,c.y-.55,{nocol:1,nokeep:1,rot:c.yaw,tilt:c.tilt,piv:c.ym,mat:GRM[Math.floor(R()*GRM.length)]});
@@ -6669,17 +6672,17 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
       const c=chunk(x,z,ax?w:d,ax?d:w,sk==='falls'?18:notch?18+R()*4:24+R()*16,null,{nocol:1,nokeep:1,rot:rot(),tilt:lean(.17+R()*.27),mat:bandM(ax,sg,pos,0)});if(!sk)dress(c,0);}/* (Pete, 30 Nov: bigger rocks for a sense of exploring) the back row 24-40 m (was 17-30), the middle 11-20 m (was 8-15), the front heap 5.5-12 m (was 4-9) */
     for(let a=-L;a<L;){const s=6+R()*4,pos=a+s/2;a+=s*.75;if(skip(pos))continue;const w=s+1,d=6+R()*3,bp=byPlat(pos,w/2),[x,z]=P((bp?13:9)+R()*2,pos);const top=11+R()*9;/* behind a platform the rock stands further back and upright */
       const fr=chunk(x,z,ax?w:d,ax?d:w,top,null,{nocol:1,nokeep:1,rot:bp?0:rot(),tilt:bp?0:lean(.1+R()*.2),mat:bandM(ax,sg,pos,1)});if(!dress(fr,1)&&R()<.5)boulder(x,z,1.8+R()*1.8,{y:fr.y-.2,nocol:1,sink:.3});}
-    for(let a=-L;a<L;){const s=4+R()*3,pos=a+s/2;a+=s*.8;if(skip(pos))continue;const w=s,d=3.5+R()*2.5;if(byPlat(pos,w/2)){const [bx,bz]=P(1.2+R(),pos);boulder(bx,bz,.6+R()*.6,{nocol:1,sink:.2});continue;}
+    for(let a=-L;a<L;){const s=4+R()*3,pos=a+s/2;a+=s*.8;if(skip(pos))continue;const w=s,d=3.5+R()*2.5;if(byPlat(pos,w/2)){const [bx,bz]=P(1.2+R(),pos);boulder(bx,bz,.6+R()*.6,{mat:RBD(),nocol:1,sink:.2});continue;}
       const H=5.5+R()*6.5,ro=R()*6.283,tl=lean(R()*.25),ext=Math.hypot(w/2,d/2)+H/2*Math.abs(Math.sin(tl))+.3,[x,z]=P(ext+R()*.6,pos);
       const fr=chunk(x,z,ax?w:d,ax?d:w,g(x,z)+H,null,{nocol:1,nokeep:1,rot:ro,tilt:tl,mat:bandM(ax,sg,pos,2)});if(!dress(fr,2)&&R()<.45)boulder(x,z,1.2+R()*1.3,{y:fr.y-.3,nocol:1,sink:.3});
       if(R()<.4){const [bx,bz]=P(-.4+R()*1.4,pos+(R()-.5)*s);bush(bx,hAt(bx,bz)-.15,bz,.45+R()*.4);}/* a bush at the cliff foot now and then */
-      for(let k=0;k<2;k++){const r=.5+R()*1.1,[bx,bz]=P(r+.25+R()*.5,pos+(R()-.5)*s);boulder(bx,bz,r,{nocol:1,sink:.2});}}};
+      for(let k=0;k<2;k++){const r=.5+R()*1.1,[bx,bz]=P(r+.25+R()*.5,pos+(R()-.5)*s);boulder(bx,bz,r,{mat:RBD(),nocol:1,sink:.2});}}};
   for(const [ax,sg] of [[1,-1],[1,1],[0,-1],[0,1]])ringSeg(ax,sg);
-  chunk(-30,-53.6,11,6,WY+13.4,null,{nocol:1,nokeep:1});/* the lip the waterfall pours over */
+  chunk(-30,-53.6,11,6,WY+13.4,null,{mat:RBD(),nocol:1,nokeep:1});/* the lip the waterfall pours over */
   /* the river leaves through a cave in the east cliff: an irregular arch of leaning rocks and boulders round the mouth, a dark rock tunnel that fades to black, white water going in */
-  {chunk(65,9.4,7,5,10,null,{nocol:1,nokeep:1,tilt:.1});chunk(65,20.6,7,5,11,null,{nocol:1,nokeep:1,tilt:-.1});chunk(66,15,9,10,11,3.4,{nocol:1,nokeep:1});
-    chunk(61.6,11,3.4,3,6.5,null,{nocol:1,nokeep:1,rot:.35,tilt:.28});chunk(61.4,19.2,3.2,3.4,5.8,null,{nocol:1,nokeep:1,rot:-.3,tilt:-.3});chunk(62.2,13.4,3.6,2.2,5.6,3.3,{nocol:1,nokeep:1,rot:.5,tilt:.35});chunk(62,17.2,3,2.4,5.2,3.5,{nocol:1,nokeep:1,rot:-.45,tilt:-.3});
-    for(const [x,z,r] of [[61.2,9.6,1.1],[60.9,20.4,1.2],[62.6,10.4,.8],[62.4,19.8,.7]])boulder(x,z,r,{nocol:1});
+  {chunk(65,9.4,7,5,10,null,{mat:RBD(),nocol:1,nokeep:1,tilt:.1});chunk(65,20.6,7,5,11,null,{mat:RBD(),nocol:1,nokeep:1,tilt:-.1});chunk(66,15,9,10,11,3.4,{mat:RBD(),nocol:1,nokeep:1});
+    chunk(61.6,11,3.4,3,6.5,null,{mat:RBD(),nocol:1,nokeep:1,rot:.35,tilt:.28});chunk(61.4,19.2,3.2,3.4,5.8,null,{mat:RBD(),nocol:1,nokeep:1,rot:-.3,tilt:-.3});chunk(62.2,13.4,3.6,2.2,5.6,3.3,{mat:RBD(),nocol:1,nokeep:1,rot:.5,tilt:.35});chunk(62,17.2,3,2.4,5.2,3.5,{mat:RBD(),nocol:1,nokeep:1,rot:-.45,tilt:-.3});
+    for(const [x,z,r] of [[61.2,9.6,1.1],[60.9,20.4,1.2],[62.6,10.4,.8],[62.4,19.8,.7]])boulder(x,z,r,{mat:RBD(),nocol:1});
     const cm=new THREE.MeshStandardMaterial({color:'#3a3d40',roughness:1,flatShading:true});for(const s of [-1,1])chunk(67.5,15+s*4.4,7,2,3.6,null,{nocol:1,nokeep:1,mat:cm});chunk(67.5,15,7,8,4.4,3,{nocol:1,nokeep:1,mat:cm});
     for(let k=0;k<5;k++){const pl=new THREE.Mesh(new THREE.PlaneGeometry(6,3.6),new THREE.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.22+k*.12,depthWrite:false}));pl.rotation.y=-Math.PI/2;pl.position.set(64.6+k*.9,1.3,15);pl.renderOrder=2;pl.userData.dyn=1;M.group.add(pl);}
     const fo=blob(61.5,15,a=>2.6+.5*Math.sin(a*5),WY+.03,wfoam.clone(),5,2);fo.material.opacity=.75;M.life.push(t=>{fo.rotation.y=-t*.1;});mist(62.5,.6,15,5,.12);}
@@ -6705,7 +6708,15 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
   {for(const [x,z] of [[7,23.5],[6.4,20.6],[7,17.8]])chunk(x,z,2.4,2.2,WY+.4);chunk(6,6.5,10,8,3.6);crest(1.6,6.6,4,false,3.6,.2,-.28);crest(3.4,3.1,3.4,true,3.6,-.18,-.24);ramp('z',16.8,10.2,6.5,2.8,WY+.4,3.6);chunk(11.4,1.5,3,2.6,1.9);chunk(14.3,.6,2.4,2.4,.9);boulder(1.8,10.8,.8,{y:WY});boulder(10.8,9.6,.7,{y:WY});
     F.isl1={x:7.8,y:3.6,z:5};}
   // the midstone (5.1 m): three offset masses stepping down to the east, the rope bridge lands on the high one
-  {chunk(13,-6.5,6,5.5,5.1);chunk(14.8,-12.2,4.4,4.8,8.6);chunk(13.6,-8.6,2.4,2.2,6.9);crest(13,-12.8,2.6,false,8.6,.2,-.26);/* (Pete, 29 Nov) a tower on the north side (8.6 m), up a jump ledge (6.9 m) from the midstone top; a lift zipline up its north face */chunk(16.8,-3.4,4.2,4,3.4);chunk(18.2,-.2,3,2.8,1.7);boulder(11,-10.2,1);boulder(19.6,-5.6,.8);}
+  /* (Pete, 30 Nov: the middle rock by the shop should be the map's focal point) the Spire: the whole midstone in warm sandstone, brighter than any other rock, rising in a spiral of 1.8 m jumps
+     from the tower (8.6 m) to 10.4, 12.2 and a 14 m summit with a flag on it; a second lift goes straight up its east face from beside the shop */
+  {const SPM=new THREE.MeshStandardMaterial({color:'#e2c79a',map:TX.crag,bumpMap:TX.crag,bumpScale:.06,roughness:.9,flatShading:true}),sp={mat:SPM};
+    chunk(13,-6.5,6,5.5,5.1,null,sp);chunk(14.8,-12.2,4.4,4.8,8.6,null,sp);chunk(13.6,-8.6,2.4,2.2,6.9,null,sp);crest(13,-12.8,2.6,false,8.6,.2,-.26);/* (Pete, 29 Nov) a tower on the north side (8.6 m), up a jump ledge (6.9 m) from the midstone top; a lift zipline up its north face */
+    chunk(19,-12.4,3.8,4,10.4,null,sp);chunk(21,-9.8,3.4,3.4,12.2,null,sp);chunk(17.4,-7.4,5,5,14,null,sp);
+    chunk(16.8,-3.4,4.2,4,3.4,null,sp);chunk(18.2,-.2,3,2.8,1.7,null,sp);boulder(11,-10.2,1);
+    {const fx=15.8,fz=-9.25,fy=14,pole=deco(new THREE.CylinderGeometry(.09,.12,7.4,8),mat('#5a3a22','wood'),fx,fy+3.7,fz);pole.castShadow=false;const kn=deco(new THREE.SphereGeometry(.16,8,6),mat('#c9a24a',null,{metalness:.6,roughness:.35}),fx,fy+7.45,fz);kn.castShadow=false;
+      const fg=new THREE.PlaneGeometry(3.4,2,14,1);fg.translate(1.7,0,0);const fm=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:'#d8452e',roughness:.8,side:2}));fm.position.set(fx,fy+6.3,fz);fm.userData.dyn=1;M.group.add(fm);
+      const p=fg.attributes.position,bx=Float32Array.from({length:p.count},(_,i)=>p.getX(i));M.life.push(t=>{for(let i=0;i<p.count;i++){const x=bx[i];p.setZ(i,Math.sin(x*1.6-t*4)*.22*x/3.4);}p.needsUpdate=true;fm.rotation.y=-.6+Math.sin(t*.35)*.35;});}}
   // the east crag (6.6 m): a leaning slab from the west up to the low mass, a ledge to the top; a low rock behind as cover
   {chunk(47.5,-15,8,7,6.6);crest(50.8,-15.6,4,false,6.6,.2,.28);crest(47.8,-17.9,3.4,true,6.6,-.22,-.26);chunk(41.5,-11,5,5,3.6);chunk(43.2,-14.6,3,3,5.1);chunk(51,-9.5,4,4,2.2);ramp('x',33,39.2,-11,3,g(33,-11),3.6);boulder(46,-19.6,1.1);boulder(52.6,-13,.9);F.east={x:46,y:6.6,z:-13.6};}
   // the south crags (5.2 m): ledges up the west side and the east side, a low overhang held up by a rock at each end
@@ -6728,7 +6739,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
   // the north ledge along the cliff foot: a high path of uneven slabs past the waterfall, steps up at both ends, two rocks on it as cover, slabs leaning on the cliff behind
   {const Lw=[5.3,4.9,5.4,5.1],Le=[5.4,5,5.2];Lw.forEach((t,i)=>chunk(-53.5+i*5,-45.5,5.4,5.5,t));Le.forEach((t,i)=>chunk(-21.5+i*5,-45.5,5.4,5.5,t));chunk(-30,-46,12.5,3.4,5.3,1.6);
     chunk(-50.5,-40.9,4,3.8,3.4);chunk(-47.5,-37.4,4,3.6,1.7);chunk(-13,-40.9,3.6,3.8,3.4);chunk(-14.5,-37.2,3.5,3.4,1.7);
-    boulder(-50.5,-46.6,.9,{y:4.9});boulder(-17.5,-46.4,.85,{y:5});for(const x of [-54,-41,-19,-12])chunk(x,-49.6,3.5,2.2,12+R()*3,null,{nocol:1,nokeep:1,tilt:-.25});chunk(-44,-44.2,4.2,3.8,6.2);F.ledge={x:-44,y:6.2,z:-44.2};
+    boulder(-50.5,-46.6,.9,{y:4.9});boulder(-17.5,-46.4,.85,{y:5});for(const x of [-54,-41,-19,-12])chunk(x,-49.6,3.5,2.2,12+R()*3,null,{mat:RBD(),nocol:1,nokeep:1,tilt:-.25});chunk(-44,-44.2,4.2,3.8,6.2);F.ledge={x:-44,y:6.2,z:-44.2};
     for(const [bx,t] of [[-51,4.9],[-46,4.9],[-41,5.1],[-36.2,5.1],[-23.8,5.3],[-19,5],[-14,5]])collider(bx-.9,bx+.9,0,t,-48.3,-42.8);/* no notches where the ledge slabs meet */
     collider(-60,-36.3,0,16,-50,-48.3);collider(-23.7,-8.6,0,16,-50,-48.3);/* no dropping into the slot behind the ledge (the falls basin behind the lintel stays open) *//* a raised rock at the ledge front carries the zipline pad */}
   // the rock arch over the river: walk or wade underneath, climb either pillar, cross the top
@@ -6739,17 +6750,19 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
     const fs=S.filter(s=>s.d>14&&s.d<30);strip(fs,s=>[[-s.w*.8,0,1.6],[s.w*.8,.6,1.6]],wfoam,5);let acc=0;
     M.life.push((t,dt)=>{acc+=dt;while(acc>.08){acc-=.08;const [x,z,tx,tz]=rk[Math.floor(Math.random()*rk.length)];spray(x+tx*.8,WY+.3,z+tz*.8,tx*1.2+(Math.random()-.5),1.6+Math.random()*1.4,tz*1.2+(Math.random()-.5),.7,.3,8);}});}
   /* ---------- rope bridges (the high route): arch east pillar to the midstone, and the ledge's east end to the Crown's west shoulder ---------- */
-  const woodM=mat('#9a6a42','cedar',{roughness:.8}),deckM=mat('#a77a4e','boards',{roughness:.85}),dark=mat('#4a3020','cedar'),white=mat('#eceae4',null,{roughness:.7});
+  const woodM=mat('#9a6a42','cedar',{roughness:.8}),deckM=mat('#a77a4e','boards',{roughness:.85}),dark=mat('#4a3020','cedar'),WOODM=woodM,DARKM=dark,white=mat('#eceae4',null,{roughness:.7});
+  const BW=3.4,RH=1.8;/* (Pete, 30 Nov) the rope bridges twice as wide: 3.4 m of planks (was 1.7), rails 1.8 m either side of the middle (was 0.9) */
   const ropeBridge=(ax,a0,a1,c,y0,y1,sg)=>{const N=Math.round(Math.abs(a1-a0)),pl=mat('#a77a4e','boards'),rp=mat('#c8b48a',null,{roughness:.9}),Y=t=>y0+(y1-y0)*t-sg*4*t*(1-t),P=(t,off)=>{const a=a0+(a1-a0)*t;return ax==='x'?[a,c+off]:[c+off,a];};
-    for(let i=0;i<N;i++){const t=(i+.5)/N,[xa,za]=P(i/N,0),[xb,zb]=P((i+1)/N,0);const lx=Math.abs(xb-xa),lz=Math.abs(zb-za);box((xa+xb)/2,Y(t)-.12,(za+zb)/2,ax==='x'?lx-.06:1.7,.12,ax==='x'?1.7:lz-.06,'#a77a4e',{mat:pl,...SO});}
-    for(const e of [-1,1]){const pts=[];for(let i=0;i<=24;i++){const t=i/24,[x,z]=P(t,e*.9);pts.push(new V3(x,Y(t)+1.05,z));}const r=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.045,5,false),rp);r.userData.dyn=1;M.group.add(r);
-      for(let i=0;i<=N;i++){const t=i/N,[x,z]=P(t,e*.9);const h=deco(gC(.02,.02,1.05,4),rp,x,Y(t)+.52,z);h.castShadow=false;}
-      for(const t of [0,1]){const [x,z]=P(t,e*.9);box(x,t?y1:y0,z,.2,1.3,.2,'#6a4024',{mat:woodM,...SO});}
-      const [xa,za]=P(0,e*.95),[xb,zb]=P(1,e*1.05);const b=collider(Math.min(xa,xb),Math.max(xa,xb)+(ax==='x'?0:.001),Math.min(y0,y1)-sg+.3,Math.max(y0,y1)+1.2,Math.min(za,zb),Math.max(za,zb)+(ax==='x'?.001:0));
-      if(ax==='x'){b.z0=c+e*.95-.05;b.z1=c+e*.95+.05;}else{b.x0=c+e*.95-.05;b.x1=c+e*.95+.05;}b.edge=true;}};
+    for(let i=0;i<N;i++){const t=(i+.5)/N,[xa,za]=P(i/N,0),[xb,zb]=P((i+1)/N,0);const lx=Math.abs(xb-xa),lz=Math.abs(zb-za);box((xa+xb)/2,Y(t)-.12,(za+zb)/2,ax==='x'?lx-.06:BW,.12,ax==='x'?BW:lz-.06,'#a77a4e',{mat:pl,...SO});}
+    for(const e of [-1,1]){const pts=[];for(let i=0;i<=24;i++){const t=i/24,[x,z]=P(t,e*RH);pts.push(new V3(x,Y(t)+1.05,z));}const r=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.045,5,false),rp);r.userData.dyn=1;M.group.add(r);
+      for(let i=0;i<=N;i++){const t=i/N,[x,z]=P(t,e*RH);const h=deco(gC(.02,.02,1.05,4),rp,x,Y(t)+.52,z);h.castShadow=false;}
+      for(const t of [0,1]){const [x,z]=P(t,e*(RH+.2));box(x,t?y1:y0,z,.2,1.3,.2,'#6a4024',{mat:woodM,...SO});}
+      const [xa,za]=P(0,e*(RH+.05)),[xb,zb]=P(1,e*(RH+.15));const b=collider(Math.min(xa,xb),Math.max(xa,xb)+(ax==='x'?0:.001),Math.min(y0,y1)-sg+.3,Math.max(y0,y1)+1.2,Math.min(za,zb),Math.max(za,zb)+(ax==='x'?.001:0));
+      if(ax==='x'){b.z0=c+e*(RH+.05)-.05;b.z1=c+e*(RH+.05)+.05;}else{b.x0=c+e*(RH+.05)-.05;b.x1=c+e*(RH+.05)+.05;}b.edge=true;}};
   ropeBridge('x',-8.25,10.3,-6,4.7,5.1,.9);
-  {box(-9,4.55,-6,2.6,.2,2.4,'#a77a4e',{mat:deckM,...SO});for(const [dx,dz] of [[-1.1,-1],[1.1,-1],[-1.1,1],[1.1,1]])box(-9+dx,4.2,-6+dz,.18,.55,.18,'#5a3a22',{mat:dark,...SO});}/* timber landing on the arch pillar */
-  ropeBridge('z',-42.9,-24.3,-9.3,5,4,.8);
+  {box(-9,4.55,-6,2.6,.2,4.4,'#a77a4e',{mat:deckM,...SO});for(const [dx,dz] of [[-1.1,-2],[1.1,-2],[-1.1,2],[1.1,2]])box(-9+dx,4.2,-6+dz,.18,.55,.18,'#5a3a22',{mat:dark,...SO});}/* timber landing on the arch pillar */
+  ropeBridge('z',-42.9,-24.3,-9.9,5,4,.8);
+  {box(-9.9,3.8,-23.3,BW+.4,.2,2.1,'#a77a4e',{mat:deckM,...SO});for(const [dx,dz] of [[-1.9,-.9],[1.9,-.9],[-1.9,.9],[1.9,.9]]){const gy=hAt(-9.9+dx,-23.3+dz);box(-9.9+dx,gy-.3,-23.3+dz,.2,4.1-gy,.2,'#5a3a22',{mat:dark,...SO});}}/* (30 Nov) a timber landing at the Crown end, under the wider bridge's west side */
   /* ---------- buildings ---------- */
   const lift=(dy,fn)=>{const g0=M.group.children.length,b0=M.boxes.length,l0=(M.ladders||[]).length;fn();for(let i=g0;i<M.group.children.length;i++)M.group.children[i].position.y+=dy;for(let i=b0;i<M.boxes.length;i++){M.boxes[i].y0+=dy;M.boxes[i].y1+=dy;}
     const LD=M.ladders||[];for(let i=l0;i<LD.length;i++){for(const k of ['y0','y1','top','bot'])if(typeof LD[i][k]==='number')LD[i][k]+=dy;}};
@@ -6761,8 +6774,8 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
       for(const h of hs.sort((u,v)=>u[2]-v[2])){seg(y,h[2]);if(h[4])box(ax?m:at,h[2],ax?at:m,ax?q-p:.06,h[3]-h[2],ax?.06:q-p,'#dcf1ff',GL);y=h[3];}seg(y,H);}};
   const frame=(ax,at,h,col)=>{const [a0,a1,y0,y1]=h,o=.16,tt=.1;for(const [p,q,yy0,yy1] of [[a0-o,a0,y0-o,y1+o],[a1,a1+o,y0-o,y1+o]])box(ax?(p+q)/2:at,yy0,ax?at:(p+q)/2,ax?q-p:.36,yy1-yy0,ax?.36:q-p,col,{mat:white,...SO,solid:false});
     for(const yy of [y0-o,y1])box(ax?(a0+a1)/2:at,yy,ax?at:(a0+a1)/2,ax?a1-a0+o*2:.36,o,ax?.36:a1-a0+o*2,col,{mat:white,...SO,solid:false});};
-  /* a hut: cedar walls with dark corner posts, white-framed single-shot glass windows, a porch at the door, a stone chimney, a table, stools and a shelf inside */
-  const hut=(x,z,front,w,d,roof,o={})=>{const H=3.2,t=.25,x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,dr=[-1.5,1.5],wn=[-1.1,1.1];/* doors 3 m wide and 2.8 m high: every character walks straight in */
+  /* a hut: cedar walls with dark corner posts, white-framed single-shot glass windows, a porch at the door, a stone chimney, nothing inside */
+  const hut=(x,z,front,w,d,roof,o={})=>{const woodM=o.wall?mat(o.wall,'wood',{roughness:.8}):WOODM,dark=o.post?mat(o.post,'wood'):DARKM,/* the plain wood texture takes a tint (cedar is already full colour, so every tint came out the same orange-brown) */H=3.2,t=.25,x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,dr=[-1.5,1.5],wn=[-1.1,1.1];/* doors 3 m wide and 2.8 m high: every character walks straight in */
     const sides={n:[1,z0+t/2,x0,x1],s:[1,z1-t/2,x0,x1],w:[0,x0+t/2,z0+t,z1-t],e:[0,x1-t/2,z0+t,z1-t]};
     for(const k in sides){const [ax,at,a0,a1]=sides[k],m=(a0+a1)/2,holes=k===front?[[m+dr[0],m+dr[1],0,2.8,0]]:[[m+wn[0],m+wn[1],1,2.2,1]];wall(ax,at,a0,a1,H,holes,'#9a6a42',woodM,t);frame(ax,ax?at+(at<z?-.06:.06):at+(at<x?-.06:.06),holes[0],'#eceae4');}
     for(const [cx2,cz2] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])box(cx2,0,cz2,.34,H,.34,'#4a3020',{mat:dark,...SO,solid:false});
@@ -6773,10 +6786,9 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
       for(const s of [-1,1]){const px=fx+nx*(pd-.15)+(alongX?s*(pw/2-.15):0),pz=fz+nz*(pd-.15)+(alongX?0:s*(pw/2-.15));box(px,.22,pz,.16,2.73,.16,'#4a3020',{mat:dark,...SO});}
       box(fx+nx*pd/2,2.95,fz+nz*pd/2,alongX?pw+.3:pd+.2,.12,alongX?pd+.2:pw+.3,'#5a3a22',{mat:dark,...SO,solid:false});
       const ln=deco(B.boxGeo(.18,.26,.18),mat('#ffd98a',null,{emissive:'#ffb347',emissiveIntensity:1.4}),fx+nx*.25+(alongX?1.8:0),2.3,fz+nz*.25+(alongX?0:1.8));ln.castShadow=false;const lc=deco(new THREE.ConeGeometry(.17,.12,4),mat('#2c2c2c'),fx+nx*.25+(alongX?1.8:0),2.49,fz+nz*.25+(alongX?0:1.8));lc.rotation.y=Math.PI/4;lc.castShadow=false;}
-    {const nx2=front==='e'?1:front==='w'?-1:0,nz2=front==='s'?1:front==='n'?-1:0,ax2=nz2!==0,tx2=x-nx2*.6,tz2=z-nz2*.6;box(tx2,0,tz2,ax2?1.5:.9,.78,ax2?.9:1.5,'#8a5a36',{tx:'wood'});for(const s2 of [-1.25,1.25])box(tx2+(ax2?s2:0),0,tz2+(ax2?0:s2),.45,.48,.45,'#8a5a36',{tx:'wood'});}
-    if(!o.noShelf){const back=front==='s'?z0+.5:front==='n'?z1-.5:z;const sx=front==='e'?x0+.5:front==='w'?x1-.5:x+1.4;box(sx,0,back,front==='e'||front==='w'?.45:1.6,1.3,front==='e'||front==='w'?1.6:.45,'#7a4c2a',{tx:'wood'});}
+    /* (Pete, 30 Nov) no table, stools or shelf inside: the huts are empty rooms */
     keep(x,z,Math.max(w,d)/2+2.4);BLD.push([x0-2,x1+2,z0-2,z1+2]);};
-  for(const [x,z,f,w,d,rf] of HUTS)lift(1.6,()=>hut(x,z,f,w,d,rf));
+  for(const [x,z,f,w,d,rf,wc,pc] of HUTS)lift(1.6,()=>hut(x,z,f,w,d,rf,{wall:wc,post:pc}));
   /* village cover between the huts: a stone well, a hay cart, barrel groups, rail fences, lantern posts (cover, not hop-ups) */
   const barrel=(x,z,y)=>{const b=deco(new THREE.CylinderGeometry(.36,.36,.95,12),mat('#7a4c2a','wood'),x,y+.475,z);for(const h of [.2,.75]){const r=deco(new THREE.TorusGeometry(.365,.025,4,14),mat('#3a3a3a',null,{metalness:.6}),x,y+h,z);r.rotation.x=Math.PI/2;r.castShadow=false;}collider(x-.3,x+.3,y-.2,y+.95,z-.3,z+.3);};
   const railFence=(x0,z0,x1,z1,y)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2.2));for(let i=0;i<=n;i++){const t=i/n;box(x0+(x1-x0)*t,y,z0+(z1-z0)*t,.14,1.1,.14,'#5a3a22',{mat:dark,...SO,solid:false});}
@@ -6860,6 +6872,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
   /* ---------- ziplines: 2.8 m plank pads on the rock tops, the post just behind each pad, bots ride them both ways ---------- */
   M.zips=[];const cabM=new THREE.MeshStandardMaterial({color:'#8a8f95',metalness:.55,roughness:.45,transparent:true,opacity:.72});/* (Pete, 29 Nov) the cables a bit less visible: thinner, lighter steel, slightly see-through *//* (Pete, 30 Nov: black and yellow looked too much like a building site) the zip kit is timber, brass and rope to suit the valley: plank pads with a cream painted ring, wooden posts and jibs, brass caps, pulleys and handles, carved wooden ZIP boards */
   const hz=canvasTex(128,128,(gx,w,h)=>{const n=6,ph=h/n;for(let i=0;i<n;i++){gx.fillStyle=['#9a6c45','#865b38','#a3764c'][i%3];gx.fillRect(0,i*ph,w,ph);gx.fillStyle='rgba(38,22,10,.6)';gx.fillRect(0,i*ph,w,2);gx.fillRect(((i*53)%96)+14,i*ph,2,ph);}gx.strokeStyle='#ece0bf';gx.lineWidth=8;gx.beginPath();gx.arc(w/2,h/2,42,0,Math.PI*2);gx.stroke();gx.strokeStyle='#4a3020';gx.lineWidth=7;gx.strokeRect(3.5,3.5,w-7,h-7);});
+  const hzL=canvasTex(128,128,(gx,w,h)=>{const n=6,ph=h/n;for(let i=0;i<n;i++){gx.fillStyle=['#9a6c45','#865b38','#a3764c'][i%3];gx.fillRect(0,i*ph,w,ph);gx.fillStyle='rgba(38,22,10,.6)';gx.fillRect(0,i*ph,w,2);gx.fillRect(((i*53)%96)+14,i*ph,2,ph);}gx.strokeStyle='#4a3020';gx.lineWidth=7;gx.strokeRect(3.5,3.5,w-7,h-7);});/* a lift's top landing: planks without the ring */
   const zs=canvasTex(128,64,(gx,w,h)=>{gx.fillStyle='#6e4728';gx.fillRect(0,0,w,h);gx.fillStyle='rgba(30,16,6,.35)';for(let y=10;y<h;y+=15)gx.fillRect(0,y,w,2);gx.strokeStyle='#3e2716';gx.lineWidth=6;gx.strokeRect(3,3,w-6,h-6);gx.fillStyle='#ece0bf';gx.font='bold 36px Bungee, Impact, sans-serif';gx.textAlign='center';gx.textBaseline='middle';gx.fillText('ZIP',w/2,h/2+2);});const brass=mat('#b08a46',null,{metalness:.65,roughness:.38});
   const zip=(PA,PB,ea=0)=>{const dx=PB.x-PA.x,dz=PB.z-PA.z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,PO=1.85;
     const A={x:PA.x-ux*PO,y:PA.y+ZIP_HANG+.75+ea,z:PA.z-uz*PO},Bn={x:PB.x+ux*PO,y:PB.y+ZIP_HANG+.75,z:PB.z+uz*PO},len=Math.hypot(Bn.x-A.x,Bn.z-A.z);
@@ -6880,7 +6893,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
     const L={A:p0,B:p2,len,s0:0,sag:0,ux,uz,v:11,vert:1,a:{x:px,y:py,z:pz},b:{x:T.x,y:T.y,z:T.z},
       at(s){const d=s*len;if(d<=l1)return{x:px,y:p0.y+d,z:pz};const k=(d-l1)/l2;return{x:px+dx*k,y:Hy+(p2.y-Hy)*k,z:pz+dz*k};}};M.zips.push(L);
     const stl=woodM,yel=brass;
-    for(const [x,y,z] of [[px,py,pz],[T.x,T.y,T.z]]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:hz}));pd.rotation.x=-Math.PI/2;pd.position.set(x,y+.04,z);pd.userData.dyn=1;M.group.add(pd);}
+    for(const [x,y,z,top] of [[px,py,pz,0],[T.x,T.y,T.z,1]]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:top?hzL:hz}));/* the top pad is a plain plank landing (no ring): you can't ride down */pd.rotation.x=-Math.PI/2;pd.position.set(x,y+.04,z);pd.userData.dyn=1;M.group.add(pd);}
     beam({x:E.x,y:T.y-.2,z:E.z},{x:E.x,y:Hy+.45,z:E.z},.24,stl);collider(E.x-.12,E.x+.12,T.y,T.y+9,E.z-.12,E.z+.12);const cap=deco(new THREE.BoxGeometry(.32,.1,.32),yel,E.x,Hy+.5,E.z);cap.castShadow=false;
     const tip={x:px-ux*.35,y:Hy+.3,z:pz-uz*.35};beam({x:E.x+ux*.12,y:Hy+.3,z:E.z+uz*.12},tip,.18,stl);beam({x:E.x,y:T.y+1.9,z:E.z},{x:E.x-ux*2.4,y:Hy+.22,z:E.z-uz*2.4},.12,stl);
     const pl=deco(new THREE.CylinderGeometry(.17,.17,.08,14),yel,px,Hy+.08,pz);pl.quaternion.setFromUnitVectors(new V3(0,1,0),new V3(-uz,0,ux));pl.castShadow=false;
@@ -6890,7 +6903,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
     M.navWarps=(M.navWarps||[]).concat([{a:[px,py,pz],b:[T.x,T.y,T.z],t:[px,pz],c:2,zip:L,dir:1},{a:[T.x,T.y,T.z],b:[px,py,pz],t:[T.x,T.z],c:2,zip:L,dir:-1}]);};
   /* the wooden lookout platforms on the cliffs (PLAT, looks only: they stand outside the edge): a plank deck on four posts with X braces, a rail round the open sides, a crate or two;
      'roof' adds a lean-to roof, 'lad' a ladder up from the scree; two platforms close together on one side are joined by a sagging plank walkway with rope rails */
-  {const pw=mat('#7a5232','cedar',{roughness:.85}),pdk=mat('#a77a4e','boards',{roughness:.85}),rope=mat('#cdb88e',null,{roughness:.95}),rf=mat('#6b3a22','cedar',{roughness:.8});
+  {const pw=mat('#4e4038','wood',{roughness:.95}),pdk=mat('#6a5c50','wood',{roughness:.95}),rope=mat('#8a8070',null,{roughness:.95}),rf=mat('#3e302a','wood',{roughness:.9});/* weathered dark timber: out of bounds */
     for(const [ax,sg,al,hy,o1] of PLAT){const at=ax?Z:X,W3=(a,f,y)=>ax?{x:a,y,z:sg*(at+f)}:{x:sg*(at+f),y,z:a};
       const bx=(a,f,y,wa,h,wf,m)=>{const p=W3(a,f,0);box(p.x,y,p.z,ax?wa:wf,h,ax?wf:wa,'#7a5232',{mat:m,solid:false,...SO});};
       const fi=POFF-PD/2,fo=POFF+PD/2,a0=al-PW/2,a1=al+PW/2,top=o1==='roof'?hy+2.6:hy+1.05;
@@ -6907,7 +6920,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
       for(const f of [POFF-.6,POFF+.6])for(let q=0;q<6;q++){const ya=k=>hy+.95-sag*Math.sin(Math.PI*k),k0=q/6,k1=(q+1)/6;const c=beam(W3(s0+(s1-s0)*k0,f,ya(k0)),W3(s0+(s1-s0)*k1,f,ya(k1)),.035,rope,1);c.castShadow=false;}}}}
   vzip(4.5,-33.4,{x:4.5,y:10.6,z:-28.4});/* the Crown's summit tower, from the village side */vzip(15.2,-17.2,{x:15.2,y:8.6,z:-12.5});/* the midstone's tower */vzip(46.5,-8,{x:46.5,y:6.6,z:-14.1});
   /* (Pete, 30 Nov: lifts up the highest points) the west rocks' tower (about 10 m), the NE rocks' tower (8.4 m) and the south-east outcrop's tower */
-  vzip(-55,22,{x:-49.4,y:g(-38.2,19.4)+6.8,z:22});vzip(45.4,-45.6,{x:51,y:8.4,z:-45.6});vzip(55,40.4,{x:49.6,y:g(46,38)+7.2,z:40.4});/* the east crag, from the north */
+  vzip(-55,22,{x:-49.4,y:g(-38.2,19.4)+6.8,z:22});vzip(45.4,-45.6,{x:51,y:8.4,z:-45.6});vzip(55,40.4,{x:49.6,y:g(46,38)+7.2,z:40.4});vzip(25.6,-7.2,{x:17.8,y:14,z:-7.2});/* up the Spire's east face, from beside the shop *//* the east crag, from the north */
   /* the shop: on the lake's east shore, near the middle */
   M.shopAt=[{x:24,z:-1,y:g(24,-1),q:1}];keep(24,-1,4);
   /* low rock ledges against the cliff foot all round, where there's room (more levels at the edges) */
@@ -6941,7 +6954,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
     mk(pb,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9,flatShading:true}),900,()=>{const x=(R()-.5)*120,z=(R()-.5)*100,e=-sdR(x,z,-X,X,-Z,Z),td=trailD(x,z);if(hAt(x,z)<WY||inBld(x,z))return null;if(!(e<3.2||(td>.9&&td<1.8)||R()<.08))return null;return [x,z,.4+R()*1.2,['#9a9690','#b5b2ab','#85827c'][Math.floor(R()*3)]];});}
   /* spawns: all round the valley on open ground, never in water, never two close; the game's extra spawns are kept out of the water too */
   const sp=[];for(let tr=0;tr<5000&&sp.length<12;tr++){const x=(R()-.5)*108,z=(R()-.5)*88;if(!clear(x,z,2.2)||hAt(x,z)<.05)continue;if(sp.some(p=>Math.hypot(p.x-x,p.z-z)<17))continue;sp.push({x,z,y:hAt(x,z),yaw:Math.atan2(-x,-z)});}
-  M.spawns=sp;M.spawnOK=(x,z)=>!(Math.abs(z+6)<1.6&&x>-9&&x<11)&&!(Math.abs(x+9.3)<1.6&&z>-43.5&&z<-23.5)&&hAt(x,z)>WY+.25&&Math.hypot(x-POOL.x,z-POOL.z)>POOL.r+1&&!inLake(x,z,-1);
+  M.spawns=sp;M.spawnOK=(x,z)=>!(Math.abs(z+6)<2.5&&x>-9&&x<11)&&!(Math.abs(x+9.9)<2.5&&z>-43.5&&z<-22)&&hAt(x,z)>WY+.25&&Math.hypot(x-POOL.x,z-POOL.z)>POOL.r+1&&!inLake(x,z,-1);
   M.reachSpawns=id=>{const gr=M.grid,k=(id/NL)|0,i=k%gr.nx,x=gr.x0+(i+.5)*CS,z=gr.z0+((k-i)/gr.nx+.5)*CS;return M.spawnOK(x,z);};
   M.wade=(x,z)=>hAt(x,z)<WY-.06;M.waterY=(x,z)=>M.wade(x,z)?WY:null;M.waterLevel=WY;
   {const rg=new THREE.RingGeometry(.72,1,28);rg.rotateX(-Math.PI/2);const rings=[];let ri=0;for(let i=0;i<24;i++){const m=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.renderOrder=6;m.userData.dyn=1;M.group.add(m);rings.push({m,t:9,s:1});}
@@ -7311,7 +7324,7 @@ function scatterDrums(){const md=MAPS[M.id];if(!md||S.mode==='rumble')return fal
     const c0=(rnd()*DRUM_COLS.length)|0;for(let q=0;q<n;q++){const ox=q===0?0:Math.cos(a+q*2.1)*.85,oz=q===0?0:Math.sin(a+q*2.1)*.85;rlDrum(x+ox,h,z+oz,DRUM_COLS[(c0+q)%DRUM_COLS.length]);}
     placed.push({x,z});}
   return true;}
-function buildMap(id){clearMap();FURN_USED.clear();OPEN_STAIRS=false;M.id=id;M.pl=S.players;M.ru=S.mode==='rumble';/* shop, armour and barrels depend on the mode, not the map */applyEnv(MAPS[id].env);MAPS[id].build();OPEN_STAIRS=false;const b=M.bounds;M.center.set((b.x0+b.x1)/2,0,(b.z0+b.z1)/2);placeShop();batchStatic();ruinBatch();buildGrid();if(scatterDrums())buildGrid();addBuildingSpawns();placePlates();}
+function buildMap(id){clearMap();FURN_USED.clear();OPEN_STAIRS=false;M.id=id;M.pl=S.players;M.ru=S.mode==='rumble';/* shop, armour and barrels depend on the mode, not the map */applyEnv(MAPS[id].env);MAPS[id].build();OPEN_STAIRS=false;if(M.navWarps)M.navWarps=M.navWarps.filter(w=>!(w.zip&&w.zip.vert&&w.dir<0));/* vertical zips only go up (Pete, 30 Nov): bots never plan a ride down */const b=M.bounds;M.center.set((b.x0+b.x1)/2,0,(b.z0+b.z1)/2);placeShop();batchStatic();ruinBatch();buildGrid();if(scatterDrums())buildGrid();addBuildingSpawns();placePlates();}
 /* ---------- shop kiosk: open on all four sides, on the most open ground near the middle of every map ---------- */
 function placeShop(){M.shop=null;M.shops=[];if(S.mode==='rumble')return;/* Rumble: bats only, no shop (any map) */
   if(M.shopAt){for(const p of [].concat(M.shopAt))buildShop(p.x,p.z,p.y||0,p.k||1,p.q);return;}/* q: which way it faces, in quarter turns (front towards +z at 0, +x at 1) */const b=M.bounds,c=M.center,sp=M.spawns||[],half=Math.min(b.x1-b.x0,b.z1-b.z0)/2;
@@ -8475,7 +8488,7 @@ function ladderStep(f,dt,wx,wz,jump){if(f.downed||!f.alive||f.finishing){f.onLad
   f.onLadder=null;return false;}
 /* ziplines (Street Life, from the top of one building's roof to the top of the other's): stand on the pad at either end under the cable for 1 s and you grab the handle; you ride across hanging
    from it and step off on the far terrace; jump again on the way to let go. Bots take it as a path link (M.navWarps with zip set) and grab it the same way */
-const ZIP_V=26,ZIP_HANG=2.15,ZIP_WAIT=1,ZIP_CD=3;/* Pete 24 Nov: after any ride the zipline won't take anyone (player or bot) again for 3 s *//* very fast: about 1.7 s roof to roof */
+const ZIP_V=26,ZIP_HANG=2.15,ZIP_WAIT=.5,ZIP_CD=3;/* (Pete, 30 Nov) half a second on the pad to grab the handle (was 1 s) *//* Pete 24 Nov: after any ride the zipline won't take anyone (player or bot) again for 3 s *//* very fast: about 1.7 s roof to roof */
 function zipAt(L,s){if(L.at)return L.at(s);/* a lift zipline (the Valley) has its own path */return{x:L.A.x+(L.B.x-L.A.x)*s,y:L.A.y+(L.B.y-L.A.y)*s-L.sag*4*s*(1-s),z:L.A.z+(L.B.z-L.A.z)*s};}
 function zipStep(f,dt,jump,jumpPress){const Z=f.zip;
   if(Z){const L=Z.line;if(!f.alive||f.downed||f.finishing||!M.zips||!M.zips.includes(L)||(Z.last&&Math.hypot(f.pos.x-Z.last.x,f.pos.z-Z.last.z)>2)){f.zip=null;if(f._zt)f._zt.visible=false;return false;}
@@ -8491,7 +8504,7 @@ function zipStep(f,dt,jump,jumpPress){const Z=f.zip;
     return true;}
   if(!M.zips||S.t<(f._zipCD||0)||f.downed||!f.alive||f.finishing)return false;
   let near=false;
-  for(const L of M.zips)for(const [e,dir] of [[L.a,1],[L.b,-1]]){if(Math.abs(f.pos.y-e.y)>.6||Math.abs(f.pos.x-e.x)>1.45||Math.abs(f.pos.z-e.z)>1.45)continue;near=true; /* the pad is 2.8 m square (Pete, 26 Nov: twice as big) */
+  for(const L of M.zips)for(const [e,dir] of L.vert?[[L.a,1]]:[[L.a,1],[L.b,-1]]){if(/* (Pete, 30 Nov) a vertical zip only goes up: its top pad is just where you land */Math.abs(f.pos.y-e.y)>.6||Math.abs(f.pos.x-e.x)>1.45||Math.abs(f.pos.z-e.z)>1.45)continue;near=true; /* the pad is 2.8 m square (Pete, 26 Nov: twice as big) */
     /* Pete 24 Nov: players just stand on the pad for 1 s to grab the handle (a small countdown shows while you wait) (no jump). After a ride you have to step off the pad first, so you don't ride straight back */
     let go;if(f.bot){const n=f.ai&&f.ai.path&&f.ai.path[0];go=!!(n&&n.lad&&n.lad.warp&&n.lad.warp.zip===L&&n.lad.warp.dir===dir);}else{if(f._zipOff)continue;f._zipW=(f._zipW||0)+dt;go=f._zipW>=ZIP_WAIT;}
     if(!go)continue;f.zip={line:L,dir,s:0,t:0,last:null};f._zipW=0;f._zipOff=true;sfx('zip',f,{range:16});return true;}

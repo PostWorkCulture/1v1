@@ -5411,7 +5411,7 @@ function rlGlassSide(x,y,zw,L,h,t){const n=Math.max(2,Math.round(L/3)),w=L/n,fm=
 const HOUSE_GLASS=new THREE.MeshStandardMaterial({color:'#dcf1ff',transparent:true,opacity:.14,roughness:.03,metalness:.25,depthWrite:false,side:THREE.DoubleSide});
 const RL_GLASS=new THREE.MeshStandardMaterial({color:'#dcf1ff',transparent:true,opacity:.14,roughness:.03,metalness:.25,depthWrite:false,side:THREE.DoubleSide});
 function rlGlass(x0,x1,z0,z1,y,nx,nz){const w=(x1-x0)/nx,d=(z1-z0)/nz,fm=mat('#5b6070');
-  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)box(x0+(i+.5)*w,y-.15,z0+(j+.5)*d,w-.02,.15,d-.02,'#bfe6ff',{mat:RL_GLASS,prop:'glass',hp:50,/* roof glass stays tougher so one stray shot doesn't drop people through */snd:'frost',wood:false,shadow:false});
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)box(x0+(i+.5)*w,y-.15,z0+(j+.5)*d,w-.02,.15,d-.02,'#bfe6ff',{mat:RL_GLASS,prop:'glass',hp:1,/* roof glass breaks with one hit like all glass (Pete, 1 Dec) */snd:'frost',wood:false,shadow:false});
   for(let i=0;i<=nx;i++)deco(B.boxGeo(.12,.12,z1-z0),fm,x0+i*w,y-.12,(z0+z1)/2);for(let j=0;j<=nz;j++)deco(B.boxGeo(x1-x0,.12,.12),fm,(x0+x1)/2,y-.12,z0+j*d);}
 /* the yard's boundary wall, in one of four looks; a gap on the north and south sides lets the line through */
 tex('chain',64,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='rgba(205,210,215,1)';g.lineWidth=3;for(let k=-1;k<=1;k++){g.beginPath();g.moveTo(k*w,0);g.lineTo(k*w+w,h);g.stroke();g.beginPath();g.moveTo(k*w+w,0);g.lineTo(k*w,h);g.stroke();}});
@@ -8534,8 +8534,10 @@ function physics1(f,dt,wx,wz,jump,speed,jumpPress){if((M.zips||f.zip)&&zipStep(f
   if(!moveAxis(f,f.vel.x*dt,0))f.vel.x=0;if(!moveAxis(f,0,f.vel.z*dt))f.vel.z=0;
   // average of start and end velocity = exact for constant gravity, so jump height is the same at any frame rate
   let ny=f.pos.y+(f.grounded?f.vel.y:(vy0+f.vel.y)/2)*dt,sup=M.edgeDrop&&M.edgeDrop(f.pos.x,f.pos.z)?-1e9:M.floorAt?M.floorAt(f.pos.x,f.pos.z):0;
-  for(const b of allBoxes()){if(b.x0<f.pos.x+R*.8&&b.x1>f.pos.x-R*.8&&b.z0<f.pos.z+R*.8&&b.z1>f.pos.z-R*.8&&b.y1<=f.pos.y+(f.grounded?STEP:.05)+.001&&b.y1>sup)sup=b.y1;}
+  let supB=null;for(const b of allBoxes()){if(b.x0<f.pos.x+R*.8&&b.x1>f.pos.x-R*.8&&b.z0<f.pos.z+R*.8&&b.z1>f.pos.z-R*.8&&b.y1<=f.pos.y+(f.grounded?STEP:.05)+.001&&b.y1>sup){sup=b.y1;supB=b;}}
   const H=hhOf(f);if(f.vel.y>0){for(const b of allBoxes()){if(b.x0<f.pos.x+R*.8&&b.x1>f.pos.x-R*.8&&b.z0<f.pos.z+R*.8&&b.z1>f.pos.z-R*.8&&b.y0>=f.pos.y+H-.05&&b.y0<ny+H){ny=b.y0-H;f.vel.y=0;}}}
+  /* landing on glass from a jump or fall smashes it and you drop straight through (Pete, 1 Dec), roof glass included */
+  if(ny<=sup&&!f.grounded&&f.vel.y<0&&supB&&supB.prop==='glass'&&supB.alive&&!(NET.role==='client'&&!NET.replay)){breakProp(supB,new V3(f.pos.x,sup+.5,f.pos.z));f.pos.y=ny;return;}
   if(ny<=sup){if(!f.grounded&&f.vel.y<-7&&!f.downed&&!(M.wade&&M.wade(f.pos.x,f.pos.z)))sfx('land',f,{vol:clamp((-f.vel.y-7)/14+.35,.35,1),range:8});ny=sup;f.vel.y=0;f.grounded=true;}else if(f.grounded&&ny>sup&&f.pos.y-sup<.6&&f.vel.y<=0){ny=sup;f.vel.y=0;}else f.grounded=false;
   f.pos.y=ny;}
 

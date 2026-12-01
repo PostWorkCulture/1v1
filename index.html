@@ -1945,12 +1945,18 @@ body:has(#duel-pause:not([hidden])) #d-homebtn,body:has(#duel-done:not([hidden])
 @keyframes vsInL{from{transform:translateX(-100%)}}
 @keyframes vsInR{from{transform:translateX(100%)}}
 @keyframes vsSeam{0%{opacity:0;height:0}40%{opacity:1}100%{opacity:.9;height:120%}}
-#arc-vs .side{position:absolute;bottom:13vh;height:72vh;display:flex;align-items:flex-end}
+/* each side's fighters (Pete, 1 Dec: "make it clearer who you're facing"): placed by vsLay(), the leader next to the VS, the others behind
+   stepping outward, a little smaller and raised, each one's head and body clear of the fighter in front (only an arm tucks behind), with
+   their name above their head; the group shrinks to fit between the screen edge and the VS letters */
+#arc-vs .side{position:absolute;bottom:13vh;height:72vh}
 #arc-vs .side.l{left:2vw;width:46vw}
-#arc-vs .side.r{right:2vw;width:46vw;justify-content:flex-end}
-#arc-vs .side img{height:var(--h,100%);margin-left:var(--ml,0);filter:drop-shadow(0 10px 30px rgba(0,0,0,.6));position:relative}
-#arc-vs .side.l img{animation:vsFigL .45s .3s cubic-bezier(.2,1.3,.4,1) both}
-#arc-vs .side.r img{transform:scaleX(-1);animation:vsFigR .45s .38s cubic-bezier(.2,1.3,.4,1) both}
+#arc-vs .side.r{right:2vw;width:46vw}
+#arc-vs .vf{position:absolute;bottom:0;margin:0}
+#arc-vs .vf img{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
+#arc-vs .side.l .vf img{animation:vsFigL .45s .3s cubic-bezier(.2,1.3,.4,1) both}
+#arc-vs .side.r .vf img{transform:scaleX(-1);animation:vsFigR .45s .38s cubic-bezier(.2,1.3,.4,1) both}
+#arc-vs .vf figcaption{position:absolute;left:50%;bottom:99%;translate:-50% 0;white-space:nowrap;font:400 clamp(8px,.75vw,12px)/1 var(--f-px);text-transform:uppercase;background:#fff;color:var(--ax-navy);padding:6px 8px 5px;box-shadow:0 4px 0 rgba(0,0,0,.45);animation:vsUp .3s .8s both}
+#arc-vs .side.r .vf figcaption{color:#8a0f22}
 @keyframes vsFigL{from{transform:translateX(-60%);opacity:0}}
 @keyframes vsFigR{from{transform:translateX(60%) scaleX(-1);opacity:0}}
 #arc-vs .more{position:absolute;right:0;top:4%;font:400 26px/1 var(--f-px);background:#fff;color:#8a0f22;padding:10px 12px;transform:skewX(-12deg);box-shadow:0 5px 0 #5a0612;z-index:30}
@@ -13006,17 +13012,33 @@ function netStartClient(cfg){NET.rIdx=cfg.rIdx;Object.assign(S,{mode:cfg.mode,on
   function vsShow(){const el=$('arc-vs');vsT.forEach(clearTimeout);vsT=[];const ch=f=>f&&CHARS[f.char]?f.char:'wednesday',nm=f=>CHARS[ch(f)].name;
     const mine=[ME,...FS.filter(f=>f!==ME&&!isFoe(ME,f))],riv=FS.filter(f=>f!==ME&&isFoe(ME,f));
     el.style.setProperty('--fc',stageCC(ch(ME)));
-    const fill=(id,list)=>{const many=list.length>1;$(id).innerHTML=list.slice(0,3).map((f,i)=>`<img src="chars/${ch(f)}_x.webp" alt="" style="--h:${many?[72,63,56][i]:100}%;--ml:${i?'-15vw':0};z-index:${20-i};animation-delay:${(.3+i*.06).toFixed(2)}s">`).join('')+(list.length>3?`<b class="more">+${list.length-3}</b>`:'');};
+    const fill=(id,list)=>{const many=list.length>1,n=Math.min(list.length,4);$(id).innerHTML=list.slice(0,n).map((f,i)=>`<figure class="vf" style="z-index:${20-i}"><img src="chars/${ch(f)}_x.webp" alt="${nm(f)}" style="animation-delay:${(.3+i*.08).toFixed(2)}s">${many?`<figcaption>${nm(f)}</figcaption>`:''}</figure>`).join('')+(list.length>n?`<b class="more">+${list.length-n}</b>`:'');};
     fill('vs-l',mine);fill('vs-r',riv);
-    $('vs-nl').innerHTML=`<small>1P${mine.length>1?' + BOT':''}</small>${mine.map(nm).join(' + ')}`;
-    $('vs-nr').innerHTML=`<small>${up(S.diff||'easy')} BOT${riv.length>1?'S':''}</small>${riv.length>3?riv.length+' rivals':riv.map(nm).join(' + ')}`;
+    /* one fighter: their name big along the bottom; several: each has a name tag over their head, so the bottom just says who they are */
+    $('vs-nl').innerHTML=`<small>1P${mine.length>1?' + BOT':''}</small>${mine.length>1?'Your team':mine.map(nm).join('')}`;
+    $('vs-nr').innerHTML=`<small>${up(S.diff||'easy')} BOT${riv.length>1?'S':''}</small>${riv.length>1?riv.length+' rivals':riv.map(nm).join('')}`;
     $('vs-bar').innerHTML=`<div><small>Map</small>${MAPS[S.map]?MAPS[S.map].name:''}</div><div><small>Mode</small>${modeLine()}</div><div><small>Bots</small>${S.diff||'easy'}</div>`;
     el.classList.remove('out','arc-shake');el.hidden=false;el.style.display='none';void el.offsetWidth;el.style.display='';
     vsT.push(setTimeout(()=>{ui('vsslam');el.classList.remove('arc-shake');void el.offsetWidth;el.classList.add('arc-shake');flash('vs-flash');},950));
     vsT.push(setTimeout(vsEnd,3300));}
   function vsEnd(){const el=$('arc-vs');if(el.hidden||el.classList.contains('out'))return;el.classList.add('out');vsT.push(setTimeout(()=>{el.hidden=true;el.classList.remove('out');},380));if(S.state==='countdown'&&S.title>1.4)S.title=1.4;}
+    vsLay($('vs-l'),false);vsLay($('vs-r'),true);
   $('arc-vs').addEventListener('click',vsEnd);
   {const sm=startMatch;startMatch=function(){const fromMenu=S.state==='menu'&&!menu.hidden;view=null;menu.classList.remove('arc-home');AM.hidden=true;sm();
+  /* lay out one side's fighters (every fighter picture is 0.79 wide per 1 high, the body across its middle 70%): the leader's body ends at
+     the VS letters, each one behind sits half a body plus a little further out, 14/24/32% smaller and raised 7/13/18%, so the one in front
+     only hides an arm; if they don't fit between the screen edge and the VS, they all shrink together */
+  function vsLay(el,right){const fs=[...el.querySelectorAll('.vf')],n=fs.length;if(!n)return;const sw=el.clientWidth,sh=el.clientHeight;if(!sw||!sh)return;
+    const AR=.789,BW=.7,H=[1,.86,.76,.68],B=[0,.07,.13,.18],v=$('arc-vs').querySelector('.vs'),half=(v?v.offsetWidth:innerWidth*.2)*.42,r=el.getBoundingClientRect(),
+      mid=innerWidth/2,rw=Math.max(sw*.45,Math.min(sw,right?r.right-(mid+half):(mid-half)-r.left)),bw=(i,k)=>BW*AR*H[i]*sh*k,
+      span=k=>{let s=bw(0,k)/2+bw(n-1,k)/2;for(let i=1;i<n;i++)s+=bw(i-1,k)*.5+bw(i,k)*.12;return s;},k=Math.min(1,rw/span(1));
+    let cx=right?sw-rw+bw(0,k)/2:rw-bw(0,k)/2;
+    fs.forEach((f,i)=>{if(i)cx+=(right?1:-1)*(bw(i-1,k)*.5+bw(i,k)*.12);const h=H[i]*k*sh,w=h*AR;Object.assign(f.style,{height:h+'px',width:w+'px',left:(cx-w/2)+'px',bottom:(B[i]*sh)+'px'});});
+    /* name tags never overlap: a tag that would touch one already placed is lifted clear of it */
+    const placed=[];fs.forEach(f=>{const c=f.querySelector('figcaption');if(!c)return;c.style.marginBottom='0px';let r=c.getBoundingClientRect(),up=0;
+      for(let t=0;t<6;t++){const hit=placed.find(p=>r.left<p.right+4&&r.right>p.left-4&&r.top-up<p.bottom+3&&r.bottom-up>p.top-3);if(!hit)break;up+=(r.bottom-up)-hit.top+4;}
+      if(up)c.style.marginBottom=up+'px';placed.push({left:r.left,right:r.right,top:r.top-up,bottom:r.bottom-up});});
+    const mo=el.querySelector('.more');if(mo){mo.style.left=right?'auto':'0';mo.style.right=right?'0':'auto';}}
     if(fromMenu&&!(NET&&NET.live)&&!S.test&&S.state==='countdown'){S.title=Math.max(S.title||0,4.7);vsShow();}};D.startMatch=startMatch;}
   /* back to the menu after a match (or on first open): straight to the main menu */
   setInterval(()=>{const st=S.state;if(st==='menu'&&lastSt!=='menu'&&!menu.hidden)home('main');if(st!=='countdown'&&!$('arc-vs').hidden)vsEnd();lastSt=st;},200);

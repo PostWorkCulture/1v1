@@ -6082,8 +6082,8 @@ function skyWin(seed,facade,lit){const r=onePr(seed),cells=[];for(let y=0;y<16;y
 function cityBox(x,y0,z,w,h,d,ry,m,cast){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv;for(let f=0;f<6;f++){const su=f<2?d:w;for(let v=0;v<4;v++){const i=f*4+v;if(f===2||f===3)uv.setXY(i,.01,.01);else uv.setXY(i,uv.getX(i)*su/12,uv.getY(i)*h/18);}}
   const o=new THREE.Mesh(g,m);o.position.set(x,y0+h/2,z);o.rotation.y=ry||0;o.castShadow=!!cast;o.receiveShadow=!!cast;M.group.add(o);return o;}
 /* ---------- Rooftop Run (Pete, 1 Dec; replaces the Sky High pool terrace): a city block of nine rooftops at different heights at dusk, 3 m gaps between them.
-   Miss a jump or step off and you fall: Man Down. Steel stairs and plank bridges, lift zips and two long zips across the block join the roofs; water towers,
-   a billboard with a catwalk, stairwell huts, air-con units, skylights and neon signs on top. Point-symmetric, so both halves play the same ---------- */
+   Miss a jump or step off and you fall: Man Down. Steel bridges, lift zips and two long zips across the block join the roofs (no stairs, Pete 1 Dec: jump and zip);
+   glass bannisters on a few roof edges, a billboard with a catwalk, stairwell huts, air-con units, skylights and neon signs on top. Point-symmetric, so both halves play the same ---------- */
 function skyHigh(){const X=35,Z=25;/* 70 x 50 m */M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};const pr=onePr(4242);OPEN_STAIRS=true;
   try{document.fonts&&document.fonts.load('40px Creepster');}catch(e){}/* the Man Down lettering, fetched ahead of time */
   /* the city round the block: towers all round, most of them below these roofs, a few taller ones, windows lighting up */
@@ -6097,9 +6097,16 @@ function skyHigh(){const X=35,Z=25;/* 70 x 50 m */M.bounds={x0:-X,x1:X,z0:-Z,z1:
   const facade=[skyWin(11,'#5a3a30',.4),skyWin(12,'#3a4250',.38),skyWin(13,'#4a4a52',.3),skyWin(14,'#6a4a3a',.42),skyWin(15,'#2f3a48',.35)];
   const steel=mat('#3a3f46',null,{metalness:.5,roughness:.45}),grate=mat('#5b6070','ribs',{metalness:.4,roughness:.55}),SO={wood:false,chip:false,edges:false};
   const rect=(s,x0,x1,z0,z1)=>[Math.min(s*x0,s*x1),Math.max(s*x0,s*x1),Math.min(s*z0,s*z1),Math.max(s*z0,s*z1)];
-  /* a roof: the tower under it (window facade, solid from the street up), a roof membrane, a dark coping round the rim and a 1.1 m parapet on the block's outer edges */
-  const roof=(x0,x1,z0,z1,h,fi,rc)=>{cityBox((x0+x1)/2,-160,(z0+z1)/2,x1-x0,h+160,z1-z0,0,facade[fi]);collider(x0,x1,0,h,z0,z1);floor(x0,x1,z0,z1,rc,'skyroof',h+.012,3);
-    for(const [cx,cz,w,d] of [[(x0+x1)/2,z0+.15,x1-x0,.3],[(x0+x1)/2,z1-.15,x1-x0,.3],[x0+.15,(z0+z1)/2,.3,z1-z0],[x1-.15,(z0+z1)/2,.3,z1-z0]])deco(B.boxGeo(w,.1,d),mat('#2a2c31'),cx,h+.05,cz).castShadow=false;
+  /* a roof: the tower under it (window facade, solid from the street up), its own light floor (Pete, 1 Dec: lighter, a texture and trim of its own on every roof, floor lighting),
+     a coping trim round the rim with an LED strip just inside it, round floor uplights with a soft pool of light, and a 1.1 m parapet on the block's outer edges */
+  const glowTx=canvasTex(128,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(.35,'rgba(255,255,255,.3)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+  const pool=(x,y,z,col,r)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),new THREE.MeshBasicMaterial({map:glowTx,color:col,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.renderOrder=2;M.group.add(m);};
+  const roof=(x0,x1,z0,z1,h,fi,L)=>{cityBox((x0+x1)/2,-160,(z0+z1)/2,x1-x0,h+160,z1-z0,0,facade[fi]);collider(x0,x1,0,h,z0,z1);floor(x0,x1,z0,z1,L.c,L.tx,h+.012,L.rep||2);
+    const tm=mat(L.trim,null,{roughness:.5,metalness:.2}),led=new THREE.MeshBasicMaterial({color:L.led,toneMapped:false});
+    for(const [cx,cz,w,d,ax] of [[(x0+x1)/2,z0+.2,x1-x0,.4,1],[(x0+x1)/2,z1-.2,x1-x0,.4,1],[x0+.2,(z0+z1)/2,.4,z1-z0,0],[x1-.2,(z0+z1)/2,.4,z1-z0,0]]){deco(B.boxGeo(w,.1,d),tm,cx,h+.05,cz).castShadow=false;
+      /* the LED strip along the inside of the trim */const s=deco(B.boxGeo(ax?w-.8:.05,.03,ax?.05:d-.8),led,ax?cx:cx+(cx<(x0+x1)/2?.24:-.24),h+.03,ax?cz+(cz<(z0+z1)/2?.24:-.24):cz);s.castShadow=false;s.receiveShadow=false;}
+    /* floor uplights: a glowing disc in a pool of coloured light, set in from each corner */
+    for(const [ux,uz] of [[x0+2.2,z0+2.2],[x1-2.2,z0+2.2],[x0+2.2,z1-2.2],[x1-2.2,z1-2.2]]){const d=deco(new THREE.CylinderGeometry(.16,.16,.04,14),led,ux,h+.03,uz);d.castShadow=false;d.receiveShadow=false;pool(ux,h+.025,uz,L.led,1.7);}
     const pm=mat('#4a4c54','slab'),pp=(a,b,c,d)=>box((a+b)/2,h,(c+d)/2,b-a,1.1,d-c,'#4a4c54',{mat:pm,...SO});
     if(x0<=-X+.01)pp(x0,x0+.35,z0,z1);if(x1>=X-.01)pp(x1-.35,x1,z0,z1);if(z0<=-Z+.01)pp(x0,x1,z0,z0+.35);if(z1>=Z-.01)pp(x0,x1,z1-.35,z1);
     RF.push({x0,x1,z0,z1,h});};
@@ -6108,20 +6115,17 @@ function skyHigh(){const X=35,Z=25;/* 70 x 50 m */M.bounds={x0:-X,x1:X,z0:-Z,z1:
     for(const sd of [0,1]){const a=ax?(sd?z1-.05:z0+.05):(sd?x1-.05:x0+.05);box(ax?(x0+x1)/2:a,y,ax?a:(z0+z1)/2,ax?x1-x0:.08,1,ax?.08:z1-z0,'#3a3f46',{mat:steel,...SO});
       for(let q=0;q<=2;q++){const c=ax?x0+(x1-x0)*q/2:z0+(z1-z0)*q/2;deco(B.boxGeo(.1,1,.1),steel,ax?c:a,y+.5,ax?a:c).castShadow=false;}}
     RF.push({x0,x1,z0,z1,h:y});};
-  /* steel stairs on a roof (open underneath) up to a grated landing at the top */
-  const stairs=(uS,dir,v0,v1,y0,y1,n,run)=>{St(0,0,1).stairs(uS,dir,v0,v1,y0,n,(y1-y0)/n,run,'#5b6070',true);const zE=uS+dir*n*run;
-    /* a slim handrail up each side */for(const x of [v0+.05,v1-.05]){beam({x,y:y0+.9,z:uS},{x,y:y1+.9,z:zE},.06,steel).castShadow=false;for(const [z,y] of [[uS+dir*.2,y0+(y1-y0)*.2/(n*run)],[zE-dir*.2,y1]])beam({x,y,z},{x,y:y+.9,z},.06,steel).castShadow=false;}};
-  const landing=(x0,x1,z0,z1,y,y0)=>{box((x0+x1)/2,y-.22,(z0+z1)/2,x1-x0,.22,z1-z0,'#5b6070',{mat:grate,...SO});for(const [px,pz] of [[x0+.12,z0+.12],[x1-.12,z0+.12],[x0+.12,z1-.12],[x1-.12,z1-.12]])box(px,y0,pz,.16,y-y0-.22,.16,'#3a3f46',{mat:steel,...SO});};
+  /* a glass bannister along part of a roof edge: 1.1 m panes between slim steel posts with a steel top rail; one hit smashes a pane */
+  const glassRail=(ax,at,a0,a1,y)=>{const L=a1-a0,n=Math.max(1,Math.round(L/2)),w=L/n;
+    for(let i=0;i<n;i++){const c=a0+(i+.5)*w;box(ax?c:at,y,ax?at:c,ax?w-.04:.06,1.1,ax?.06:w-.04,'#cfeeff',{mat:SKY_GLASS,prop:'glass',hp:1,snd:'frost',wood:false,shadow:false});}
+    for(let i=0;i<=n;i++){const c=a0+i*w;deco(B.boxGeo(.07,1.1,.07),steel,ax?c:at,y+.55,ax?at:c).castShadow=false;}
+    deco(B.boxGeo(ax?L+.07:.09,.05,ax?.09:L+.07),steel,ax?(a0+a1)/2:at,y+1.12,ax?at:(a0+a1)/2).castShadow=false;};
   /* roof kit */
   const ac=(x,y,z,ry)=>{const w=ry?1.2:1.7,d=ry?1.7:1.2;box(x,y,z,w,1.3,d,'#9aa0a8',{mat:mat('#9aa0a8','louvre',{metalness:.3,roughness:.5}),...SO});const fan=deco(new THREE.CylinderGeometry(.42,.42,.06,18),mat('#2b2e35'),x,y+1.33,z);fan.castShadow=false;};
   const hut=(x,y,z,w,d,face)=>{box(x,y,z,w,2.8,d,'#8a8478',{mat:mat('#8a8478','skywall'),...SO});deco(B.boxGeo(w+.4,.18,d+.4),mat('#2b2d33'),x,y+2.89,z);
     const dm=mat('#3a3d45',null,{metalness:.5}),[fx,fz]=face;const dr=deco(B.boxGeo(fx?.06:1.1,2.1,fx?1.1:.06),dm,x+fx*(w/2+.02),y+1.05,z+fz*(d/2+.02));dr.castShadow=false;
     const lm=deco(B.boxGeo(.3,.12,.12),new THREE.MeshBasicMaterial({color:'#ffe2a8'}),x+fx*(w/2+.1),y+2.35,z+fz*(d/2+.1));lm.castShadow=false;};
   const sky=(x,y,z,w,d)=>{box(x,y,z,w,.45,d,'#5b6070',{mat:steel,...SO});box(x,y+.45,z,w-.2,.06,d-.2,'#ffdca0',{mat:new THREE.MeshStandardMaterial({color:'#ffe6b8',emissive:'#ffb860',emissiveIntensity:.55,transparent:true,opacity:.7,roughness:.1}),prop:'glass',hp:1,snd:'frost',wood:false,shadow:false});};
-  const tower=(x,y,z)=>{const leg=mat('#2b2420',null,{roughness:.8}),wood=mat('#8b5a3c','wood',{roughness:.85});for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]])box(x+a*1.45,y,z+b*1.45,.26,3.3,.26,'#2b2420',{mat:leg,...SO});
-    for(const [a,b] of [[1,0],[-1,0]])deco(B.boxGeo(.08,.08,2.9),leg,x+a*1.45,y+1.6,z).castShadow=false;
-    const t=deco(gC(2,2,3.4,20),wood,x,y+3.3+1.7,z);for(const k of [.6,1.7,2.8])deco(gC(2.03,2.03,.1,20),mat('#2b2420',null,{metalness:.5}),x,y+3.3+k,z).castShadow=false;
-    deco(new THREE.ConeGeometry(2.25,1.4,20),mat('#5a3a28'),x,y+6.7+.7,z);collider(x-1.6,x+1.6,y+3.3,y+6.9,z-1.6,z+1.6);};
   const neon=(txt,col,x,y,z,ry,w,h)=>{const tx=canvasTex(512,Math.round(512*h/w),(g,W,H)=>{g.fillStyle='#120e1c';g.fillRect(0,0,W,H);g.font=`bold ${Math.round(H*.62)}px Arial`;g.textAlign='center';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=24;g.fillStyle=col;for(let k=0;k<3;k++)g.fillText(txt,W/2,H/2+4);g.shadowBlur=0;g.fillStyle='#ffffff';g.globalAlpha=.55;g.fillText(txt,W/2,H/2+4);});
     const p=deco(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}),x,y,z,ry);p.castShadow=false;p.receiveShadow=false;};
   /* ---------- the block. Heights: middle roof C and the two warehouse roofs A 4.5 m, office roofs B and E 8.5 m, the two towers D 12 m ---------- */
@@ -6147,25 +6151,28 @@ function skyHigh(){const X=35,Z=25;/* 70 x 50 m */M.bounds={x0:-X,x1:X,z0:-Z,z1:
     for(const [P,E] of [[PA,A],[PB,Bn]]){pad(P);box(E.x,P.y,E.z,.26,E.y+.5-P.y,.26,'#3a3f46',{mat:steel,solid:false});collider(E.x-.12,E.x+.12,P.y,P.y+9,E.z-.12,E.z+.12);}
     M.navWarps=(M.navWarps||[]).concat([{a:[PA.x,PA.y,PA.z],b:[PB.x,PB.y,PB.z],t:[PA.x,PA.z],c:2,zip:L,dir:1},{a:[PB.x,PB.y,PB.z],b:[PA.x,PA.y,PA.z],t:[PB.x,PB.z],c:2,zip:L,dir:-1}]);};
   const HA=4.5,HB=8.5,HD=12;
-  roof(-13,13,-8,8,HA,2,'#8d8e93');/* C: the middle roof, with the shop */
+  /* the looks: floor colour and texture, trim, light colour; the two halves differ so you can tell them apart */
+  const LK={C:{c:'#ddd6ca',tx:'tile',rep:2,trim:'#f4f0e8',led:'#ff4fd8'},A:[{c:'#cfc7b8',tx:'skyroof',rep:3,trim:'#a5543a',led:'#ffb35a'},{c:'#c6cbcf',tx:'skyroof',rep:3,trim:'#4f6f86',led:'#ffb35a'}],
+    B:[{c:'#dcbb92',tx:'wood',rep:2,trim:'#3a3f46',led:'#ffd9a0'},{c:'#cdbca8',tx:'greyoak',rep:2,trim:'#3a3f46',led:'#ffd9a0'}],
+    D:[{c:'#e4e2de',tx:'slab',rep:2,trim:'#c9ced6',led:'#3ff0ff'},{c:'#dcdfe6',tx:'slab',rep:2,trim:'#c9ced6',led:'#9b84ff'}],
+    E:[{c:'#dda783',tx:'tile',rep:1.5,trim:'#f4f0e8',led:'#7dffa8'},{c:'#bcd3c6',tx:'asphalt',rep:2,trim:'#f4f0e8',led:'#7dffa8'}]};
+  roof(-13,13,-8,8,HA,2,LK.C);/* C: the middle roof, with the shop */
   for(const s of [1,-1]){const P=(x,z)=>({x:s*x,z:s*z}),R=(x0,x1,z0,z1)=>rect(s,x0,x1,z0,z1),fl=s>0?0:1;
-    {const [a,b,c,d]=R(-35,-16,3,25);roof(a,b,c,d,HA,fl?3:0,'#7d7a78');}/* A: brick warehouse */
-    {const [a,b,c,d]=R(-35,-16,-25,0);roof(a,b,c,d,HB,fl?1:4,'#8a8780');}/* B: offices with the billboard */
-    {const [a,b,c,d]=R(-13,-1,11,25);roof(a,b,c,d,HD,fl?4:1,'#77787e');}/* D: the tall one with the water tower */
-    {const [a,b,c,d]=R(2,13,11,25);roof(a,b,c,d,HB,fl?0:3,'#858279');}/* E */
+    {const [a,b,c,d]=R(-35,-16,3,25);roof(a,b,c,d,HA,fl?3:0,LK.A[fl]);}/* A: brick warehouse */
+    {const [a,b,c,d]=R(-35,-16,-25,0);roof(a,b,c,d,HB,fl?1:4,LK.B[fl]);}/* B: offices with the billboard */
+    {const [a,b,c,d]=R(-13,-1,11,25);roof(a,b,c,d,HD,fl?4:1,LK.D[fl]);}/* D: the tall one */
+    {const [a,b,c,d]=R(2,13,11,25);roof(a,b,c,d,HB,fl?0:3,LK.E[fl]);}/* E */
     /* C to A: a level bridge */{const [a,b,c,d]=R(-16.05,-12.95,4.3,6.7);bridge(a,b,c,d,HA);}
-    /* C up to B: steel stairs along C's west edge, a landing, a bridge over */{const [a,b]=[Math.min(s*-12.7,s*-10.3),Math.max(s*-12.7,s*-10.3)];stairs(0,-s,a,b,HA,HB,10,.5);
-      {const [x0,x1,z0,z1]=R(-13,-10.3,-7.7,-5);landing(x0,x1,z0,z1,HB,HA);}{const [x0,x1,z0,z1]=R(-16.05,-12.95,-7.55,-5.15);bridge(x0,x1,z0,z1,HB);}}
-    /* C up to E: steel stairs, a landing at C's north edge, a bridge over */{const [a,b]=[Math.min(s*5.6,s*8),Math.max(s*5.6,s*8)];stairs(s*.9,s,a,b,HA,HB,10,.5);
-      {const [x0,x1,z0,z1]=R(5.4,8.2,5.9,8);landing(x0,x1,z0,z1,HB,HA);}{const [x0,x1,z0,z1]=R(5.6,8,7.95,11.05);bridge(x0,x1,z0,z1,HB);}}
     /* B to E (the opposite one, mirrored): level bridge over the west gap */{const [a,b,c,d]=R(-16.05,-12.95,-19.2,-16.8);bridge(a,b,c,d,HB);}
-    /* lift zips: A up to B, C up to D, E up to D */
+    /* lift zips (Pete, 1 Dec: no stairs, jump and zip; then fewer zips): A up to B and C up to D, plus the long one across */
     {const F=P(-29,5.4),T=P(-29,-2.4),E=P(-29,-4.3);vzip({...F,y:HA},{...T,y:HB},E,1);}
     {const F=P(-7,6.3),T=P(-7,13.4),E=P(-7,15.3);vzip({...F,y:HA},{...T,y:HD},E,1);}
-    {const F=P(3.8,20),T=P(-3.4,20),E=P(-5.3,20);vzip({...F,y:HB},{...T,y:HD},E,1);}
     /* the long zip from D across to the far office roof */{const a=P(-4,23),b=P(24,21.5);zip({...a,y:HD},{...b,y:HB});}
-    /* roof kit: water tower on D, billboard with a catwalk on B, stairwell huts, air-con, skylights, a few drums */
-    {const p=P(-9.4,19.6);tower(p.x,HD,p.z);}
+    /* glass bannisters on a few of the higher roof edges (Pete, 1 Dec): D's south edge over the middle roof, B's east edge south of the bridge, E's south edge */
+    {const [a,b]=[Math.min(s*-12.8,s*-8.6),Math.max(s*-12.8,s*-8.6)];glassRail(true,s*11.2,a,b,HD);}
+    {const [a,b]=[Math.min(s*-24.6,s*-20.6),Math.max(s*-24.6,s*-20.6)];glassRail(false,s*-16.2,a,b,HB);}
+    {const [a,b]=[Math.min(s*9.4,s*12.8),Math.max(s*9.4,s*12.8)];glassRail(true,s*11.2,a,b,HB);}
+    /* roof kit: billboard with a catwalk on B, stairwell huts, air-con, skylights, a few drums */
     {const bx=s*-34.2,cx=s*-33,zz=[s*-21,s*-9].sort((p,q)=>p-q),W=zz[1]-zz[0],zm=(zz[0]+zz[1])/2,ry=s>0?Math.PI/2:-Math.PI/2;
       for(const z of [zz[0]+1,zm,zz[1]-1])box(bx,HB,z,.3,2.4,.3,'#2b2d33',{mat:steel,...SO});
       const tx=canvasTex(1024,384,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#1a1238');gr.addColorStop(1,'#3a1240');g.fillStyle=gr;g.fillRect(0,0,w,h);g.font='bold 220px Arial';g.textBaseline='middle';g.shadowColor='#ff4fd8';g.shadowBlur=30;g.fillStyle='#ff6ae0';g.fillText('IMOK',60,h/2+10);g.shadowColor='#3ff0ff';g.fillStyle='#7ff6ff';g.font='bold 120px Arial';g.fillText('1v1',720,h/2+30);});
@@ -6523,486 +6530,12 @@ function layoutRemap(st,fx,fz){const ax=[new THREE.Vector3(1,0,0),new THREE.Vect
   for(const b of M.boxes.slice(st.b)){b.x0=fx(b.x0)[0];b.x1=fx(b.x1)[0];b.z0=fz(b.z0)[0];b.z1=fz(b.z1)[0];}
   for(const L of (M.ladders||[]).slice(st.l)){L.x0=fx(L.x0)[0];L.x1=fx(L.x1)[0];L.z0=fz(L.z0)[0];L.z1=fz(L.z1)[0];if(L.rung!=null)L.rung=L.nx?fx(L.rung)[0]:fz(L.rung)[0];}
   for(const q of [...(M.spawns||[]),...(M.shopAt||[])]){q.x=fx(q.x)[0];q.z=fz(q.z)[0];if(q.yaw!=null)q.yaw=Math.atan2(-q.x,-q.z);}}
-/* ===== Valley (27 Nov 2026): a 120 x 100 m river valley ringed by heaped grey cliffs (Pete's reference: a Roblox-style island valley).
-   Real ground heights (M.floorAt) you stand on and that stop shots and sight (terrainRay); a river from a waterfall into a lake and out through a cave;
-   rock masses of faceted slabs (offset masses of different heights, leaning-slab ramps, jump ledges) with walkable tops; a high route
-   (north ledge, a rope bridge to the Crown, the rock arch, a rope bridge to the midstone, stepping rocks to the island), two ziplines across and three lift ziplines up rock faces (29 Nov);
-   a village, a mill, a barn with a loft, a boathouse on stilts. Points of interest all round, so there are no two ends. */
-function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
-  let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
-  const hash=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s);};
-  const vn=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz),a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};
-  const fbm=(x,z)=>vn(x,z)*.55+vn(x*2.03+5,z*2.03)*.3+vn(x*4.1,z*4.1+9)*.15;
-  const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
-  const sdR=(x,z,x0,x1,z0,z1)=>{const dx=Math.max(x0-x,0,x-x1),dz=Math.max(z0-z,0,z-z1);return dx||dz?Math.hypot(dx,dz):Math.max(x0-x,x-x1,z0-z,z-z1);};
-  const WY=-.38,SO={wood:false,chip:false,edges:false};
-  /* ---------- canvas textures ---------- */
-  const cv=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');f(g,n);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;};
-  const wtex=cv(256,(g,n)=>{const im=g.createImageData(n,n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=x/n*6.283,b=y/n*6.283;
-      let v=Math.sin(a*3+Math.sin(b*2)*1.3)+Math.sin(b*4+Math.sin(a*3)*1.1)+.6*Math.sin((a+b)*5+Math.sin(a*7)*.8);v=Math.pow(Math.abs(v)/2.6,1.6);const k=(150+v*105)|0,i=(y*n+x)*4;im.data[i]=k;im.data[i+1]=k;im.data[i+2]=k;im.data[i+3]=255;}g.putImageData(im,0,0);});
-  const streak=cv(256,(g,n)=>{g.clearRect(0,0,n,n);for(let i=0;i<260;i++){const x=Math.random()*n,y=Math.random()*n,l=20+Math.random()*90,w=1+Math.random()*2.5;g.strokeStyle=`rgba(255,255,255,${.12+Math.random()*.4})`;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+(Math.random()-.5)*8,y+l*.3,x+(Math.random()-.5)*8,y+l*.6,x+(Math.random()-.5)*6,y+l);g.stroke();
-      if(y+l>n){g.beginPath();g.moveTo(x,y-n);g.lineTo(x,y+l-n);g.stroke();}}});
-  const foam=cv(256,(g,n)=>{g.clearRect(0,0,n,n);for(let i=0;i<1400;i++){const x=Math.random()*n,y=Math.random()*n,r=1+Math.random()*5;g.fillStyle=`rgba(255,255,255,${.15+Math.random()*.55})`;
-      for(const [ox,oy] of [[0,0],[n,0],[-n,0],[0,n],[0,-n]]){g.beginPath();g.arc(x+ox,y+oy,r,0,6.283);g.fill();}}});
-  const soft=cv(64,(g,n)=>{const r=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.45,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,n,n);});
-  /* ---------- river, lake, pool ---------- */
-  const CR=pts=>new THREE.CatmullRomCurve3(pts.map(p=>new V3(p[0],0,p[1])),false,'centripetal');
-  const UP=CR([[-30,-46],[-29,-38],[-24,-30],[-20,-22],[-21,-13],[-16,-5],[-8,2],[1,6]]),LO=CR([[11,10],[21,14],[31,14],[41,10],[51,13],[60,15],[72,15]]);
-  const samp=(c,w,rap)=>{const L=c.getLength(),n=Math.ceil(L/.5),o=[];let v=0;for(let i=0;i<=n;i++){const t=i/n,p=c.getPointAt(t),tg=c.getTangentAt(t),d=t*L;if(i)v+=.5/(rap?rap(d):1);o.push({x:p.x,z:p.z,tx:tg.x,tz:tg.z,w:w(d),d,v});}return o;};
-  const RS=[samp(UP,d=>3+.4*Math.sin(d*.21),d=>d>14&&d<30?2.2:1),samp(LO,d=>3.5+.5*Math.sin(d*.17))];/* rapids: the water runs about twice as fast between the rocks below the upper bridge */
-  const LK={x:6,z:8},lr=a=>13.5+2.2*Math.sin(3*a+1)+1.3*Math.sin(5*a+2),POOL={x:-30,z:-45,r:6.2};
-  const inLake=(x,z,m=0)=>{const dx=x-LK.x,dz=z-LK.z;return Math.hypot(dx,dz)<lr(Math.atan2(dz,dx))-m;};
-  const riv=(x,z)=>{let best=1e9,bw=3;for(const S of RS)for(let i=0;i<S.length;i+=2){const s=S[i],d=(x-s.x)*(x-s.x)+(z-s.z)*(z-s.z);if(d<best){best=d;bw=s.w;}}return [Math.sqrt(best),bw];};
-  /* ---------- ground height ---------- */
-  const PADS=[];const pad=(x,z,r,h)=>PADS.push({x,z,r,h});
-  const carve=(h,d,w,deep)=>{if(d<w){const q=d/w;return Math.min(h,-.2-deep*(1-q*q));}const k=ss(w,w+3.5,d);return h>-.2?-.2+(h+.2)*k:h;};
-  const H=(x,z)=>{let h=(fbm(x/15+3,z/15)-.5)*1.3;
-    h=Math.max(h,3.2*(1-ss(-1,7,sdR(x,z,-90,-38,-16,30)))+(fbm(x/6,z/6)-.5)*.4);/* the west rise */
-    h=Math.max(h,1.6*(1-ss(0,5,sdR(x,z,8,90,-90,-25))));/* the village terrace */
-    {const d=Math.hypot(x-28,z-34);if(d<14)h=Math.max(h,4.4*Math.pow(Math.cos(d/14*Math.PI/2),2));}/* the lookout hill */
-    {const d=Math.hypot(x+30,z-41);if(d<10)h=Math.max(h,2*Math.pow(Math.cos(d/10*Math.PI/2),2));}
-    {const e=-sdR(x,z,-X,X,-Z,Z);if(e<6)h+=1.3*(1-ss(-1,6,e));}/* scree: the ground rises a little towards the cliff foot */
-    for(const p of PADS){const d=Math.hypot(x-p.x,z-p.z);const k=1-ss(p.r,p.r+3,d);h=h+(p.h-h)*k;}
-    h=Math.max(h,-.1);/* no stray puddles: only the river, lake and pool go below the water */
-    const [dr,wr]=riv(x,z);h=carve(h,dr,wr,.95);
-    {const dx=x-LK.x,dz=z-LK.z,d=Math.hypot(dx,dz),r=lr(Math.atan2(dz,dx));h=carve(h,d/r*12,12,1.4);}
-    {const d=Math.hypot(x-POOL.x,z-POOL.z);h=carve(h,d,POOL.r,1.3);}
-    {const dT=sdR(x,z,-34.8,-29,-42.4,-38);if(dT<1.4)h=Math.min(h,-.95+(Math.max(h,-.95)+.95)*ss(0,1.4,dT));}/* the mill wheel's tailrace: a pit under the wheel, open to the river */
-    const o=sdR(x,z,-63,63,-53,53);if(o>0&&!(x>58&&Math.abs(z-15)<4.5))h=h+(-2.6-h)*ss(0,7,o);/* beyond the cliff ring it falls away to the sea */
-    return h;};
-  pad(-48,8,9,3.2);pad(-40,-38,4.5,0);pad(24,-1,2.6,0);
-  /* x, z, door side, w, d, roof; walls, corner posts (Pete, 30 Nov: a little colour variation so each cabin is a landmark): honey pine with a red-brown roof, silver-weathered timber with a slate roof,
-     dark walnut with a moss-green roof, red-stained boards with a dark roof, sage-washed boards with a terracotta roof */
-  const HUTS=[[18,-40,'s',7,5.5,'#6b3a22','#c99660','#5a3a22'],[30,-43,'s',8,6,'#56606a','#a9a397','#55514a'],[42,-38,'w',6.5,5.5,'#55703f','#7a5236','#3a2618'],[24,-30,'e',6.5,5,'#3e2a1c','#a95a44','#4a2a1c'],[51.5,-26,'w',7,5.5,'#9a5434','#9aa684','#4f5a40']];
-  for(const [x,z] of HUTS)pad(x,z,4.6,1.6);pad(31,-35,3,1.6);
-  /* height grid, 0.5 m, shared by the ground mesh, M.floorAt and the shot/sight ray (terrainRay) */
-  const G0x=-82,G0z=-72,GS=.5,NX=329,NZ=289,HG=new Float32Array(NX*NZ);for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)HG[j*NX+i]=H(G0x+i*GS,G0z+j*GS);
-  const hAt=(x,z)=>{const fx=Math.max(0,Math.min(NX-1.001,(x-G0x)/GS)),fz=Math.max(0,Math.min(NZ-1.001,(z-G0z)/GS)),i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,a=HG[j*NX+i],b=HG[j*NX+i+1],c=HG[(j+1)*NX+i],d=HG[(j+1)*NX+i+1];return a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v;};
-  M.floorAt=hAt;{let m=-9;for(let i=0;i<HG.length;i++)if(HG[i]>m)m=HG[i];M.floorMax=m;}
-  /* ---------- trails, ground mesh (tiled meadow grass and sand, tinted per vertex), scree at the cliff foot ---------- */
-  const TRAILS=[[[32,-27],[22,-18],[15,-8],[24,-2],[27,12],[30,22],[25,38]],[[-21,-24],[-12,-31],[0,-38],[14,-36],[26,-34]],[[-21,-24],[-31,-28],[-38,-35]],
-    [[-44,6],[-33,12],[-18,18],[-4,22],[6,24]],[[-4,22],[-9,29]],[[42,-22],[33,-13],[33,-2],[29,13]],[[-34,-4],[-24,-4],[-10,-4],[2,-9],[15,-8]],[[30,22],[44,24],[50,20]],[[-33,12],[-38,26],[-30,38]],[[6,24],[12,22],[24,18],[30,22]]];
-  const trailD=(x,z)=>{let m=1e9;for(const T of TRAILS)for(let k=0;k<T.length-1;k++){const [ax,az]=T[k],[bx,bz]=T[k+1],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));m=Math.min(m,Math.hypot(x-ax-dx*t,z-az-dz*t));}return m;};
-  const isSand=(x,z,h)=>(x>8&&z<-24+(fbm(x/4,z/4)-.5)*3&&h>.3)||(h<.05&&h>WY-.05);
-  { const geo=new THREE.BufferGeometry(),P=new Float32Array(NX*NZ*3),C=new Float32Array(NX*NZ*3),U=new Float32Array(NX*NZ*2),SM=new Float32Array(NX*NZ),c=new THREE.Color(),
-      gA=new THREE.Color('#5f9a3c'),gB=new THREE.Color('#8cbc52'),dirt=new THREE.Color('#b0895a'),sand=new THREE.Color('#ecd9a4'),wet=new THREE.Color('#8a8460'),deep=new THREE.Color('#3f6b6c'),rockG=new THREE.Color('#8f9a78'),grav=new THREE.Color('#a9a497');
-    for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i,x=G0x+i*GS,z=G0z+j*GS,h=HG[k];P[k*3]=x;P[k*3+1]=h;P[k*3+2]=z;U[k*2]=x/6;U[k*2+1]=z/6;let sm=0;
-      const n=fbm(x/7,z/7);c.copy(gA).lerp(gB,ss(.25,.75,n));
-      const sl=Math.abs(hAt(x+.6,z)-hAt(x-.6,z))+Math.abs(hAt(x,z+.6)-hAt(x,z-.6));if(sl>.9)c.lerp(rockG,ss(.9,1.8,sl)*.55);
-      if(x>8&&z<-24+(fbm(x/4,z/4)-.5)*3&&h>.3){c.lerp(sand,.92);sm=1;}
-      const td=trailD(x,z)+(fbm(x/2,z/2)-.5)*.9;if(td<1.5){const k2=ss(1.5,.6,td);c.lerp(dirt,k2*.85);sm=Math.max(sm,k2*.8);}
-      const e=-sdR(x,z,-X,X,-Z,Z)+(fbm(x/3,z/3)-.5)*2.2;if(e<3.5){const k2=ss(3.5,.5,e),pn=fbm(x/5+11,z/5);if(pn<.5){c.lerp(pn<.36?dirt:grav,k2*.75);sm=Math.max(sm,k2);}}/* (30 Nov) the cliff foot: gravel scree in patches, with grass and bare earth between */
-      if(h<.05){const k2=ss(.05,-.15,h);c.lerp(sand,k2*.85);sm=Math.max(sm,k2);}if(h<WY+.05){c.copy(wet).lerp(deep,ss(WY,-1.3,h));sm=1;}
-      if(Math.abs(x)>62||Math.abs(z)>52){c.lerp(sand,ss(-.5,-1.8,h));sm=Math.max(sm,ss(-.5,-1.8,h));}
-      C[k*3]=c.r;C[k*3+1]=c.g;C[k*3+2]=c.b;SM[k]=sm;}
-    const I=[];for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const a=j*NX+i,b=a+1,d=a+NX,e=d+1;I.push(a,d,b,b,d,e);}
-    geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('color',new THREE.BufferAttribute(C,3));geo.setAttribute('uv',new THREE.BufferAttribute(U,2));geo.setAttribute('smix',new THREE.BufferAttribute(SM,1));geo.setIndex(I);geo.computeVertexNormals();
-    const gmM=new THREE.MeshStandardMaterial({vertexColors:true,map:TX.meadow,roughness:.95});
-    gmM.onBeforeCompile=sh=>{sh.uniforms.sandMap={value:TX.sand};sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float smix;varying float vSm;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSm=smix;');
-      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D sandMap;varying float vSm;').replace('#include <map_fragment>','#ifdef USE_MAP\n vec4 tA=texture2D(map,vMapUv);vec4 tB=texture2D(sandMap,vMapUv*3.0);diffuseColor*=mix(tA,tB,vSm);\n#endif');};
-    gmM.customProgramCacheKey=()=>'valleyGround';
-    const gm=new THREE.Mesh(geo,gmM);gm.receiveShadow=true;gm.userData.dyn=1;M.group.add(gm);}
-  /* the sea all round, beyond the cliffs */
-  {const g=new THREE.PlaneGeometry(600,600);g.rotateX(-Math.PI/2);const t=wtex.clone();t.needsUpdate=true;t.repeat.set(60,60);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:'#3a9ec2',roughness:.15,metalness:.1,map:t}));m.position.y=-1.1;m.userData.dyn=1;M.group.add(m);}
-  /* ---------- soft spray (round, fading droplets and mist puffs: no square particles) ---------- */
-  const SP={n:1400,i:0,p:new Float32Array(1400*3),v:new Float32Array(1400*3),a:new Float32Array(1400),s:new Float32Array(1400),life:new Float32Array(1400),max:new Float32Array(1400),g:new Float32Array(1400)};
-  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(SP.p,3));g.setAttribute('aA',new THREE.BufferAttribute(SP.a,1));g.setAttribute('aS',new THREE.BufferAttribute(SP.s,1));
-    const m=new THREE.ShaderMaterial({uniforms:{map:{value:soft}},transparent:true,depthWrite:false,
-      vertexShader:'attribute float aA;attribute float aS;varying float vA;void main(){vA=aA;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_PointSize=aS*420.0/max(.5,-mv.z);gl_Position=projectionMatrix*mv;}',
-      fragmentShader:'uniform sampler2D map;varying float vA;void main(){vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vec3(.93,.98,1.0),t.a*vA);if(gl_FragColor.a<.01)discard;}'});
-    const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=10;pts.userData.dyn=1;M.group.add(pts);SP.geo=g;for(let i=0;i<SP.n;i++){SP.life[i]=1;SP.max[i]=1;SP.p[i*3+1]=-50;}}
-  const spray=(x,y,z,vx,vy,vz,life,size,grav=6)=>{const i=SP.i;SP.i=(SP.i+1)%SP.n;SP.p[i*3]=x;SP.p[i*3+1]=y;SP.p[i*3+2]=z;SP.v[i*3]=vx;SP.v[i*3+1]=vy;SP.v[i*3+2]=vz;SP.life[i]=0;SP.max[i]=life;SP.s[i]=size;SP.g[i]=grav;};
-  M.life.push((t,dt)=>{for(let i=0;i<SP.n;i++){if(SP.life[i]>=SP.max[i]){SP.a[i]=0;continue;}SP.life[i]+=dt;const k=SP.life[i]/SP.max[i];SP.v[i*3+1]-=SP.g[i]*dt;SP.v[i*3]*=.985;SP.v[i*3+2]*=.985;
-      SP.p[i*3]+=SP.v[i*3]*dt;SP.p[i*3+1]+=SP.v[i*3+1]*dt;SP.p[i*3+2]+=SP.v[i*3+2]*dt;if(SP.p[i*3+1]<WY)SP.p[i*3+1]=WY;SP.a[i]=Math.min(1,k*6)*(1-k)*.9;}
-    SP.geo.attributes.position.needsUpdate=true;SP.geo.attributes.aA.needsUpdate=true;SP.geo.attributes.aS.needsUpdate=true;});
-  const mist=(x,y,z,s,op)=>{const sm=new THREE.SpriteMaterial({map:soft,color:'#ffffff',transparent:true,opacity:op,depthWrite:false});const sp=new THREE.Sprite(sm);sp.position.set(x,y,z);sp.scale.set(s,s*.6,1);sp.renderOrder=9;sp.userData.dyn=1;M.group.add(sp);return sp;};
-  /* ---------- water: one surface for the river, lake and pool (the ground hides it everywhere else), flow streaks and foam on top ---------- */
-  const wbase=new THREE.MeshStandardMaterial({color:'#2f8fb2',map:wtex,transparent:true,opacity:.68,roughness:.04,metalness:.25,emissive:'#0d4a63',emissiveIntensity:.25,depthWrite:false,side:2});
-  {const g=new THREE.PlaneGeometry(136,112);g.rotateX(-Math.PI/2);const uv=g.attributes.uv,p=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/8,p.getZ(i)/8);const m=new THREE.Mesh(g,wbase);m.position.set(1.5,WY,0);m.renderOrder=3;m.userData.dyn=1;M.group.add(m);}
-  const wflow=new THREE.MeshBasicMaterial({color:'#ffffff',map:streak,transparent:true,opacity:.42,depthWrite:false,side:2});
-  const wfoam=new THREE.MeshBasicMaterial({color:'#ffffff',map:foam,transparent:true,opacity:.8,depthWrite:false,side:2});
-  const cut=S=>S.filter(s=>!inLake(s.x,s.z,1.5)&&Math.hypot(s.x-POOL.x,s.z-POOL.z)>POOL.r-1.5&&s.x<62);
-  const strip=(S,f,mt,ord)=>{const P=[],U=[],I=[];let n=0;S.forEach((s,i)=>{const nx=s.tz,nz=-s.tx;for(const q of f(s)){P.push(s.x+nx*q[0],WY+.015,s.z+nz*q[0]);U.push(q[1],s.v/q[2]);}if(i){const a=(i-1)*2;I.push(a,a+1,a+2,a+1,a+3,a+2);}n++;});
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);const m=new THREE.Mesh(g,mt);m.renderOrder=ord;m.userData.dyn=1;M.group.add(m);};
-  for(const S0 of RS){const S=cut(S0);strip(S,s=>[[-s.w*.95,0,7],[s.w*.95,1,7]],wflow,4);for(const e of [-1,1])strip(S,s=>[[e*s.w*.9-.35,0,5],[e*s.w*.9+.35,.25,5]],wfoam,5);}
-  {const P=[],U=[],I=[];for(let i=0;i<=140;i++){const a=i/140*6.283,r=lr(a)*.935;for(const q of [-.45,.45]){P.push(LK.x+Math.cos(a)*(r+q),WY+.02,LK.z+Math.sin(a)*(r+q));U.push(i/6,q<0?0:.3);}if(i){const b=(i-1)*2;I.push(b,b+2,b+1,b+1,b+2,b+3);}}
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);const fm=wfoam.clone();fm.map=foam.clone();fm.map.needsUpdate=true;fm.opacity=.5;const m=new THREE.Mesh(g,fm);m.renderOrder=5;m.userData.dyn=1;M.group.add(m);
-    M.life.push(t=>{fm.map.offset.x=Math.sin(t*.4)*.15;fm.opacity=.42+Math.sin(t*1.3)*.1;});}
-  const blob=(cx,cz,rf,y,mt,ord,sc)=>{const sh=new THREE.Shape();for(let i=0;i<=72;i++){const a=i/72*6.283,r=rf(a);const px=Math.cos(a)*r,pz=Math.sin(a)*r;i?sh.lineTo(px,pz):sh.moveTo(px,pz);}
-    const g=new THREE.ShapeGeometry(sh,4);g.rotateX(Math.PI/2);const uv=g.attributes.uv,p=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/sc,p.getZ(i)/sc);const m=new THREE.Mesh(g,mt);m.position.set(cx,y,cz);m.renderOrder=ord;m.userData.dyn=1;M.group.add(m);return m;};
-  M.life.push((t,dt)=>{wflow.map.offset.y=-(t*.55)%1;wbase.map.offset.set(Math.sin(t*.06)*.3,(t*.02)%1);wfoam.map.offset.y=-(t*.35)%1;});
-  /* ---------- rock slabs ---------- */
-  const RM=['#b7b8b4','#a6a7a3','#c4c5c1','#9b9c98'].map(c=>new THREE.MeshStandardMaterial({color:c,map:TX.crag,bumpMap:TX.crag,bumpScale:.06,roughness:.93,flatShading:true}));
-  const BLD=[];const inBld=(x,z)=>BLD.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]);const used=[];const keep=(x,z,r)=>used.push({x,z,r});const clear=(x,z,r)=>used.every(u=>Math.hypot(u.x-x,u.z-z)>u.r+r);
-  /* one slab: a faceted block w x d with a flat top you can stand on. Every corner has its own chamfer; the faces stay within 0.3 m of its three colliders.
-     y0 null = it stands on the ground (its foot sunk below the lowest ground under it); a number = it floats from there (a lintel, an overhang).
-     o.rot / o.tilt turn and lean it: only for rock you can't reach (the cliff ring) or with o.nocol and its own colliders (a ramp slab) */
-  const chunk=(cx,cz,w,d,top,y0=null,o={})=>{const fl=y0!=null;let g0=y0;if(!fl){let m=1e9;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1],[0,0],[0,-1],[0,1],[-1,0],[1,0]])m=Math.min(m,hAt(cx+a*w/2,cz+b*d/2));g0=m;y0=m-1.2;}
-    /* natural rock: the sides taper (the foot flares out up to 1 m), 12 points round with a rough, jittered middle, every corner its own chamfer;
-       bigger masses are turned a few degrees (their colliders shrink to stay inside). Colliders: three boxes inside the top outline, plus stepped skirts inside the flared foot */
-    const Hv=top-g0,b=fl||o.notaper?0:Math.min(1,.3+Hv*.1),small=Math.min(w,d)<3.2,yaw=o.rot!=null?o.rot:(!o.nocol&&!fl&&Math.min(w,d)>=5.5?(R()-.5)*.14:0);
-    const mn=Math.min(w,d),CH=[0,1,2,3].map(()=>Math.min(1.2,mn*(.08+R()*.2))),j=()=>(R()-.5);
-    const ring=(y,ins,jit)=>{const hw=w/2-ins,hd=d/2-ins,q=CH.map(v=>Math.max(.15,v-Math.max(0,ins)*.4));
-      return [[-hw+q[0],-hd],[(q[0]-q[1])/2,-hd],[hw-q[1],-hd],[hw,-hd+q[1]],[hw,(q[1]-q[2])/2],[hw,hd-q[2]],[hw-q[2],hd],[(q[3]-q[2])/2,hd],[-hw+q[3],hd],[-hw,hd-q[3]],[-hw,(q[3]-q[0])/2],[-hw,-hd+q[0]]].map(([a,c])=>[a+j()*jit,y,c+j()*jit]);};
-    const tp=top-Math.min(.4,Hv*.2),rs=fl?[ring(y0,.05,.3),ring(y0+(top-y0)*.5,.02,.3),ring(tp,.12,.2),ring(top,.3,.06)]:
-      [ring(y0,-b,.3),ring(g0,-b,.35),ring(g0+Hv*.45,-.45*b,small?.3:.6),ring(tp,.12,.2),ring(top,.3,.06)];
-    const N=12,pos=[];const tri=(a,c,e)=>pos.push(...a,...c,...e);
-    for(let r=0;r<rs.length-1;r++)for(let k=0;k<N;k++){const k2=(k+1)%N,a=rs[r][k],c=rs[r][k2],e=rs[r+1][k],f=rs[r+1][k2];tri(a,e,c);tri(c,e,f);}
-    const T=rs[rs.length-1];for(let k=1;k<N-1;k++)tri(T[0],T[k+1],T[k]);
-    const g=new THREE.BufferGeometry();const p=new Float32Array(pos);
-    const ym=o.piv??(y0+top)/2,cr=Math.cos(yaw),sr=Math.sin(yaw),ct=Math.cos(o.tilt||0),st=Math.sin(o.tilt||0);for(let i=0;i<p.length;i+=3){let lx=p[i],y=p[i+1]-ym,lz=p[i+2];if(o.tilt){const z2=lz*ct-y*st;y=lz*st+y*ct;lz=z2;}p[i]=cx+lx*cr-lz*sr;p[i+1]=ym+y;p[i+2]=cz+lx*sr+lz*cr;}
-    g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();
-    const nn=g.attributes.normal,uv=new Float32Array(p.length/3*2);for(let i=0;i<p.length/3;i++){const ny=Math.abs(nn.getY(i)),x=p[i*3],y=p[i*3+1],z=p[i*3+2];if(ny>.7){uv[i*2]=x/4;uv[i*2+1]=z/4;}else{const nx=nn.getX(i),nz=nn.getZ(i);uv[i*2]=(Math.abs(nx)>Math.abs(nz)?z*Math.sign(nx):-x*Math.sign(nz))/4;uv[i*2+1]=y/4;}}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
-    const m=new THREE.Mesh(g,o.mat||RM[Math.floor(R()*RM.length)]);m.castShadow=true;m.receiveShadow=true;M.group.add(m);
-    if(!o.nocol){const sx=(d/2)*Math.abs(sr),sz=(w/2)*Math.abs(sr),[q0,q1,q2,q3]=CH,zA=Math.max(q0,q1)*.8,zB=Math.max(q2,q3)*.8,xA=Math.max(q0,q3)*.8,xB=Math.max(q1,q2)*.8;
-      const cross=(ins,yb,yt)=>{const iw=w/2-ins-sx,id=d/2-ins-sz;collider(cx-iw,cx+iw,yb,yt,cz-id+zA,cz+id-zB);collider(cx-iw+xA,cx+iw-xB,yb,yt,cz-id,cz+id);};
-      cross(.3,y0,top);{const iw=w/2-.3-sx,id=d/2-.3-sz;collider(cx-iw+xA/2,cx+iw-xB/2,y0,top,cz-id+zA/2,cz+id-zB/2);}
-      if(b>0)for(const f of [.2,.45,.7]){const fi=f<=.45?-b+.55*b*(f/.45):-.45*b+(.12+.45*b)*Math.min(1,(f-.45)/Math.max(.05,(tp-g0)/Hv-.45));const ins=fi+.3;if(ins<.27)cross(ins,y0,g0+Hv*f);}}
-    if(!o.nokeep)keep(cx,cz,Math.max(w,d)/2+1+b);
-    /* at(lx,y,lz): a point given in the slab's own frame, turned and leant the way the slab is (for grass caps and trees on a leaning cliff rock) */
-    return {x:cx,z:cz,y:top,ym,yaw,tilt:o.tilt||0,w,d,at(lx,y,lz){let yy=y-ym;if(o.tilt){const z2=lz*ct-yy*st;yy=lz*st+yy*ct;lz=z2;}return {x:cx+lx*cr-lz*sr,y:ym+yy,z:cz+lx*sr+lz*cr};}};};
-  /* broken slabs tilted up on the outer top edge of a sheer face: 2-3 pieces of different size, height and lean with gaps, one wedged low (breaks a flat skyline; each solid inside) */
-  const crest=(x,z,len,alongX,top,rot,tilt)=>{const n=len>3.2?3:2;let a=-len/2;for(let k=0;k<n;k++){const pl=Math.max(1.1,Math.min(2.2,(len-(n-1)*.35)/n*(.8+R()*.4))),c=a+pl/2;a+=pl+.2+R()*.3;if(c+pl/2>len/2+.4)break;
-      const th=.6+R()*.8,up=k===1?.35+R()*.25:.55+R()*.5,px=x+(alongX?c:(R()-.5)*.3),pz=z+(alongX?(R()-.5)*.3:c),tl=(k%2?-1:1)*(Math.abs(tilt)*(.7+R()*.5)),ro=rot+(R()-.5)*.3;
-      chunk(px,pz,alongX?pl:th,alongX?th:pl,top+up,top-1.3,{nocol:1,nokeep:1,rot:ro,tilt:tl});const hx=Math.max(.15,(alongX?pl:th)/2-.35),hz=Math.max(.15,(alongX?th:pl)/2-.35);
-      if(alongX)collider(px-hx,px+hx,top-1.3,top+up-.05,pz-hz,pz+hz);else{const dz=pl/4*Math.sin(tl);/* leaning lengthwise: two stepped boxes follow the slope */collider(px-hx,px+hx,top-1.3,top+up-.05-dz,pz-hz,pz);collider(px-hx,px+hx,top-1.3,top+up-.05+dz,pz,pz+hz);}}};
-  /* a boulder: solid (a box collider inside it) when it's big enough to hide behind or trip over, looks-only below that */
-  const boulder=(x,z,r,o={})=>{const sy=.72+R()*.25,g0=o.y??hAt(x,z),cy=g0+r*sy*(o.sink??.45);const b=deco(new THREE.IcosahedronGeometry(r,0),o.mat||RM[Math.floor(R()*RM.length)],x,cy,z);b.rotation.set(R()*.6,R()*6.3,R()*.6);b.scale.y=sy;
-    if(r>=.45&&!o.nocol){const hw=r*.58;collider(x-hw,x+hw,g0-.6,cy+r*sy*.62,z-hw,z+hw);}return b;};
-  /* a fallen slab leaning against a rock: walk straight up it. Looks: one tilted slab; colliders: low steps under it (0.35 m or less each) */
-  const ramp=(ax,a0,a1,c,W,yA,yB,o={})=>{const L=Math.abs(a1-a0),dy=yB-yA,s=dy/(a1-a0),tl=Math.atan(s),mid=(a0+a1)/2,ym=(yA+yB)/2,cx=ax==='x'?mid:c,cz=ax==='x'?c:mid;
-    if(!o.novis)chunk(cx,cz,W,Math.hypot(L,dy)+1,ym+.05,ym-.75,{nocol:1,nokeep:1,rot:ax==='x'?-Math.PI/2:0,tilt:tl});
-    const n=Math.max(2,Math.ceil(Math.abs(dy)/.32));for(let i=0;i<n;i++){const p0=a0+(a1-a0)*i/n,p1=a0+(a1-a0)*(i+1)/n,top=yA+dy*(i+.5)/n,lo=Math.min(p0,p1),hi=Math.max(p0,p1),gy=Math.min(hAt(ax==='x'?lo:c,ax==='x'?c:lo),hAt(ax==='x'?hi:c,ax==='x'?c:hi))-.8;
-      if(ax==='x')collider(lo,hi,gy,top,c-W/2+.3,c+W/2-.3);else collider(c-W/2+.3,c+W/2-.3,gy,top,lo,hi);}keep(cx,cz,L/2+1);};
-  const g=(x,z)=>Math.max(0,hAt(x,z));
-  /* ---------- the cliff ring: heaped rock in three rows that step back and up (front heap 4-9 m, middle 8-15 m, back 14-30 m leaning 10-25 degrees),
-       a ragged skyline with notches, boulders on top and scree at the foot. It all stands outside the edge (you can't reach it), so it turns and leans freely ---------- */
-  /* (Pete, 30 Nov: less dull grey round the edge) the cliff rock comes in bands of colour that alternate along the ring and between the rows (grey, sandstone, warm taupe, slate, lichen sage);
-     many tops carry a grass cap with pines and bushes; wooden lookout platforms on stilts stand in gaps in the front rows (PLAT: side, along, deck height, roof / ladder), pairs joined by a rope walkway */
-  const crag=c=>new THREE.MeshStandardMaterial({color:c,map:TX.crag,bumpMap:TX.crag,bumpScale:.06,roughness:.93,flatShading:true});
-  /* (Pete, 30 Nov: what's outside the map must read as out of bounds) everything past the edge is darker and duller than the rock you can climb: the cliff bands, their grass, trees, boulders and platforms */
-  const RB=[['#7c7e7f','#727475','#86888a'],['#8e8170','#857866','#968a78'],['#7d7268','#776b60','#85796e'],['#64686c','#5c6064','#6c7074'],['#737a6c','#6c7365','#7b8274']].map(b=>b.map(crag)),RBD=()=>{const b=RB[Math.floor(R()*RB.length)];return b[Math.floor(R()*b.length)];};
-  const bandM=(ax,sg,pos,row)=>{const q=ss(.22,.78,vn(pos/14+(ax*2+(sg>0?1:0))*17.3,row*2.7+.5)),b=RB[Math.min(RB.length-1,Math.floor(q*RB.length))];return b[Math.floor(R()*b.length)];};
-  const GRM=['#4f6a3a','#58723f','#4a6236'].map(c=>new THREE.MeshStandardMaterial({color:c,map:TX.meadow,roughness:.95,flatShading:true}));
-  const pineG={t:new THREE.CylinderGeometry(.1,.16,1.2,6).translate(0,.6,0),c:[0,1,2].map(i=>new THREE.ConeGeometry(1.1-i*.28,1.5-i*.15,7).translate(0,1.3+i*.85,0))};
-  const PNM=['#24502a','#2d5a30','#22482a'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true})),TRM=mat('#6b4426');
-  const pine=(x,y,z,s)=>{const m=PNM[Math.floor(R()*PNM.length)],ry=R()*6.3;const t=deco(pineG.t,TRM,x,y,z,ry);t.scale.setScalar(s);t.castShadow=false;for(const gq of pineG.c){const o=deco(gq,m,x,y,z,ry);o.scale.setScalar(s);}};
-  const bushG=new THREE.IcosahedronGeometry(1,0),BSM=['#3f6634','#46703a','#4e7a3e','#3a5e30'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.9,flatShading:true}));
-  const bush=(x,y,z,r)=>{const m=BSM[Math.floor(R()*BSM.length)];for(let k=0;k<3;k++){const o=deco(bushG,m,x+(R()-.5)*r*1.2,y+r*.3,z+(R()-.5)*r*1.2);o.scale.set(r*(.8+R()*.4),r*(.55+R()*.3),r*(.8+R()*.4));o.rotation.set(R(),R()*6,R());o.castShadow=false;}};
-  /* a grass cap on a cliff rock (same turn and lean as the rock), pines and bushes on it */
-  const dress=(c,row)=>{if(R()>[.6,.5,.4][row])return false;chunk(c.x,c.z,c.w*.9,c.d*.9,c.y+.3,c.y-.55,{nocol:1,nokeep:1,rot:c.yaw,tilt:c.tilt,piv:c.ym,mat:GRM[Math.floor(R()*GRM.length)]});
-    const top=c.y+.26,nP=R()<[.65,.45,.2][row]?1+Math.floor(R()*(row?2:3)):0;for(let k=0;k<nP;k++){const p=c.at((R()-.5)*c.w*.55,top,(R()-.5)*c.d*.55);pine(p.x,p.y-.1,p.z,(row?.9:1.4)+R()*(row?.8:1.2));}
-    const nB=1+Math.floor(R()*3);for(let k=0;k<nB;k++){const e=R()<.5,sx=R()<.5?-1:1,p=c.at(e?sx*c.w*.36:(R()-.5)*c.w*.7,top,e?(R()-.5)*c.d*.7:sx*c.d*.36);bush(p.x,p.y,p.z,.5+R()*.6);}return true;};
-  const PLAT=[[1,-1,10,8.6],[1,-1,19,8.6],[1,-1,-50,7,'roof'],[1,1,20,8,'roof'],[1,1,-40,7],[1,1,-31,7],[0,-1,-16,8],[0,-1,-7,8],[0,-1,36,6.5,'roof'],[0,1,-30,8,'roof'],[0,1,38,7,'lad']],PW=4.2,PD=3,POFF=4.6;
-  const platSpan=(ax,sg)=>{const ps=PLAT.filter(p=>p[0]===ax&&p[1]===sg).map(p=>p[2]).sort((a,b)=>a-b),r=ps.map(a=>[a-PW/2-1.6,a+PW/2+1.6]);for(let i=1;i<ps.length;i++)if(ps[i]-ps[i-1]<10)r.push([ps[i-1],ps[i]]);return r;};
-  const ringSeg=(ax,sg)=>{const L=(ax?X:Z)+18,at=ax?Z:X,P=(off,al)=>ax?[al,sg*(at+off)]:[sg*(at+off),al];
-    const skip=pos=>ax&&sg<0&&Math.abs(pos+30)<7.5?'falls':!ax&&sg>0&&Math.abs(pos-15)<7?'cave':null;
-    const spans=platSpan(ax,sg),byPlat=(pos,hw)=>spans.some(([a,b])=>pos+hw>a&&pos-hw<b);
-    const rot=()=>(R()-.5)*.6,lean=a=>(R()<.5?-1:1)*a;
-    for(let a=-L;a<L;){const s=8+R()*6,pos=a+s/2;a+=s*.72;const sk=skip(pos),notch=R()<.14;const w=s+2,d=8+R()*4,[x,z]=P(15+R()*3,pos);
-      const c=chunk(x,z,ax?w:d,ax?d:w,sk==='falls'?18:notch?18+R()*4:24+R()*16,null,{nocol:1,nokeep:1,rot:rot(),tilt:lean(.17+R()*.27),mat:bandM(ax,sg,pos,0)});if(!sk)dress(c,0);}/* (Pete, 30 Nov: bigger rocks for a sense of exploring) the back row 24-40 m (was 17-30), the middle 11-20 m (was 8-15), the front heap 5.5-12 m (was 4-9) */
-    for(let a=-L;a<L;){const s=6+R()*4,pos=a+s/2;a+=s*.75;if(skip(pos))continue;const w=s+1,d=6+R()*3,bp=byPlat(pos,w/2),[x,z]=P((bp?13:9)+R()*2,pos);const top=11+R()*9;/* behind a platform the rock stands further back and upright */
-      const fr=chunk(x,z,ax?w:d,ax?d:w,top,null,{nocol:1,nokeep:1,rot:bp?0:rot(),tilt:bp?0:lean(.1+R()*.2),mat:bandM(ax,sg,pos,1)});if(!dress(fr,1)&&R()<.5)boulder(x,z,1.8+R()*1.8,{y:fr.y-.2,nocol:1,sink:.3});}
-    for(let a=-L;a<L;){const s=4+R()*3,pos=a+s/2;a+=s*.8;if(skip(pos))continue;const w=s,d=3.5+R()*2.5;if(byPlat(pos,w/2)){const [bx,bz]=P(1.2+R(),pos);boulder(bx,bz,.6+R()*.6,{mat:RBD(),nocol:1,sink:.2});continue;}
-      const H=5.5+R()*6.5,ro=R()*6.283,tl=lean(R()*.25),ext=Math.hypot(w/2,d/2)+H/2*Math.abs(Math.sin(tl))+.3,[x,z]=P(ext+R()*.6,pos);
-      const fr=chunk(x,z,ax?w:d,ax?d:w,g(x,z)+H,null,{nocol:1,nokeep:1,rot:ro,tilt:tl,mat:bandM(ax,sg,pos,2)});if(!dress(fr,2)&&R()<.45)boulder(x,z,1.2+R()*1.3,{y:fr.y-.3,nocol:1,sink:.3});
-      if(R()<.4){const [bx,bz]=P(-.4+R()*1.4,pos+(R()-.5)*s);bush(bx,hAt(bx,bz)-.15,bz,.45+R()*.4);}/* a bush at the cliff foot now and then */
-      for(let k=0;k<2;k++){const r=.5+R()*1.1,[bx,bz]=P(r+.25+R()*.5,pos+(R()-.5)*s);boulder(bx,bz,r,{mat:RBD(),nocol:1,sink:.2});}}};
-  for(const [ax,sg] of [[1,-1],[1,1],[0,-1],[0,1]])ringSeg(ax,sg);
-  chunk(-30,-53.6,11,6,WY+13.4,null,{mat:RBD(),nocol:1,nokeep:1});/* the lip the waterfall pours over */
-  /* the river leaves through a cave in the east cliff: an irregular arch of leaning rocks and boulders round the mouth, a dark rock tunnel that fades to black, white water going in */
-  {chunk(65,9.4,7,5,10,null,{mat:RBD(),nocol:1,nokeep:1,tilt:.1});chunk(65,20.6,7,5,11,null,{mat:RBD(),nocol:1,nokeep:1,tilt:-.1});chunk(66,15,9,10,11,3.4,{mat:RBD(),nocol:1,nokeep:1});
-    chunk(61.6,11,3.4,3,6.5,null,{mat:RBD(),nocol:1,nokeep:1,rot:.35,tilt:.28});chunk(61.4,19.2,3.2,3.4,5.8,null,{mat:RBD(),nocol:1,nokeep:1,rot:-.3,tilt:-.3});chunk(62.2,13.4,3.6,2.2,5.6,3.3,{mat:RBD(),nocol:1,nokeep:1,rot:.5,tilt:.35});chunk(62,17.2,3,2.4,5.2,3.5,{mat:RBD(),nocol:1,nokeep:1,rot:-.45,tilt:-.3});
-    for(const [x,z,r] of [[61.2,9.6,1.1],[60.9,20.4,1.2],[62.6,10.4,.8],[62.4,19.8,.7]])boulder(x,z,r,{mat:RBD(),nocol:1});
-    const cm=new THREE.MeshStandardMaterial({color:'#3a3d40',roughness:1,flatShading:true});for(const s of [-1,1])chunk(67.5,15+s*4.4,7,2,3.6,null,{nocol:1,nokeep:1,mat:cm});chunk(67.5,15,7,8,4.4,3,{nocol:1,nokeep:1,mat:cm});
-    for(let k=0;k<5;k++){const pl=new THREE.Mesh(new THREE.PlaneGeometry(6,3.6),new THREE.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.22+k*.12,depthWrite:false}));pl.rotation.y=-Math.PI/2;pl.position.set(64.6+k*.9,1.3,15);pl.renderOrder=2;pl.userData.dyn=1;M.group.add(pl);}
-    const fo=blob(61.5,15,a=>2.6+.5*Math.sin(a*5),WY+.03,wfoam.clone(),5,2);fo.material.opacity=.75;M.life.push(t=>{fo.rotation.y=-t*.1;});mist(62.5,.6,15,5,.12);}
-  /* ---------- waterfall: three sheets of falling streaks, white water curling over the lip, a boiling foam pool, soft spray and mist ---------- */
-  {const FX=POOL.x,FZ=-49.3,FW=7,FH=13.4,fall=[];
-    for(const [k,w,op,sp,col,dz] of [[0,FW,.92,1.3,'#cdeef8',0],[1,FW*.86,.6,2,'#ffffff',.18],[2,FW*1.08,.32,.9,'#ffffff',.42]]){const tx=streak.clone();tx.needsUpdate=true;tx.repeat.set(2.2,2.4);tx.offset.x=k*.37;
-      const m=new THREE.MeshBasicMaterial({color:col,map:tx,transparent:true,opacity:op,side:2,depthWrite:false});const gg=new THREE.PlaneGeometry(w,FH,10,12);
-      const p=gg.attributes.position;for(let i=0;i<p.count;i++){const yy=p.getY(i),q=(FH/2-yy)/FH,xx=p.getX(i);p.setZ(i,Math.sin(q*1.5)*1.1+q*q*.8+Math.sin(xx*1.7+k)*.12);p.setX(i,xx*(1+q*.3));}gg.computeVertexNormals();
-      const sh=new THREE.Mesh(gg,m);sh.position.set(FX,WY+FH/2,FZ+dz);sh.renderOrder=6+k;sh.userData.dyn=1;M.group.add(sh);fall.push([tx,sp]);}
-    {const lt=foam.clone();lt.needsUpdate=true;lt.repeat.set(3,1);const lm=new THREE.MeshBasicMaterial({color:'#ffffff',map:lt,transparent:true,opacity:.9,depthWrite:false});const lp=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,FW+.2,12,1,true),lm);lp.rotation.z=Math.PI/2;lp.position.set(FX,WY+FH-.05,FZ+.15);lp.renderOrder=9;lp.userData.dyn=1;M.group.add(lp);fall.push([lt,.8]);}
-    const fo=blob(FX,FZ+3,a=>4.2+.8*Math.sin(a*4)+.4*Math.sin(a*7),WY+.03,wfoam.clone(),5,2.4);fo.material.opacity=.9;
-    const ms=[mist(FX-1.5,WY+1.6,FZ+2.4,7,.2),mist(FX+1.8,WY+2.8,FZ+2,8,.14),mist(FX,5.9,-48.2,6,.12)];let acc=0;
-    M.life.push((t,dt)=>{for(const [tx,sp] of fall)tx.offset.y=(t*sp)%1;fo.material.map.offset.set(Math.sin(t*2)*.05,(t*.7)%1);fo.rotation.y=t*.12;ms.forEach((m,k)=>{m.material.opacity=(k?.1:.16)+Math.sin(t*1.9+k*2)*.04;const s=(k===1?8:7)*(1+Math.sin(t*1.1+k)*.07);m.scale.set(s,s*.6,1);});
-      acc+=dt;while(acc>.012){acc-=.012;const x=FX+(Math.random()-.5)*FW;spray(x,WY+.2,FZ+1.6,(Math.random()-.5)*2.6,1.6+Math.random()*1.2,1.2+Math.random()*2.6,1+Math.random()*.6,.55+Math.random()*.55,5);if(Math.random()<.4)spray(FX+(Math.random()-.5)*FW*1.1,WY+.15,-44.1+Math.random()*.8,(Math.random()-.5)*1.2,.8+Math.random()*.8,1+Math.random(),1.1,.7+Math.random()*.4,2);
-        if(Math.random()<.3)spray(FX+(Math.random()-.5)*FW,WY+FH*(.2+Math.random()*.6),FZ+.9,(Math.random()-.5)*.6,0,.6,.7,.25,7);}});}
-  /* ---------- rock formations: offset masses of different heights (sheer faces), a leaning slab up one side, jump ledges (1.2-1.9 m) round another ---------- */
-  const F={};
-  // the Crown (7 m): a big main mass, a west shoulder reached by a leaning slab, a south-east shoulder reached by ledges; sheer to the north and the village
-  {const A=chunk(2,-26.5,12,9,7);chunk(-7,-21,7,7,4);chunk(-2.5,-21.8,3.2,3.4,5.5);chunk(8.5,-19.5,6,5,5.4);chunk(10.6,-17.4,2.8,2.6,3.6);chunk(11.8,-15.2,3,3,1.8);
-    chunk(4.5,-27.5,6,5.5,10.6);chunk(.5,-25.6,2.4,2.6,8.8);/* (Pete, 29 Nov: higher middle rocks) a summit tower on the main mass's east half (10.6 m), up a jump ledge (8.8 m) from the main top; a lift zipline up its north face from the village side */
-    ramp('z',-31.2,-24.3,-5.5,3,g(-5.5,-31.2),4);crest(2.3,-22.6,5.4,true,7,-.15,.3);crest(7.2,-28,3.6,false,10.6,-.15,.26);boulder(-2.6,-23.4,.85,{y:7});boulder(6.4,-25.8,.8,{y:10.6});boulder(-.8,-32.6,1.3);boulder(9,-30.5,1.1);boulder(13.5,-17,.9);F.crown={x:-2.1,y:7,z:-28.6};}
-  // the island (3.6 m) in the lake: a leaning slab from the south stepping stones, a ledge rock from the north; two zipline pads on a 10 x 8 m top
-  {for(const [x,z] of [[7,23.5],[6.4,20.6],[7,17.8]])chunk(x,z,2.4,2.2,WY+.4);chunk(6,6.5,10,8,3.6);crest(1.6,6.6,4,false,3.6,.2,-.28);crest(3.4,3.1,3.4,true,3.6,-.18,-.24);ramp('z',16.8,10.2,6.5,2.8,WY+.4,3.6);chunk(11.4,1.5,3,2.6,1.9);chunk(14.3,.6,2.4,2.4,.9);boulder(1.8,10.8,.8,{y:WY});boulder(10.8,9.6,.7,{y:WY});
-    F.isl1={x:7.8,y:3.6,z:5};}
-  // the midstone (5.1 m): three offset masses stepping down to the east, the rope bridge lands on the high one
-  /* (Pete, 30 Nov: the middle rock by the shop should be the map's focal point) the Spire: the whole midstone in warm sandstone, brighter than any other rock, rising in a spiral of 1.8 m jumps
-     from the tower (8.6 m) to 10.4, 12.2 and a 14 m summit with a flag on it; a second lift goes straight up its east face from beside the shop */
-  {const SPM=new THREE.MeshStandardMaterial({color:'#e2c79a',map:TX.crag,bumpMap:TX.crag,bumpScale:.06,roughness:.9,flatShading:true}),sp={mat:SPM};
-    chunk(13,-6.5,6,5.5,5.1,null,sp);chunk(14.8,-12.2,4.4,4.8,8.6,null,sp);chunk(13.6,-8.6,2.4,2.2,6.9,null,sp);crest(13,-12.8,2.6,false,8.6,.2,-.26);/* (Pete, 29 Nov) a tower on the north side (8.6 m), up a jump ledge (6.9 m) from the midstone top; a lift zipline up its north face */
-    chunk(19,-12.4,3.8,4,10.4,null,sp);chunk(21,-9.8,3.4,3.4,12.2,null,sp);chunk(17.4,-7.4,5,5,14,null,sp);
-    chunk(16.8,-3.4,4.2,4,3.4,null,sp);chunk(18.2,-.2,3,2.8,1.7,null,sp);boulder(11,-10.2,1);
-    {const fx=15.8,fz=-9.25,fy=14,pole=deco(new THREE.CylinderGeometry(.09,.12,7.4,8),mat('#5a3a22','wood'),fx,fy+3.7,fz);pole.castShadow=false;const kn=deco(new THREE.SphereGeometry(.16,8,6),mat('#c9a24a',null,{metalness:.6,roughness:.35}),fx,fy+7.45,fz);kn.castShadow=false;
-      const fg=new THREE.PlaneGeometry(3.4,2,14,1);fg.translate(1.7,0,0);const fm=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:'#d8452e',roughness:.8,side:2}));fm.position.set(fx,fy+6.3,fz);fm.userData.dyn=1;M.group.add(fm);
-      const p=fg.attributes.position,bx=Float32Array.from({length:p.count},(_,i)=>p.getX(i));M.life.push(t=>{for(let i=0;i<p.count;i++){const x=bx[i];p.setZ(i,Math.sin(x*1.6-t*4)*.22*x/3.4);}p.needsUpdate=true;fm.rotation.y=-.6+Math.sin(t*.35)*.35;});}}
-  // the east crag (6.6 m): a leaning slab from the west up to the low mass, a ledge to the top; a low rock behind as cover
-  {chunk(47.5,-15,8,7,6.6);crest(50.8,-15.6,4,false,6.6,.2,.28);crest(47.8,-17.9,3.4,true,6.6,-.22,-.26);chunk(41.5,-11,5,5,3.6);chunk(43.2,-14.6,3,3,5.1);chunk(51,-9.5,4,4,2.2);ramp('x',33,39.2,-11,3,g(33,-11),3.6);boulder(46,-19.6,1.1);boulder(52.6,-13,.9);F.east={x:46,y:6.6,z:-13.6};}
-  // the south crags (5.2 m): ledges up the west side and the east side, a low overhang held up by a rock at each end
-  {chunk(-5,37.5,8.5,6.5,5.2);crest(-5.6,40.1,5,true,5.2,.18,.3);crest(-6.8,34.7,4,true,5.2,.16,-.28);crest(-8.6,37.2,3,false,5.2,-.2,-.24);chunk(-11.5,36.8,5,5,3.4);chunk(-15,32.8,3.4,3,1.7);chunk(-12,30.5,5,3.2,3.4,2.4);chunk(-10,30.5,1.8,1.8,2.45);chunk(.3,33.6,3,3,3.6);chunk(2.2,30.6,2.6,2.6,1.8);chunk(-.4,41.2,4,4.2,6.9);/* (30 Nov) a tower at the back, a jump up from the top */boulder(2.6,44.8,1.1);boulder(-8.8,41.5,.9);F.south={x:-2.6,y:5.2,z:36.6};}
-  // the NE rocks behind the village (on the 1.6 m terrace)
-  {chunk(55,-44.5,7.5,6.5,6.6);crest(55.4,-47.1,4.4,true,6.6,-.2,-.3);crest(58.1,-43.8,3,false,6.6,.2,.26);chunk(51.5,-39.5,6.5,4.5,4.9);/* (30 Nov) widened east so it meets the main mass along an edge (bots couldn't find the jump at the corner) */chunk(48,-35.6,3.2,3,3.3);chunk(51.4,-45.6,4.6,4.4,8.4);/* (30 Nov) a tower at the back, a lift zipline up its west face */boulder(57.5,-39,1);F.ne={x:54,y:6.6,z:-43.2};}
-  // the west rocks on the rise
-  {const t3=g(-38.2,19.4)+1.7;chunk(-38.2,19.4,3,3,t3);chunk(-40.8,22.6,4.6,4.2,t3+1.6);chunk(-46,25.8,7.5,6.5,t3+3.3);crest(-49.1,25.6,4,false,t3+3.3,.2,-.28);crest(-46.6,28.5,3.4,true,t3+3.3,-.2,.26);chunk(-49.2,21.8,4.6,4.4,t3+5.1);/* (30 Nov) a tower at the back, a lift zipline up its west face */boulder(-42,29.6,1);F.west={x:-45,y:t3+3.3,z:25.5};}
-  // the lookout on the hill, and the lakeside rocks (they also break the Crown's view of the south meadow)
-  {const k=g(27.5,34.6);chunk(27.5,34.6,5.5,4.5,k+1.8);crest(30.1,35.2,2.6,false,k+1.8,.2,.26);chunk(31,32.2,2.8,2.6,g(31,32.2)+.9);chunk(25,37,3,2.6,g(25,37)+1);F.look={x:27.3,y:k+1.8,z:34.4};
-    const l=g(12,27);chunk(12,27,6.5,5.5,l+3.5);crest(11.6,29.4,3.6,true,l+3.5,.2,.28);chunk(8,28,3,2.8,l+1.8);chunk(9.6,24.2,2.8,2.4,l+1.1);chunk(14.6,30.4,4,3.6,l+5.2);/* (30 Nov) a tower at the back */boulder(15.8,24.5,.9);F.lake={x:12.5,y:l+3.5,z:26.5};}
-  /* outcrops out in the open (Pete, 30 Nov: bigger rocks for a sense of exploring; these were three low 1-3 m groups): offset masses 5-7 m high with sheer faces,
-     a ledge from the ground (1.6-1.9 m) to a shoulder, a jump up to the main top and another to a tower; a low rock beside each as cover. Heights are above the ground at the outcrop's middle */
-  for(const [x,z,parts,G0] of [
-    [-35,-19,[[0,0,9,7,5],[5.4,1.6,4.4,5,3.3],[7.4,4.6,3,3,1.6],[-1.6,-4.5,5,4,6.8]],0],/* on the foot of the west rise: heights from the meadow below, so the main top is a short jump from the rise on its west side */
-    [44,-.5,[[0,0,8,6.5,5.2],[-5.4,1.9,4.4,4.4,3.4],[-7.6,4.8,3,2.8,1.7],[3.4,.9,3.6,4,7],[-3,5.6,2.6,2.4,1.1]]],
-    [-26,31,[[0,0,8,7,5],[4.8,-2,4,4.4,3.3],[7,-4.6,3,3,1.6],[-1.6,3.6,4.6,4,6.8],[-5.6,-3.4,2.6,2.6,1]]],
-    [46,38,[[0,0,9,6,5.4],[-5.4,-1.6,4.4,4.6,3.6],[-7.6,-4.6,3,3,1.9],[3.4,2.4,4.4,4,7.2],[-1.4,-5,2.6,2.4,1.1]]]]){const G=G0??g(x,z);
-    for(const [dx,dz,w,d,h] of parts)chunk(x+dx,z+dz,w,d,G+h);boulder(x+(R()-.5)*3,z+(R()-.5)*2,.8,{y:G+parts[0][4]});}
-  // the north ledge along the cliff foot: a high path of uneven slabs past the waterfall, steps up at both ends, two rocks on it as cover, slabs leaning on the cliff behind
-  {const Lw=[5.3,4.9,5.4,5.1],Le=[5.4,5,5.2];Lw.forEach((t,i)=>chunk(-53.5+i*5,-45.5,5.4,5.5,t));Le.forEach((t,i)=>chunk(-21.5+i*5,-45.5,5.4,5.5,t));chunk(-30,-46,12.5,3.4,5.3,1.6);
-    chunk(-50.5,-40.9,4,3.8,3.4);chunk(-47.5,-37.4,4,3.6,1.7);chunk(-13,-40.9,3.6,3.8,3.4);chunk(-14.5,-37.2,3.5,3.4,1.7);
-    boulder(-50.5,-46.6,.9,{y:4.9});boulder(-17.5,-46.4,.85,{y:5});for(const x of [-54,-41,-19,-12])chunk(x,-49.6,3.5,2.2,12+R()*3,null,{mat:RBD(),nocol:1,nokeep:1,tilt:-.25});chunk(-44,-44.2,4.2,3.8,6.2);F.ledge={x:-44,y:6.2,z:-44.2};
-    for(const [bx,t] of [[-51,4.9],[-46,4.9],[-41,5.1],[-36.2,5.1],[-23.8,5.3],[-19,5],[-14,5]])collider(bx-.9,bx+.9,0,t,-48.3,-42.8);/* no notches where the ledge slabs meet */
-    collider(-60,-36.3,0,16,-50,-48.3);collider(-23.7,-8.6,0,16,-50,-48.3);/* no dropping into the slot behind the ledge (the falls basin behind the lintel stays open) *//* a raised rock at the ledge front carries the zipline pad */}
-  // the rock arch over the river: walk or wade underneath, climb either pillar, cross the top
-  {chunk(-27.5,-1,3.2,3.2,1.7);chunk(-27,-6.8,3.2,3,3.2);chunk(-24,-4,4.5,5,4.7);chunk(-25.5,-2.2,3,3.4,3.4);chunk(-10,-4,4.5,5,4.7);chunk(-8.6,-6,3,3.2,3.4);chunk(-6.8,-7.2,3.2,3,3.2);chunk(-6.5,-1,3.2,3.2,1.6);chunk(-17,-4,10.5,4.2,4.9,3.6);
-    for(const [x,z] of [[-29.5,-4],[-4.5,-3.5],[-26,1.8],[-8,-9.8]])boulder(x,z,.8+R()*.4);}
-  // rapids below the upper bridge: rocks breaking the surface, white water across the channel, spray off the rocks
-  {const S=RS[0],rk=[];for(const d of [15.5,18.5,21,23.5,26,28.5]){const s=S[Math.round(d*2)],nx=s.tz,nz=-s.tx,e=(R()-.5)*1.3*s.w,fx=s.x+nx*e,fz=s.z+nz*e;boulder(fx,fz,.85+R()*.35,{y:WY-.55});rk.push([fx,fz,s.tx,s.tz]);}
-    const fs=S.filter(s=>s.d>14&&s.d<30);strip(fs,s=>[[-s.w*.8,0,1.6],[s.w*.8,.6,1.6]],wfoam,5);let acc=0;
-    M.life.push((t,dt)=>{acc+=dt;while(acc>.08){acc-=.08;const [x,z,tx,tz]=rk[Math.floor(Math.random()*rk.length)];spray(x+tx*.8,WY+.3,z+tz*.8,tx*1.2+(Math.random()-.5),1.6+Math.random()*1.4,tz*1.2+(Math.random()-.5),.7,.3,8);}});}
-  /* ---------- rope bridges (the high route): arch east pillar to the midstone, and the ledge's east end to the Crown's west shoulder ---------- */
-  const woodM=mat('#9a6a42','cedar',{roughness:.8}),deckM=mat('#a77a4e','boards',{roughness:.85}),dark=mat('#4a3020','cedar'),WOODM=woodM,DARKM=dark,white=mat('#eceae4',null,{roughness:.7});
-  const BW=3.4,RH=1.8;/* (Pete, 30 Nov) the rope bridges twice as wide: 3.4 m of planks (was 1.7), rails 1.8 m either side of the middle (was 0.9) */
-  const ropeBridge=(ax,a0,a1,c,y0,y1,sg)=>{const N=Math.round(Math.abs(a1-a0)),pl=mat('#a77a4e','boards'),rp=mat('#c8b48a',null,{roughness:.9}),Y=t=>y0+(y1-y0)*t-sg*4*t*(1-t),P=(t,off)=>{const a=a0+(a1-a0)*t;return ax==='x'?[a,c+off]:[c+off,a];};
-    for(let i=0;i<N;i++){const t=(i+.5)/N,[xa,za]=P(i/N,0),[xb,zb]=P((i+1)/N,0);const lx=Math.abs(xb-xa),lz=Math.abs(zb-za);box((xa+xb)/2,Y(t)-.12,(za+zb)/2,ax==='x'?lx-.06:BW,.12,ax==='x'?BW:lz-.06,'#a77a4e',{mat:pl,...SO});}
-    for(const e of [-1,1]){const pts=[];for(let i=0;i<=24;i++){const t=i/24,[x,z]=P(t,e*RH);pts.push(new V3(x,Y(t)+1.05,z));}const r=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.045,5,false),rp);r.userData.dyn=1;M.group.add(r);
-      for(let i=0;i<=N;i++){const t=i/N,[x,z]=P(t,e*RH);const h=deco(gC(.02,.02,1.05,4),rp,x,Y(t)+.52,z);h.castShadow=false;}
-      for(const t of [0,1]){const [x,z]=P(t,e*(RH+.2));box(x,t?y1:y0,z,.2,1.3,.2,'#6a4024',{mat:woodM,...SO});}
-      const [xa,za]=P(0,e*(RH+.05)),[xb,zb]=P(1,e*(RH+.15));const b=collider(Math.min(xa,xb),Math.max(xa,xb)+(ax==='x'?0:.001),Math.min(y0,y1)-sg+.3,Math.max(y0,y1)+1.2,Math.min(za,zb),Math.max(za,zb)+(ax==='x'?.001:0));
-      if(ax==='x'){b.z0=c+e*(RH+.05)-.05;b.z1=c+e*(RH+.05)+.05;}else{b.x0=c+e*(RH+.05)-.05;b.x1=c+e*(RH+.05)+.05;}b.edge=true;}};
-  ropeBridge('x',-8.25,10.3,-6,4.7,5.1,.9);
-  {box(-9,4.55,-6,2.6,.2,4.4,'#a77a4e',{mat:deckM,...SO});for(const [dx,dz] of [[-1.1,-2],[1.1,-2],[-1.1,2],[1.1,2]])box(-9+dx,4.2,-6+dz,.18,.55,.18,'#5a3a22',{mat:dark,...SO});}/* timber landing on the arch pillar */
-  ropeBridge('z',-42.9,-24.3,-9.9,5,4,.8);
-  {box(-9.9,3.8,-23.3,BW+.4,.2,2.1,'#a77a4e',{mat:deckM,...SO});for(const [dx,dz] of [[-1.9,-.9],[1.9,-.9],[-1.9,.9],[1.9,.9]]){const gy=hAt(-9.9+dx,-23.3+dz);box(-9.9+dx,gy-.3,-23.3+dz,.2,4.1-gy,.2,'#5a3a22',{mat:dark,...SO});}}/* (30 Nov) a timber landing at the Crown end, under the wider bridge's west side */
-  /* ---------- buildings ---------- */
-  const lift=(dy,fn)=>{const g0=M.group.children.length,b0=M.boxes.length,l0=(M.ladders||[]).length;fn();for(let i=g0;i<M.group.children.length;i++)M.group.children[i].position.y+=dy;for(let i=b0;i<M.boxes.length;i++){M.boxes[i].y0+=dy;M.boxes[i].y1+=dy;}
-    const LD=M.ladders||[];for(let i=l0;i<LD.length;i++){for(const k of ['y0','y1','top','bot'])if(typeof LD[i][k]==='number')LD[i][k]+=dy;}};
-  const GL={mat:RL_GLASS,prop:'glass',hp:1,snd:'frost',wood:false,shadow:false,edges:false};
-  /* a wall along x (ax=1, at z) or along z (ax=0, at x) from a0 to a1, height H, with holes [a0,a1,y0,y1,glass] */
-  const wall=(ax,at,a0,a1,H,holes,col,mt,t=.25)=>{const cuts=[a0,a1];for(const h of holes)cuts.push(h[0],h[1]);cuts.sort((p,q)=>p-q);
-    for(let i=0;i<cuts.length-1;i++){const p=cuts[i],q=cuts[i+1];if(q-p<.02)continue;const m=(p+q)/2,hs=holes.filter(h=>h[0]<=m&&h[1]>=m);let y=0;
-      const seg=(y0,y1)=>{if(y1-y0<.03)return;box(ax?m:at,y0,ax?at:m,ax?q-p:t,y1-y0,ax?t:q-p,col,{mat:mt,wood:true});};
-      for(const h of hs.sort((u,v)=>u[2]-v[2])){seg(y,h[2]);if(h[4])box(ax?m:at,h[2],ax?at:m,ax?q-p:.06,h[3]-h[2],ax?.06:q-p,'#dcf1ff',GL);y=h[3];}seg(y,H);}};
-  const frame=(ax,at,h,col)=>{const [a0,a1,y0,y1]=h,o=.16,tt=.1;for(const [p,q,yy0,yy1] of [[a0-o,a0,y0-o,y1+o],[a1,a1+o,y0-o,y1+o]])box(ax?(p+q)/2:at,yy0,ax?at:(p+q)/2,ax?q-p:.36,yy1-yy0,ax?.36:q-p,col,{mat:white,...SO,solid:false});
-    for(const yy of [y0-o,y1])box(ax?(a0+a1)/2:at,yy,ax?at:(a0+a1)/2,ax?a1-a0+o*2:.36,o,ax?.36:a1-a0+o*2,col,{mat:white,...SO,solid:false});};
-  /* a hut: cedar walls with dark corner posts, white-framed single-shot glass windows, a porch at the door, a stone chimney, nothing inside */
-  const hut=(x,z,front,w,d,roof,o={})=>{const woodM=o.wall?mat(o.wall,'wood',{roughness:.8}):WOODM,dark=o.post?mat(o.post,'wood'):DARKM,/* the plain wood texture takes a tint (cedar is already full colour, so every tint came out the same orange-brown) */H=3.2,t=.25,x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,dr=[-1.5,1.5],wn=[-1.1,1.1];/* doors 3 m wide and 2.8 m high: every character walks straight in */
-    const sides={n:[1,z0+t/2,x0,x1],s:[1,z1-t/2,x0,x1],w:[0,x0+t/2,z0+t,z1-t],e:[0,x1-t/2,z0+t,z1-t]};
-    for(const k in sides){const [ax,at,a0,a1]=sides[k],m=(a0+a1)/2,holes=k===front?[[m+dr[0],m+dr[1],0,2.8,0]]:[[m+wn[0],m+wn[1],1,2.2,1]];wall(ax,at,a0,a1,H,holes,'#9a6a42',woodM,t);frame(ax,ax?at+(at<z?-.06:.06):at+(at<x?-.06:.06),holes[0],'#eceae4');}
-    for(const [cx2,cz2] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])box(cx2,0,cz2,.34,H,.34,'#4a3020',{mat:dark,...SO,solid:false});
-    floor(x0,x1,z0,z1,'#c49a6c','boards',.02,2);box(x,-1.2,z,w,1.2,d,'#7a5a3a',{mat:woodM,...SO});roofGable(x,z,w+.7,d+.7,H,roof,front==='n'||front==='s','wood','#5a3a22');
-    if(!o.noChim){const cxh=front==='e'?x0+.8:x1-.8,czh=z0+.8;box(cxh,H-.4,czh,.9,3.3,.9,'#8d8a84',{tx:'rock',...SO});}
-    {const fx=front==='e'?x1:front==='w'?x0:x,fz=front==='s'?z1:front==='n'?z0:z,nx=front==='e'?1:front==='w'?-1:0,nz=front==='s'?1:front==='n'?-1:0,pw=4,pd=1.7,alongX=nz!==0;
-      box(fx+nx*pd/2,0,fz+nz*pd/2,alongX?pw:pd,.22,alongX?pd:pw,'#a77a4e',{mat:deckM,...SO});
-      for(const s of [-1,1]){const px=fx+nx*(pd-.15)+(alongX?s*(pw/2-.15):0),pz=fz+nz*(pd-.15)+(alongX?0:s*(pw/2-.15));box(px,.22,pz,.16,2.73,.16,'#4a3020',{mat:dark,...SO});}
-      box(fx+nx*pd/2,2.95,fz+nz*pd/2,alongX?pw+.3:pd+.2,.12,alongX?pd+.2:pw+.3,'#5a3a22',{mat:dark,...SO,solid:false});
-      const ln=deco(B.boxGeo(.18,.26,.18),mat('#ffd98a',null,{emissive:'#ffb347',emissiveIntensity:1.4}),fx+nx*.25+(alongX?1.8:0),2.3,fz+nz*.25+(alongX?0:1.8));ln.castShadow=false;const lc=deco(new THREE.ConeGeometry(.17,.12,4),mat('#2c2c2c'),fx+nx*.25+(alongX?1.8:0),2.49,fz+nz*.25+(alongX?0:1.8));lc.rotation.y=Math.PI/4;lc.castShadow=false;}
-    /* (Pete, 30 Nov) no table, stools or shelf inside: the huts are empty rooms */
-    keep(x,z,Math.max(w,d)/2+2.4);BLD.push([x0-2,x1+2,z0-2,z1+2]);};
-  for(const [x,z,f,w,d,rf,wc,pc] of HUTS)lift(1.6,()=>hut(x,z,f,w,d,rf,{wall:wc,post:pc}));
-  /* village cover between the huts: a stone well, a hay cart, barrel groups, rail fences, lantern posts (cover, not hop-ups) */
-  const barrel=(x,z,y)=>{const b=deco(new THREE.CylinderGeometry(.36,.36,.95,12),mat('#7a4c2a','wood'),x,y+.475,z);for(const h of [.2,.75]){const r=deco(new THREE.TorusGeometry(.365,.025,4,14),mat('#3a3a3a',null,{metalness:.6}),x,y+h,z);r.rotation.x=Math.PI/2;r.castShadow=false;}collider(x-.3,x+.3,y-.2,y+.95,z-.3,z+.3);};
-  const railFence=(x0,z0,x1,z1,y)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2.2));for(let i=0;i<=n;i++){const t=i/n;box(x0+(x1-x0)*t,y,z0+(z1-z0)*t,.14,1.1,.14,'#5a3a22',{mat:dark,...SO,solid:false});}
-    const ax=Math.abs(x1-x0)>Math.abs(z1-z0);for(const h of [.45,.9])box((x0+x1)/2,y+h,(z0+z1)/2,ax?L:.08,.1,ax?.08:L,'#7a4c2a',{mat:woodM,...SO,solid:false});collider(Math.min(x0,x1)-.05,Math.max(x0,x1)+.05,y,y+1.05,Math.min(z0,z1)-.05,Math.max(z0,z1)+.05);};
-  {const y=1.6;const wl=deco(new THREE.CylinderGeometry(1.05,1.15,.95,14,1,true),mat('#9a958c','rock',{side:2}),31,y+.47,-35);collider(30.1,31.9,y-.2,y+.95,-35.9,-34.1);
-    for(const s of [-1,1])box(31+s*.95,y,-35,.16,2.3,.16,'#4a3020',{mat:dark,...SO,solid:false});const rf=deco(new THREE.BoxGeometry(2.4,.1,1.4),mat('#5a3020','wood'),31,y+2.4,-35);rf.rotation.x=.08;keep(31,-35,2);
-    box(36.5,y+.35,-31.5,2.4,.55,1.4,'#8a5a36',{tx:'wood',solid:false});collider(35.3,37.7,y,y+1.05,-32.2,-30.8);for(const s of [-1,1]){const wh=deco(new THREE.CylinderGeometry(.48,.48,.1,14),mat('#4a3020','wood'),36.5+s*.7,y+.48,-31.5+.75);wh.rotation.x=Math.PI/2;const w2=wh.clone();w2.position.z=-31.5-.75;M.group.add(w2);}
-    box(36.5,y+.9,-31.5,2,.5,1.1,'#d4b060',{solid:false,...SO});keep(36.5,-31.5,2);
-    for(const [bx,bz] of [[20.6,-34.6],[21.3,-35.2],[26.6,-38.7],[27.2,-38.1],[45.6,-33],[46.2,-33.6],[46,-32.3]]){barrel(bx,bz,y);keep(bx,bz,.8);}
-    railFence(9.5,-35.2,14.5,-35.2,y);/* beside the first cabin's porch, not across its door */railFence(34.5,-46,34.5,-41.5,y);railFence(45.5,-22.6,52,-22.6,y);
-    for(const [lx,lz] of [[26,-36],[38,-33],[22,-26]]){box(lx,y,lz,.14,2.5,.14,'#2c2c2c',{extra:{metalness:.5},...SO,solid:false});box(lx+.3,y+2.36,lz,.6,.08,.08,'#2c2c2c',{extra:{metalness:.5},...SO,solid:false});
-      const gl=deco(B.boxGeo(.22,.3,.22),mat('#ffe3a0',null,{emissive:'#ffb347',emissiveIntensity:1.5}),lx+.55,y+2.12,lz);gl.castShadow=false;const cp=deco(new THREE.ConeGeometry(.2,.14,4),mat('#2c2c2c',null,{metalness:.5}),lx+.55,y+2.34,lz);cp.rotation.y=Math.PI/4;cp.castShadow=false;
-      for(const s of [-1,1])for(const t of [-1,1]){const fr=deco(B.boxGeo(.03,.3,.03),mat('#2c2c2c'),lx+.55+s*.11,y+2.12,lz+t*.11);fr.castShadow=false;}keep(lx,lz,.6);}}
-  /* the barn on the west rise: braced doors, white trim, glass windows, a hayloft door, a loft at 3.2 m up a white ladder, stalls and hay bales as cover */
-  lift(3.2,()=>{const cx=-48,cz=8,w=16,d=12,H=7,t=.35,x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2,red=mat('#b0402e','siding');
-    wall(1,z0+t/2,x0,x1,H,[[-53,-51,1.2,2.6,1],[-45,-43,1.2,2.6,1]],'#b0402e',red,t);wall(1,z1-t/2,x0,x1,H,[[-53,-51,1.2,2.6,1],[-45,-43,1.2,2.6,1]],'#b0402e',red,t);
-    wall(0,x1-t/2,z0+t,z1-t,H,[[cz-1.9,cz+1.9,0,3,0],[cz-1.3,cz+1.3,3.5,6.1,0]],'#b0402e',red,t);wall(0,x0+t/2,z0+t,z1-t,H,[[cz-1.9,cz+1.9,0,3.2,0]],'#b0402e',red,t);
-    for(const [ax,at,hl] of [[1,z0-.05,[-53,-51,1.2,2.6]],[1,z0-.05,[-45,-43,1.2,2.6]],[1,z1+.05,[-53,-51,1.2,2.6]],[1,z1+.05,[-45,-43,1.2,2.6]],[0,x1+.05,[cz-1.9,cz+1.9,0,3]],[0,x1+.05,[cz-1.3,cz+1.3,3.5,6.1]],[0,x0-.05,[cz-1.9,cz+1.9,0,3.2]]])frame(ax,at,hl,'#eceae4');
-    for(const [px,pz] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])box(px,0,pz,.4,H,.4,'#eceae4',{mat:white,...SO,solid:false});
-    for(const s of [-1,1]){const dz=cz+s*(1.9+1),lf=new THREE.Group();lf.position.set(x1+.24,0,dz);M.group.add(lf);const pnl=new THREE.Mesh(B.boxGeo(.1,3,1.95),red);pnl.position.y=1.5;lf.add(pnl);
-      for(const [yy,hh] of [[.15,.18],[2.67,.18]]){const tb=new THREE.Mesh(B.boxGeo(.14,hh,1.95),white);tb.position.y=yy+hh/2;lf.add(tb);}
-      for(const sg of [-1,1]){const br=new THREE.Mesh(B.boxGeo(.14,.16,3.3),white);br.position.y=1.5;br.rotation.x=sg*Math.atan2(2.5,1.7);lf.add(br);}}
-    roofGable(cx,cz,w+.8,d+.8,H,'#5a2a1e',true,'wood','#b0402e');floor(x0,x1,z0,z1,'#b89a72','boards',.02,3);box(cx,-1.5,cz,w,1.5,d,'#6a6a66',{...SO});
-    box(cx+4,3.2,cz,w/2-.35,.25,d-.7,'#a77a4e',{mat:deckM,wood:true});for(const pz of [z0+.6,cz,z1-.6])box(cx+.25,0,pz,.3,3.2,.3,'#5a3a22',{mat:dark,...SO});
-    box(cx+.12,3.45,cz-3,.1,1,d/2-1.2,'#5a3a22',{mat:dark,...SO,solid:false});collider(cx+.05,cx+.2,3.45,4.6,z0+.4,cz-.6);box(cx+.12,3.45,cz+4.4,.1,1,2.4,'#5a3a22',{mat:dark,...SO,solid:false});collider(cx+.05,cx+.2,3.45,4.6,cz+3.2,z1-.4);
-    wLadder(cx-.22,cz+1.6,0,3.45,1,0);
-    for(const sx of [-54.5,-51.5])box(sx,0,z0+1.6,.18,1.3,2.8,'#7a4c2a',{tx:'wood'});
-    for(const [bx,by,bz] of [[-55,0,12.4],[-53.8,0,12.4],[-55,.82,12.4],[-50.5,0,4],[-44,3.45,4.2],[-42.6,3.45,4.2],[-44,3.45,12],[-43.4,4.27,12]])box(bx,by,bz,1.15,.8,.8,'#d4b060',{});
-    keep(cx,cz,10.5);BLD.push([x0-.5,x1+.5,z0-.5,z1+.5]);});
-  /* the mill by the waterfall pool: its wheel turns on an axle into the mill wall, fed by a wooden chute off the ledge; sacks and a millstone inside */
-  lift(0,()=>hut(-40,-38,'e',6,5.5,'#4a5a2a',{noShelf:1}));
-  {const wg=new THREE.Group();wg.position.set(-33.6,WY+1.5,-40.2);wg.userData.dyn=1;M.group.add(wg);const wm=mat('#6a4428','wood');const hub=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.4,10),wm);hub.rotation.z=Math.PI/2;wg.add(hub);
-    for(const sx of [-.6,.6]){const rim=new THREE.Mesh(new THREE.TorusGeometry(2.05,.09,6,24),wm);rim.rotation.y=Math.PI/2;rim.position.x=sx;wg.add(rim);}
-    for(let k=0;k<10;k++){const a=k/10*6.283,p=new THREE.Mesh(new THREE.BoxGeometry(1.3,.08,.75),wm);p.position.set(0,Math.cos(a)*1.85,Math.sin(a)*1.85);p.rotation.x=-a;wg.add(p);const s=new THREE.Mesh(new THREE.BoxGeometry(.12,1.9,.12),wm);s.position.set(0,Math.cos(a)*.95,Math.sin(a)*.95);s.rotation.x=-a;wg.add(s);}
-    box(-35.6,WY+1.32,-40.2,2.9,.36,.36,'#4a3020',{mat:dark,...SO});box(-34.9,0,-41.2,.3,WY+1.4+.4,.3,'#4a3020',{mat:dark,...SO});box(-34.9,0,-39.2,.3,WY+1.4+.4,.3,'#4a3020',{mat:dark,...SO});
-    /* the chute: its high end rests on the rock lintel beside the falls, fed by a short channel cut in the lintel top; trestles hold it up over the pool; it pours onto the top of the wheel */
-    {const P1=new V3(-35,5.36,-44.35),P2=new V3(-33.65,3.45,-40.85),Lc=P1.distanceTo(P2),ch=new THREE.Group();ch.position.copy(P1).add(P2).multiplyScalar(.5);M.group.add(ch);ch.lookAt(P2);ch.userData.dyn=1;
-      const bt=new THREE.Mesh(B.boxGeo(.9,.1,Lc),woodM);ch.add(bt);for(const s of [-1,1]){const sd2=new THREE.Mesh(B.boxGeo(.08,.35,Lc),woodM);sd2.position.set(s*.45,.15,0);ch.add(sd2);}
-      const wt=streak.clone();wt.needsUpdate=true;wt.repeat.set(1,2);const wr=new THREE.Mesh(new THREE.PlaneGeometry(.8,Lc),new THREE.MeshBasicMaterial({color:'#bfe9f5',map:wt,transparent:true,opacity:.85,depthWrite:false}));wr.rotation.x=-Math.PI/2;wr.position.y=.07;ch.add(wr);
-      /* the feed: a channel cut along the back of the lintel takes water from the foot of the falls past a head-gate, then turns across the path (low, you step over it) to the chute */
-      const wb=new THREE.MeshBasicMaterial({color:'#7fd0e6',transparent:true,opacity:.85,depthWrite:false}),ws=new THREE.MeshBasicMaterial({color:'#e6f8ff',map:wt,transparent:true,opacity:.8,depthWrite:false});
-      const run=(x0,z0,x1,z1,skip=0)=>{const lx=Math.abs(x1-x0),lz=Math.abs(z1-z0),ax=lx>lz,len=Math.max(lx,lz),cx=(x0+x1)/2,cz=(z0+z1)/2;box(cx,5.3,cz,ax?len:.7,.1,ax?.7:len,'#9a6a42',{mat:woodM,...SO,solid:false});
-        for(const s of [-1,1])if(s!==skip)box(ax?cx:cx+s*.33,5.3,ax?cz+s*.33:cz,ax?len:.06,.24,ax?.06:len,'#9a6a42',{mat:woodM,...SO,solid:false});
-        for(const [mt,dy] of [[wb,.42],[ws,.44]]){const pl=new THREE.Mesh(new THREE.PlaneGeometry(ax?len:.6,ax?.6:len),mt);pl.rotation.x=-Math.PI/2;pl.position.set(cx,5.3-.01+dy-.27,cz);pl.renderOrder=6;pl.userData.dyn=1;M.group.add(pl);}};
-      run(-32.5,-47.3,-35.75,-47.3,1);box(-33.775,5.3,-46.97,2.55,.24,.06,'#9a6a42',{mat:woodM,...SO,solid:false});box(-35.75,5.3,-47.3,.06,.24,.72,'#9a6a42',{mat:woodM,...SO,solid:false});/* the corner: the south wall stops at the turn, the west end is closed */
-      run(-35.4,-47.3,-35.4,-44.4);collider(-35.75,-35.05,5,5.54,-46.95,-44.6);collider(-35.75,-33.33,5,5.54,-47.65,-46.95);/* you walk over the low trough */
-      {const gate=box(-33.2,5.4,-47.3,.25,.75,1,'#7a4c2a',{mat:dark,...SO});for(const s of [-1,1])box(-33.2,5.3,-47.3+s*.5,.14,1.2,.14,'#4a3020',{mat:dark,...SO,solid:false});}
-      {const fo2=blob(-32.3,-47.4,a=>.55+.12*Math.sin(a*5),5.48,wfoam.clone(),7,1);fo2.material.opacity=.85;}
-      {const bp=new THREE.Mesh(new THREE.PlaneGeometry(.8,Lc),wb);bp.rotation.x=-Math.PI/2;bp.position.y=.06;bp.renderOrder=6;ch.add(bp);wr.renderOrder=7;}
-      for(const t of [.38,.72]){const q=P1.clone().lerp(P2,t),gb=hAt(q.x,q.z)-.3,top=q.y-.12;for(const s of [-1,1]){const lg=deco(B.boxGeo(.14,top-gb,.14),dark,q.x+s*.5,(top+gb)/2,q.z+s*.14);lg.castShadow=true;}const xb=deco(B.boxGeo(1.1,.1,.1),dark,q.x,top-.25,q.z);xb.rotation.y=-.28;}
-      const sp2=wt.clone();sp2.needsUpdate=true;const fallM=new THREE.MeshBasicMaterial({color:'#ffffff',map:sp2,transparent:true,opacity:.7,side:2,depthWrite:false});const fl=new THREE.Mesh(new THREE.PlaneGeometry(.7,.9),fallM);fl.position.set(-33.6,3.05,-40.75);fl.userData.dyn=1;M.group.add(fl);
-      let acc=0;M.life.push((t,dt)=>{wt.offset.y=(t*1.6)%1;sp2.offset.y=(t*2)%1;wg.rotation.x=-t*.8;acc+=dt;while(acc>.05){acc-=.05;spray(-33.6+(Math.random()-.5)*1,WY+.1,-40.2+.5+Math.random()*1.1,(Math.random()-.5),1.2+Math.random(),.8,.6,.32,8);
-        if(Math.random()<.5)spray(-33.6+(Math.random()-.5)*.5,3.1,-40.6,(Math.random()-.5)*.8,.4,.3,.5,.22,9);}});}
-    box(-41.35,0,-39.6,.7,.6,.5,'#c8b48a',{});box(-41.35,0,-38.9,.7,.6,.5,'#c8b48a',{});box(-41.35,.6,-39.25,.7,.5,.5,'#c8b48a',{});
-    const ms2=deco(new THREE.CylinderGeometry(.75,.75,.45,16),mat('#8d8a84','rock'),-41.9,.45,-36.15);collider(-42.5,-41.3,0,.68,-36.75,-35.55);keep(-33.6,-40.2,3);}
-  /* the boathouse on stilts over the lower river: teal walls, glass windows, a land door, an open boat bay over the water with walkways, a slipway and a deck */
-  {const cx=50,x0=44.5,x1=55.5,zB=9.8,zF=13.4,zS=19.4,H=4.4,t=.3,teal=mat('#2fa3a3','siding'),fy=.6;
-    collider(x0,x1,-2,fy,zF,zS);box(cx,fy-.22,(zF+zS)/2,x1-x0,.22,zS-zF,'#a77a4e',{mat:deckM,...SO,solid:false});
-    for(let px=x0+.3;px<=x1;px+=2.2)for(const pz of [zB+.2,zF,zS-.2])box(px,-1.6,pz,.24,1.98,.24,'#4a3020',{mat:dark,...SO});
-    lift(fy,()=>{wall(1,zS-t/2,x0,x1,H,[[cx-1.6,cx+1.6,0,3,0],[x0+1.6,x0+3.4,1.1,2.3,1],[x1-3.4,x1-1.6,1.1,2.3,1]],'#2fa3a3',teal,t);
-      wall(0,x0+t/2,zB,zS-t,H,[[zB,zF,0,2.6,0],[14,17,0,3,0]],'#2fa3a3',teal,t);wall(0,x1-t/2,zB,zS-t,H,[[zB,zF,0,2.6,0],[15.4,17.4,1.1,2.3,1]],'#2fa3a3',teal,t);
-      wall(1,zB+t/2,x0,x1,H,[[x0+1.4,x1-1.4,-.8,2.9,0]],'#2fa3a3',teal,t);
-      for(const [ax,at,hl] of [[1,zS+.05,[cx-1.6,cx+1.6,0,3]],[1,zS+.05,[x0+1.6,x0+3.4,1.1,2.3]],[1,zS+.05,[x1-3.4,x1-1.6,1.1,2.3]],[0,x0-.05,[14,17,0,3]],[0,x1+.05,[15.4,17.4,1.1,2.3]]])frame(ax,at,hl,'#eceae4');
-      roofGable(cx,(zB+zS)/2,x1-x0+.8,zS-zB+.8,H,'#1e5f66',false,'wood','#2fa3a3');
-      box(46.5,0,18.2,1.6,1,1.2,'#8a5a36',{tx:'wood'});box(46.5,1,18.2,1.1,.8,1.1,'#8a5a36',{tx:'wood'});box(53,0,16,2,.9,.8,'#7a4c2a',{tx:'wood'});box(47.6,0,14.2,1.2,.85,.6,'#8a5a36',{tx:'wood'});});
-    {const bt=new THREE.Group();bt.position.set(50.3,WY+.12,12.5);bt.userData.dyn=1;M.group.add(bt);const hm=mat('#e8e4da',null,{roughness:.6});const hl=new THREE.Mesh(B.boxGeo(4.2,.55,1.45),hm);hl.position.y=.2;bt.add(hl);
-      const bow=new THREE.Mesh(new THREE.CylinderGeometry(.72,.02,1.1,4,1),hm);bow.rotation.z=-Math.PI/2;bow.rotation.x=Math.PI/4;bow.scale.set(1,1,.35);bow.position.set(2.65,.2,0);bt.add(bow);
-      const sm=new THREE.Mesh(B.boxGeo(4,.06,1.25),mat('#a77a4e','boards'));sm.position.y=.46;bt.add(sm);for(const x of [-.8,.9]){const st=new THREE.Mesh(B.boxGeo(.35,.08,1.25),mat('#8a5a36','wood'));st.position.set(x,.62,0);bt.add(st);}
-      collider(48.2,52.9,WY-1,WY+.62,11.8,13.2);M.life.push(t=>{bt.position.y=WY+.12+Math.sin(t*1.3)*.04;bt.rotation.x=Math.sin(t*.9)*.03;});}
-    {const sl=new THREE.Mesh(B.boxGeo(5.9,.2,2.4),deckM);sl.position.set(41.7,(WY-.3+fy)/2-.1,15.5);sl.rotation.z=Math.atan2(fy-(WY-.3),5.4);sl.castShadow=true;M.group.add(sl);ramp('x',39,44.4,15.5,2.4,WY-.3,fy,{novis:1});}
-    keep(cx,15,7.5);BLD.push([x0-.5,x1+.5,zB-.5,zS+.5]);}
-  /* plank footbridges with a low step at each end */
-  const bridge=(x,z,len,alongX)=>{const y=.25;box(x,y,z,alongX?len:3,.3,alongX?3:len,'#8a5a36',{mat:deckM,wood:true});
-    for(const s of [-1,1]){box(alongX?x:x+s*1.4,y+1.2,alongX?z+s*1.4:z,alongX?len:.1,.1,alongX?.1:len,'#6a4024',{mat:woodM,...SO,solid:false});for(let q=-len/2+.2;q<=len/2;q+=1.6)box(alongX?x+q:x+s*1.4,y+.3,alongX?z+s*1.4:z+q,.12,.95,.12,'#6a4024',{mat:woodM,...SO});}
-    for(let q=-len/2+1;q<=len/2-1;q+=2.4)for(const s of [-1,1])box(alongX?x+q:x+s*1.3,y-1.85,alongX?z+s*1.3:z+q,.22,1.9,.22,'#5a3a22',{mat:dark,...SO});
-    for(const e of [-1,1]){const ex=alongX?x+e*(len/2+.5):x,ez=alongX?z:z+e*(len/2+.5),gy=hAt(ex,ez),top=gy+Math.max(.2,.3-gy);collider(ex-(alongX?.5:1.5),ex+(alongX?.5:1.5),gy-.4,top,ez-(alongX?1.5:.5),ez+(alongX?1.5:.5));
-      const pl=new THREE.Mesh(B.boxGeo(alongX?1.25:2.9,.08,alongX?2.9:1.25),deckM);pl.position.set(ex+(alongX?-e*.05:0),(top+gy)/2+.06,ez+(alongX?0:-e*.05));const ang=Math.atan2(.55-gy,1.2);if(alongX)pl.rotation.z=-e*ang;else pl.rotation.x=e*ang;pl.castShadow=true;M.group.add(pl);
-      for(const s of [-1,1]){const blk=deco(B.boxGeo(alongX?.16:.16,.3,.16),dark,ex+(alongX?e*.5:s*1.3),gy+.05,ez+(alongX?s*1.3:e*.5));blk.castShadow=false;}}
-    keep(x,z,len/2+1.5);};
-  bridge(-21.5,-23.5,10,true);bridge(31,14,10.5,false);
-  /* ---------- ziplines: 2.8 m plank pads on the rock tops, the post just behind each pad, bots ride them both ways ---------- */
-  M.zips=[];const cabM=new THREE.MeshStandardMaterial({color:'#8a8f95',metalness:.55,roughness:.45,transparent:true,opacity:.72});/* (Pete, 29 Nov) the cables a bit less visible: thinner, lighter steel, slightly see-through *//* (Pete, 30 Nov: black and yellow looked too much like a building site) the zip kit is timber, brass and rope to suit the valley: plank pads with a cream painted ring, wooden posts and jibs, brass caps, pulleys and handles, carved wooden ZIP boards */
-  const hz=canvasTex(128,128,(gx,w,h)=>{const n=6,ph=h/n;for(let i=0;i<n;i++){gx.fillStyle=['#9a6c45','#865b38','#a3764c'][i%3];gx.fillRect(0,i*ph,w,ph);gx.fillStyle='rgba(38,22,10,.6)';gx.fillRect(0,i*ph,w,2);gx.fillRect(((i*53)%96)+14,i*ph,2,ph);}gx.strokeStyle='#ece0bf';gx.lineWidth=8;gx.beginPath();gx.arc(w/2,h/2,42,0,Math.PI*2);gx.stroke();gx.strokeStyle='#4a3020';gx.lineWidth=7;gx.strokeRect(3.5,3.5,w-7,h-7);});
-  const hzL=canvasTex(128,128,(gx,w,h)=>{const n=6,ph=h/n;for(let i=0;i<n;i++){gx.fillStyle=['#9a6c45','#865b38','#a3764c'][i%3];gx.fillRect(0,i*ph,w,ph);gx.fillStyle='rgba(38,22,10,.6)';gx.fillRect(0,i*ph,w,2);gx.fillRect(((i*53)%96)+14,i*ph,2,ph);}gx.strokeStyle='#4a3020';gx.lineWidth=7;gx.strokeRect(3.5,3.5,w-7,h-7);});/* a lift's top landing: planks without the ring */
-  const brass=mat('#b08a46',null,{metalness:.65,roughness:.38});
-  const zip=(PA,PB,ea=0)=>{const dx=PB.x-PA.x,dz=PB.z-PA.z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,PO=1.85;
-    const A={x:PA.x-ux*PO,y:PA.y+ZIP_HANG+.75+ea,z:PA.z-uz*PO},Bn={x:PB.x+ux*PO,y:PB.y+ZIP_HANG+.75,z:PB.z+uz*PO},len=Math.hypot(Bn.x-A.x,Bn.z-A.z);
-    const L={A,B:Bn,len,s0:PO/len,sag:Math.min(3.4,len*.045),ux,uz,a:{x:PA.x,y:PA.y,z:PA.z},b:{x:PB.x,y:PB.y,z:PB.z}};M.zips.push(L);
-    const pts=[];for(let i=0;i<=40;i++){const q=zipAt(L,i/40);pts.push(new V3(q.x,q.y,q.z));}const cb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.022,6,false),cabM);cb.castShadow=false;cb.userData.dyn=1;M.group.add(cb);
-    for(const [P,E] of [[PA,A],[PB,Bn]]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:hz}));pd.rotation.x=-Math.PI/2;pd.position.set(P.x,P.y+.04,P.z);pd.userData.dyn=1;M.group.add(pd);
-      box(E.x,P.y,E.z,.26,E.y+.5-P.y,.26,'#9a6a42',{mat:woodM,solid:false});collider(E.x-.12,E.x+.12,P.y,P.y+9,E.z-.12,E.z+.12);/* the pole's collider runs well above its cap, so nobody can stand on a zipline pole */const cap=deco(new THREE.BoxGeometry(.32,.1,.32),brass,E.x,E.y+.55,E.z);cap.castShadow=false;
-      }
-    M.navWarps=(M.navWarps||[]).concat([{a:[PA.x,PA.y,PA.z],b:[PB.x,PB.y,PB.z],t:[PA.x,PA.z],c:2,zip:L,dir:1},{a:[PB.x,PB.y,PB.z],b:[PA.x,PA.y,PA.z],t:[PB.x,PB.z],c:2,zip:L,dir:-1}]);};
-  zip(F.crown,F.ledge);zip(F.look,F.isl1,.3);/* a little higher at the lookout so riders clear its rock *//* (Pete, 29 Nov: too many across) the east crag to the south crags and the NE rocks to the lakeside rocks were taken out */
-  /* lift ziplines (Pete, 29 Nov): straight up a rock face. A pad on a stone plinth at the foot, a steel post behind the pad on top with a jib reaching out over the edge;
-     the cable drops from a pulley at the jib's tip to a handle above the foot pad. Same 1 s grab and 3 s cooldown; you rise straight up, then swing in over the edge onto the top pad (or the reverse) */
-  const beam=(a,b,r,m,cyl)=>{const d=new V3(b.x-a.x,b.y-a.y,b.z-a.z),l=d.length(),o=new THREE.Mesh(cyl?new THREE.CylinderGeometry(r,r,l,6):new THREE.BoxGeometry(r,l,r),m);o.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);o.quaternion.setFromUnitVectors(new V3(0,1,0),d.normalize());M.group.add(o);return o;};
-  const vzip=(px,pz,T)=>{let gmin=1e9,gmax=-1e9;for(let a=-1.5;a<=1.5;a+=.75)for(let b=-1.5;b<=1.5;b+=.75){const h=hAt(px+a,pz+b);gmin=Math.min(gmin,h);gmax=Math.max(gmax,h);}
-    const py=gmax+.15;box(px,gmin-.6,pz,3.1,py-gmin+.6,3.1,'#8d8a84',{tx:'rock',...SO});keep(px,pz,4);
-    const dx=T.x-px,dz=T.z-pz,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,PO=1.85,Hy=T.y+1+ZIP_HANG,E={x:T.x+ux*PO,z:T.z+uz*PO};
-    const p0={x:px,y:py+ZIP_HANG,z:pz},p2={x:T.x,y:T.y+ZIP_HANG+.05,z:T.z},l1=Hy-p0.y,l2=Math.hypot(dl,p2.y-Hy),len=l1+l2,ye=Hy+(p2.y-Hy)*(dl+PO)/dl;
-    const L={A:p0,B:p2,len,s0:0,sag:0,ux,uz,v:11,vert:1,a:{x:px,y:py,z:pz},b:{x:T.x,y:T.y,z:T.z},
-      at(s){const d=s*len;if(d<=l1)return{x:px,y:p0.y+d,z:pz};const k=(d-l1)/l2;return{x:px+dx*k,y:Hy+(p2.y-Hy)*k,z:pz+dz*k};}};M.zips.push(L);
-    const stl=woodM,yel=brass;
-    for(const [x,y,z,top] of [[px,py,pz,0],[T.x,T.y,T.z,1]]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:top?hzL:hz}));/* the top pad is a plain plank landing (no ring): you can't ride down */pd.rotation.x=-Math.PI/2;pd.position.set(x,y+.04,z);pd.userData.dyn=1;M.group.add(pd);}
-    beam({x:E.x,y:T.y-.2,z:E.z},{x:E.x,y:Hy+.45,z:E.z},.24,stl);collider(E.x-.12,E.x+.12,T.y,T.y+9,E.z-.12,E.z+.12);const cap=deco(new THREE.BoxGeometry(.32,.1,.32),yel,E.x,Hy+.5,E.z);cap.castShadow=false;
-    const tip={x:px-ux*.35,y:Hy+.3,z:pz-uz*.35};beam({x:E.x+ux*.12,y:Hy+.3,z:E.z+uz*.12},tip,.18,stl);beam({x:E.x,y:T.y+1.9,z:E.z},{x:E.x-ux*2.4,y:Hy+.22,z:E.z-uz*2.4},.12,stl);
-    const pl=deco(new THREE.CylinderGeometry(.17,.17,.08,14),yel,px,Hy+.08,pz);pl.quaternion.setFromUnitVectors(new V3(0,1,0),new V3(-uz,0,ux));pl.castShadow=false;
-    for(const [a,b] of [[{x:px,y:p0.y,z:pz},{x:px,y:Hy,z:pz}],[{x:px,y:Hy,z:pz},{x:E.x,y:ye,z:E.z}]]){const c=beam(a,b,.022,cabM,1);c.castShadow=false;c.userData.dyn=1;}
-    {const hb=beam({x:px-uz*.25,y:p0.y-.34,z:pz+ux*.25},{x:px+uz*.25,y:p0.y-.34,z:pz-ux*.25},.03,brass,1);hb.castShadow=false;const st=beam({x:px,y:p0.y,z:pz},{x:px,y:p0.y-.34,z:pz},.022,cabM,1);st.castShadow=false;}
-    
-    M.navWarps=(M.navWarps||[]).concat([{a:[px,py,pz],b:[T.x,T.y,T.z],t:[px,pz],c:2,zip:L,dir:1},{a:[T.x,T.y,T.z],b:[px,py,pz],t:[T.x,T.z],c:2,zip:L,dir:-1}]);};
-  /* the wooden lookout platforms on the cliffs (PLAT, looks only: they stand outside the edge): a plank deck on four posts with X braces, a rail round the open sides, a crate or two;
-     'roof' adds a lean-to roof, 'lad' a ladder up from the scree; two platforms close together on one side are joined by a sagging plank walkway with rope rails */
-  {const pw=mat('#4e4038','wood',{roughness:.95}),pdk=mat('#6a5c50','wood',{roughness:.95}),rope=mat('#8a8070',null,{roughness:.95}),rf=mat('#3e302a','wood',{roughness:.9});/* weathered dark timber: out of bounds */
-    for(const [ax,sg,al,hy,o1] of PLAT){const at=ax?Z:X,W3=(a,f,y)=>ax?{x:a,y,z:sg*(at+f)}:{x:sg*(at+f),y,z:a};
-      const bx=(a,f,y,wa,h,wf,m)=>{const p=W3(a,f,0);box(p.x,y,p.z,ax?wa:wf,h,ax?wf:wa,'#7a5232',{mat:m,solid:false,...SO});};
-      const fi=POFF-PD/2,fo=POFF+PD/2,a0=al-PW/2,a1=al+PW/2,top=o1==='roof'?hy+2.6:hy+1.05;
-      bx(al,POFF,hy-.16,PW,.16,PD,pdk);bx(al,fi+.1,hy-.42,PW,.26,.2,pw);bx(al,fo-.1,hy-.42,PW,.26,.2,pw);
-      for(const a of [a0+.12,a1-.12])for(const f of [fi+.12,fo-.12]){const gy=hAt(W3(a,f,0).x,W3(a,f,0).z)-.3;bx(a,f,gy,.22,top-gy,.22,pw);}
-      for(const f of [fi+.12,fo-.12]){const gy=hAt(W3(al,f,0).x,W3(al,f,0).z);beam(W3(a0+.12,f,gy+.6),W3(a1-.12,f,hy-.5),.1,pw);beam(W3(a1-.12,f,gy+.6),W3(a0+.12,f,hy-.5),.1,pw);}
-      for(const y of [hy+.5,hy+1]){bx(al,fi+.06,y-.04,PW,.08,.08,pw);for(const a of [a0+.06,a1-.06])bx(a,POFF,y-.04,.08,.08,PD,pw);}
-      bx(al+PW*.25,fo-.6,hy,.7,.7,.7,mat('#8a5a36','wood'));if(R()<.6)bx(al+PW*.25-.15,fo-.65,hy+.7,.45,.45,.45,mat('#8a5a36','wood'));
-      if(o1==='roof'){const r=new THREE.Mesh(B.boxGeo(ax?PW+.7:PD+.9,.14,ax?PD+.9:PW+.7),rf),p=W3(al,POFF,hy+2.75);r.position.set(p.x,p.y,p.z);if(ax)r.rotation.x=-sg*.22;else r.rotation.z=sg*.22;r.castShadow=true;M.group.add(r);}
-      if(o1==='lad'){const gy=hAt(W3(a0+.8,fi-.5,0).x,W3(a0+.8,fi-.5,0).z);for(const s of [-.28,.28])beam(W3(a0+.8+s,fi-.75,gy-.1),W3(a0+.8+s,fi-.05,hy+1),.07,pw);for(let y=gy+.35;y<hy+.9;y+=.4){const k=(y-gy)/(hy+1-gy);bx(a0+.8,fi-.75+.7*k,y,.6,.05,.05,pw);}}}
-    for(const [ax,sg] of [[1,-1],[1,1],[0,-1],[0,1]]){const ps=PLAT.filter(p=>p[0]===ax&&p[1]===sg).sort((a,b)=>a[2]-b[2]);for(let i=1;i<ps.length;i++){const A=ps[i-1],Bp=ps[i];if(Bp[2]-A[2]>=10||A[3]!==Bp[3])continue;
-      const at=ax?Z:X,W3=(a,f,y)=>ax?{x:a,y,z:sg*(at+f)}:{x:sg*(at+f),y,z:a},s0=A[2]+PW/2,s1=Bp[2]-PW/2,hy=A[3],sag=.35;
-      for(let a=s0+.25;a<s1-.1;a+=.5){const k=(a-s0)/(s1-s0),y=hy-.08-sag*Math.sin(Math.PI*k),p=W3(a,POFF,y);const pl=new THREE.Mesh(B.boxGeo(ax?.42:1.2,.06,ax?1.2:.42),pdk);pl.position.copy(p);M.group.add(pl);}
-      for(const f of [POFF-.6,POFF+.6])for(let q=0;q<6;q++){const ya=k=>hy+.95-sag*Math.sin(Math.PI*k),k0=q/6,k1=(q+1)/6;const c=beam(W3(s0+(s1-s0)*k0,f,ya(k0)),W3(s0+(s1-s0)*k1,f,ya(k1)),.035,rope,1);c.castShadow=false;}}}}
-  vzip(4.5,-33.4,{x:4.5,y:10.6,z:-28.4});/* the Crown's summit tower, from the village side */vzip(15.2,-17.2,{x:15.2,y:8.6,z:-12.5});/* the midstone's tower */vzip(46.5,-8,{x:46.5,y:6.6,z:-14.1});
-  /* (Pete, 30 Nov: lifts up the highest points) the west rocks' tower (about 10 m), the NE rocks' tower (8.4 m) and the south-east outcrop's tower */
-  vzip(-55,22,{x:-49.4,y:g(-38.2,19.4)+6.8,z:22});vzip(45.4,-45.6,{x:51,y:8.4,z:-45.6});vzip(55,40.4,{x:49.6,y:g(46,38)+7.2,z:40.4});vzip(25.6,-7.2,{x:17.8,y:14,z:-7.2});/* up the Spire's east face, from beside the shop *//* the east crag, from the north */
-  /* the shop: on the lake's east shore, near the middle */
-  M.shopAt=[{x:24,z:-1,y:g(24,-1),q:1}];keep(24,-1,4);
-  /* low rock ledges against the cliff foot all round, where there's room (more levels at the edges) */
-  for(const [ax,sg] of [[1,-1],[1,1],[0,-1],[0,1]])for(let a=(ax?-X:-Z)+5+R()*4;a<(ax?X:Z)-6;a+=7+R()*10){const ins=2+R()*1.6,x=ax?a:sg*(X-ins),z=ax?sg*(Z-ins):a,L1=3.6+R()*3.4,D1=3.4+R()*1.8;
-    if(!clear(x,z,3.5)||trailD(x,z)<3||hAt(x,z)<0)continue;const g0=hAt(x,z),h1=1.3+R()*.6;chunk(x,z,ax?L1:D1,ax?D1:L1,g0+h1);if(R()<.6){const L2=2.4+R()*1.8;chunk(x+(ax?(R()-.5)*2:sg*1.2),z+(ax?sg*1.2:(R()-.5)*2),ax?L2:2.6,ax?2.6:L2,g0+h1+1.3+R()*.4);}}
-  /* loose rocks in the open (after everything else has claimed its space, so none end up inside a building) */
-  for(const T of TRAILS)for(const [x,z] of T)keep(x,z,1.5);
-  for(let k=0,tr=0;k<46&&tr<900;tr++){const x=(R()-.5)*112,z=(R()-.5)*92;const r=R()<.35?.55+R()*.5:.25+R()*.2;if(!clear(x,z,r+.6)||hAt(x,z)<0||trailD(x,z)<1.4)continue;boulder(x,z,r);keep(x,z,r+.3);k++;}
-  /* trees (they fall when chopped or shot); a clump south of the lake breaks up the long view from the Crown */
-  for(const [x,z] of [[-21.5,-23.5],[31,14],[-17,-4],[-9.3,-33],[2,-6],[-4,-6]])keep(x,z,5);
-  const TREES=['tt_oak','tt_pine','tt_bigoak','tt_smalloak','tt_pine','tt_oak'];
-  for(const [x,z,id] of [[-2,26.8,'tt_bigoak'],[-5.6,28.4,'tt_pine'],[4.6,27.6,'tt_oak'],[1,25.4,'tt_pine'],[17.6,31,'tt_oak']])if(clear(x,z,1.2)){glbTree(id,x,z,7+R()*2.5,R()*6,.7);keep(x,z,2.6);}
-  let nt=0;for(let tr=0;tr<900&&nt<34;tr++){const pine=R()<.45,x=(R()-.5)*112,z=(R()-.5)*92,h=hAt(x,z);if(h<.05||!clear(x,z,2.6)||trailD(x,z)<2.4)continue;if(x>8&&z<-24&&R()<.8)continue;
-    glbTree(pine?'tt_pine':TREES[nt%TREES.length],x,z,6+R()*3.5,R()*6,.7);keep(x,z,2.6);nt++;}
-  /* ground detail: grass tufts, wild flowers and pebbles (trail edges, rock feet, the cliff foot), instanced */
-  {const tuft=(()=>{const P=[];for(let k=0;k<7;k++){const a=k/7*6.283+R()*.5,l=.22+R()*.2,lean=.12+R()*.14,w=.035,cx=Math.cos(a),cz=Math.sin(a),px=-cz*w,pz=cx*w;
-      P.push(px,0,pz,-px,0,-pz,cx*lean,l,cz*lean);}const gq=new THREE.BufferGeometry();gq.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gq.computeVertexNormals();return gq;})();
-    const pb=new THREE.IcosahedronGeometry(.16,0);
-    /* wild flowers: a five-petal head 0.14 m across on a green stem, in little clumps */
-    const head=(()=>{const P=[];for(let k=0;k<5;k++){const a=k/5*6.283,a1=a-.38,a2=a+.38,r=.075,rm=.045;P.push(0,.3,0, Math.cos(a1)*rm,.31,Math.sin(a1)*rm, Math.cos(a)*r,.325,Math.sin(a)*r, 0,.3,0, Math.cos(a)*r,.325,Math.sin(a)*r, Math.cos(a2)*rm,.31,Math.sin(a2)*rm);}
-      const gq=new THREE.BufferGeometry();gq.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gq.computeVertexNormals();return gq;})(),stem=new THREE.CylinderGeometry(.008,.01,.3,3);stem.translate(0,.15,0);
-    const eye=new THREE.SphereGeometry(.022,6,4);eye.translate(0,.315,0);
-    const mk=(geo,m,n,place)=>{const im=new THREE.InstancedMesh(geo,m,n),o=new THREE.Object3D(),c=new THREE.Color();let k=0;for(let tr=0;tr<n*8&&k<n;tr++){const r=place();if(!r)continue;o.position.set(r[0],hAt(r[0],r[1])-.02,r[1]);o.rotation.set((R()-.5)*.5,R()*6.3,(R()-.5)*.5);o.scale.setScalar(r[2]);o.updateMatrix();im.setMatrixAt(k,o.matrix);if(r[3])im.setColorAt(k,c.set(r[3]));k++;}
-      im.count=k;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=false;im.receiveShadow=true;im.userData.dyn=1;M.group.add(im);};
-    const grassy=(x,z)=>{const h=hAt(x,z);return h>.05&&!inBld(x,z)&&!(x>8&&z<-24)&&(-sdR(x,z,-X,X,-Z,Z)>2.5||fbm(x/5+11,z/5)>=.5);};
-    mk(tuft,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9,side:2}),3200,()=>{const x=(R()-.5)*118,z=(R()-.5)*98;if(!grassy(x,z))return null;const td=trailD(x,z);if(td<1.1)return null;if(td>2.6&&R()<.55)return null;return [x,z,.8+R()*.8,['#4f8a2c','#6aa83c','#7fbf48','#5a9634'][Math.floor(R()*4)]];});
-    {const n=520,ims=[new THREE.InstancedMesh(stem,new THREE.MeshStandardMaterial({color:'#4a8a2c',roughness:.9}),n),new THREE.InstancedMesh(head,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.6,side:2}),n),new THREE.InstancedMesh(eye,new THREE.MeshStandardMaterial({color:'#f2c230',roughness:.6}),n)],o=new THREE.Object3D(),c=new THREE.Color();let k=0;
-      for(let tr=0;tr<4000&&k<n;tr++){const x=(R()-.5)*114,z=(R()-.5)*94;if(!grassy(x,z)||trailD(x,z)<1.3)continue;const col=['#ffffff','#ffd21f','#9b6bff','#ff6fa8','#ffffff'][Math.floor(R()*5)],m=2+Math.floor(R()*2);
-        for(let q=0;q<m&&k<n;q++){const fx=x+(R()-.5)*.35,fz=z+(R()-.5)*.35;o.position.set(fx,hAt(fx,fz)-.02,fz);o.rotation.set((R()-.5)*.25,R()*6.3,(R()-.5)*.25);o.scale.setScalar(.85+R()*.45);o.updateMatrix();for(const im of ims)im.setMatrixAt(k,o.matrix);ims[1].setColorAt(k,c.set(col));k++;}}
-      for(const im of ims){im.count=k;im.instanceMatrix.needsUpdate=true;im.castShadow=false;im.receiveShadow=true;im.userData.dyn=1;M.group.add(im);}ims[1].instanceColor.needsUpdate=true;}
-    mk(pb,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.9,flatShading:true}),900,()=>{const x=(R()-.5)*120,z=(R()-.5)*100,e=-sdR(x,z,-X,X,-Z,Z),td=trailD(x,z);if(hAt(x,z)<WY||inBld(x,z))return null;if(!(e<3.2||(td>.9&&td<1.8)||R()<.08))return null;return [x,z,.4+R()*1.2,['#9a9690','#b5b2ab','#85827c'][Math.floor(R()*3)]];});}
-  /* spawns: all round the valley on open ground, never in water, never two close; the game's extra spawns are kept out of the water too */
-  const sp=[];for(let tr=0;tr<5000&&sp.length<12;tr++){const x=(R()-.5)*108,z=(R()-.5)*88;if(!clear(x,z,2.2)||hAt(x,z)<.05)continue;if(sp.some(p=>Math.hypot(p.x-x,p.z-z)<17))continue;sp.push({x,z,y:hAt(x,z),yaw:Math.atan2(-x,-z)});}
-  M.spawns=sp;M.spawnOK=(x,z)=>!(Math.abs(z+6)<2.5&&x>-9&&x<11)&&!(Math.abs(x+9.9)<2.5&&z>-43.5&&z<-22)&&hAt(x,z)>WY+.25&&Math.hypot(x-POOL.x,z-POOL.z)>POOL.r+1&&!inLake(x,z,-1);
-  M.reachSpawns=id=>{const gr=M.grid,k=(id/NL)|0,i=k%gr.nx,x=gr.x0+(i+.5)*CS,z=gr.z0+((k-i)/gr.nx+.5)*CS;return M.spawnOK(x,z);};
-  M.wade=(x,z)=>hAt(x,z)<WY-.06;M.waterY=(x,z)=>M.wade(x,z)?WY:null;M.waterLevel=WY;
-  {const rg=new THREE.RingGeometry(.72,1,28);rg.rotateX(-Math.PI/2);const rings=[];let ri=0;for(let i=0;i<24;i++){const m=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,depthWrite:false}));m.visible=false;m.renderOrder=6;m.userData.dyn=1;M.group.add(m);rings.push({m,t:9,s:1});}
-    M.splash=(x,z,s=1)=>{if(!M.wade(x,z))return;const r=rings[ri];ri=(ri+1)%rings.length;r.t=0;r.s=s;r.m.position.set(x,WY+.02,z);r.m.visible=true;
-      for(let k=0;k<Math.round(3+s*6);k++){const a=Math.random()*6.283,v=.6+Math.random()*1.4*s;spray(x,WY+.05,z,Math.cos(a)*v,1.5+s*2.6*Math.random(),Math.sin(a)*v,.45+s*.25,.16+s*.12,14);}};
-    M.life.push((t,dt)=>{for(const r of rings){if(r.t>1.2)continue;r.t+=dt;const k=r.t/1.2;r.m.visible=r.t<1.2;r.m.scale.setScalar(.15+r.s*1.6*Math.sqrt(k));r.m.material.opacity=.55*(1-k)*(1-k);}});}
-  /* minimap: ground, water and the trails */
-  M.mmPaint=(gx,k,b)=>{gx.fillStyle='#2a2723';gx.fillRect(0,0,(b.x1-b.x0)*k,(b.z1-b.z0)*k);for(let z=b.z0;z<b.z1;z+=1)for(let x=b.x0;x<b.x1;x+=1){const h=hAt(x+.5,z+.5);
-      if(h<WY){gx.fillStyle='#16303c';gx.fillRect((x-b.x0)*k,(z-b.z0)*k,k+.5,k+.5);}else if(Math.abs(x)<X&&Math.abs(z)<Z&&trailD(x+.5,z+.5)<1.2){gx.fillStyle='#3d352a';gx.fillRect((x-b.x0)*k,(z-b.z0)*k,k+.5,k+.5);}}};
-}
-
+/* (the Valley map was taken out on 1 Dec 2026: it moved to the Collection game; its last version here is tagged valley-v1) */
 const MAPS={
  testarena:{modes:['duel'],dev:true,name:'Test Arena',desc:'A plain yard for working on a fighter: half dark tarmac, half pale tiles, on grass, with a few boxes to jump on and a dark wall',sw:['#55b443','#4a4d55','#d9dce1'],build(){testArenaMap();}},
  arena:{modes:['duel'],in1v1:true,name:'Arena',desc:'An open floor with a few pillars and a colourful cross ramp in the middle',sw:['#d9dce1','#e8463a','#2f7fe0'],env:ARENA_NIGHT,build(){arenaMap();}},
- skyhigh:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Rooftop Run',desc:'A city block of rooftops at dusk: gaps to jump, steel stairs and bridges, lift zips, water towers, a billboard catwalk and neon. Miss a jump and you fall',sw:['#ff7a59','#2d2457','#ff4fd8'],
+ skyhigh:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Rooftop Run',desc:'A city block of rooftops at dusk: gaps to jump, steel bridges, lift zips, glass bannisters, a billboard catwalk and neon. Miss a jump and you fall',sw:['#ff7a59','#2d2457','#ff4fd8'],
   env:{top:'#2a2358',mid:'#ff7f5c',bot:'#6a3458',ex:.44,fog:['#a0607a',70,520],hemi:['#ffc0cc','#4a3a5a',1.35],sun:['#ff9a66',2.3],sunOff:[-64,16,-26],fill:.34,glow:['#ff8a5a',.95],disc:['#ffd8b0',.04],clouds:['#ffa0b0','#b07090']},build(){skyHigh();}},
- valley:{modes:['duel'],in1v1:true,name:'Valley',desc:'A river valley ringed by cliffs: rock masses to climb, a waterfall and a mill, a lake island, rope bridges, ziplines across and up the rock faces, a village, a barn and a boathouse',sw:['#86a85a','#a9aaa8','#3f9fc0'],build(){valleyMap();}},
  lagoon:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Lagoon',desc:'One big deck on stilts over a turquoise lagoon: high boardwalks at each end, bridges over to the thatched shop canopy in the middle, a tiki bar either side, palm islands at sunset',sw:['#2fd0c8','#b88250','#ff9fb6'],
   env:{top:'#4256b8',mid:'#ffb08e',bot:'#3fbfca',ex:.4,fog:['#f6b2a8',90,620],hemi:['#c6d2ff','#8a7c78',1.35],sun:['#ffc89c',2.4],sunOff:[-44,22,-58],fill:.32,glow:['#ffb070',.9],disc:['#fff0c8',.04],clouds:['#ffc4d6','#ff97b0']},build(){lagoonMap();}},
  street:{modes:['duel'],name:'Street Life',desc:'A hospital and a home across a suburban road, cars and front yards',sw:['#55b443','#3b3e45','#f4c22b'],build(){
@@ -7529,6 +7062,7 @@ function ladLinks(g){g.lk=new Map();g.wp=null;if(!M.ladders)return;const add=(a,
         /* nothing overhead lower than a body's height above the top of what's in the way */
         const kl=(lv/NL)|0,lx=g.x0+(kl%nx+.5)*CS,lz=g.z0+(((kl/nx)|0)+.5)*CS;/* and open air over the landing all the way up (not a spot on the floor below, under the floorboards) */
      if(ok)for(const b of (g.sb[kl]||[]))if(lx>b.x0-R&&lx<b.x1+R&&lz>b.z0-R&&lz<b.z1+R&&b.y1>g.h[lv]+STEP&&b.y0<top+NAV_H){ok=false;break;}
+     if(gp){const px=dj*1.0,pz=-di*1.0,tx=g.x0+(i+.5)*CS,tz=g.z0+(j+.5)*CS,kl2=(lv/NL)|0,lx2=g.x0+(kl2%nx+.5)*CS,lz2=g.z0+(((kl2/nx)|0)+.5)*CS;for(const [qx,qz] of [[tx+px,tz+pz],[tx-px,tz-pz],[lx2+px,lz2+pz],[lx2-px,lz2-pz]])if(M.edgeDrop(qx,qz))ok=false;}
      if(ok&&(top>h+STEP||g.h[lv]<h-STEP-.02||gp)&&top-h<=2.5&&!ov.some(y=>y<top+NAV_H)){/* (or nothing in the way but a gap a cell wide: step off a sofa into the nook beyond) */add(id,lv,null,true);const e=g.lk.get(id).at(-1);e.hop=1;e.hh=top-h;if(gp)e.hd=rr*CS;}}}}}}}
 function jumpClear(g,i,j,di,dj,r,h,hm,eave){for(let q=0;q<=r;q++){const k=i+di*q+(j+dj*q)*g.nx,L=g.sb[k];if(!L)continue;const cx=g.x0+(i+di*q+.5)*CS,cz=g.z0+(j+dj*q+.5)*CS;
   if(eave&&q>0)continue;for(const b of L){const land=b.y1<=hm+.06,m=q<r?(land?-.01:.2):R;if(cx>b.x0-m&&cx<b.x1+m&&cz>b.z0-m&&cz<b.z1+m&&b.y0<hm+NAV_H&&(q<r?b.y0>h+.05||(q>0&&b.y1>hm+STEP+.02):b.y1>hm+STEP+.02))return false;}}return true;}/* (and a wall standing between you and the ledge, taller than it, stops the jump: no leaping through the arcade's side wall onto its stairs) */
@@ -7636,7 +7170,7 @@ function findPath(fx,fy,fz,tx,ty,tz,partial){const g=M.grid,nx=g.nx,N=nx*g.nz*NL
      instead and walk to a spot a little way along it, rather than ending up stood on a wardrobe under the spot; remembered for a few seconds so the next re-plans go straight to the coarse map */
   if(P.cl[t]!==gen&&t!==s&&partial&&it>=cap&&!pfVia){P.vt=t;P.vat=S.t;const r=pfCoarse(fx,fy,fz,s,t);if(r)return r;}
   if(P.cl[t]!==gen&&t!==s){if(!partial||best===s)return null;t=best;}const ids=[];for(let k=t;k>=0&&k!==s;k=P.f[k])ids.push(k);ids.reverse();
-  const pts=ids.map((id,q)=>{const k=(id/NL)|0,i=k%nx,j=(k-i)/nx,pv=q?ids[q-1]:s,LK=g.lk&&g.lk.get(pv),e=LK&&LK.find(e=>e.to===id);const p={x:g.x0+(i+.5)*CS,z:g.z0+(j+.5)*CS,h:g.h[id]};if(e){if(e.jmp){p.jmp=g.h[id]-g.h[pv];p.lk=e;p.from=pv;if(e.eave)p.eave=1;if(e.hop){p.hop=1;p.hh=e.hh;p.hd=e.hd;}}else{p.lad=e.L;p.up=e.up;}}return p;});
+  const pts=ids.map((id,q)=>{const k=(id/NL)|0,i=k%nx,j=(k-i)/nx,pv=q?ids[q-1]:s,LK=g.lk&&g.lk.get(pv),e=LK&&LK.find(e=>e.to===id);const p={x:g.x0+(i+.5)*CS,z:g.z0+(j+.5)*CS,h:g.h[id]};if(e){if(e.jmp){p.jmp=g.h[id]-g.h[pv];p.lk=e;p.from=pv;if(e.eave)p.eave=1;if(e.hop){p.hop=1;p.hh=e.hh;p.hd=e.hd;if(e.hd){const kf=(pv/NL)|0,fi=kf%nx;p.fx=g.x0+(fi+.5)*CS;p.fz=g.z0+((kf-fi)/nx+.5)*CS;}}}else{p.lad=e.L;p.up=e.up;}}return p;});
   const out=[];let cx=fx,cz=fz,ch=g.h[s],i=0;
   while(i<pts.length){let j=i;while(j+1<pts.length&&j-i<36&&!pts[j+1].lad&&!pts[i].lad&&Math.abs(pts[j+1].h-ch)<.05&&Math.abs(pts[i].h-ch)<.05)j++;
     while(j>i&&!flatLine(cx,cz,pts[j].x,pts[j].z,ch))j--;out.push(pts[j]);cx=pts[j].x;cz=pts[j].z;ch=pts[j].h;i=j+1;}
@@ -8524,7 +8058,7 @@ const WEIGHT={duals:1.08,vector:1.05,smg:1.04,ump:1.03,
   sniper:.92,reaper:.92,titan:.9,flamer:.9,swarm:.88,rocket:.86};
 const weightMul=id=>{if(id==='bat')return 1;const g=GUNS[id];return WEIGHT[id]??(g&&WEIGHT[g.base])??1;};
 function moveSpeed(f,id){return weightMul(id)*(f.ads?(GUNS[id]&&GUNS[id].heavy?3.8:5.6):11.25)*MOVE_MUL*boostMul(f)*(id==='bat'&&S.mode!=='rumble'?1.4:1);} /* bat out: 40% faster (not in Rumble, where everyone is on melee) */
-function physics(f,dt,wx,wz,jump,speed,jumpPress){if(f.edgeFall){edgeFallStep(f,dt);return;}if(f.bot&&f._jl){const J=f._jl;if(J.eave&&f.pos.y<J.h+.05&&S.t-J.t<1.2){wx=0;wz=0;}if(J.hd){const dx=J.x-J.sx,dz=J.z-J.sz,l=Math.hypot(dx,dz)||1;wx=dx/l;wz=dz/l;speed=Math.max(speed||0,11.25*MOVE_MUL);}if(S.t-J.t>1.6||(J.air&&f.grounded)){const miss=J.e&&(J.hop?Math.hypot(f.pos.x-J.x,f.pos.z-J.z)>Math.hypot(f.pos.x-J.sx,f.pos.z-J.sz):f.pos.y<J.h-.3&&Math.hypot(f.pos.x-J.x,f.pos.z-J.z)<1.6);if(miss&&++J.e.fail>=3){const g=M.grid,A=g&&g.lk&&g.lk.get(J.from);if(A){const q=A.indexOf(J.e);if(q>=0)A.splice(q,1);}}if(miss&&f.ai){f.ai.path=null;f.ai.goalT=0;}f._jl=null;}else if(f.grounded&&!J.air){jump=true;jumpPress=true;J.air=1;}else if(!f.grounded){J.air=1;if(J.dh>1.2&&!J.dj&&f.vel.y<(J.dh>3?.8:2.5)){jump=true;jumpPress=true;J.dj=1;}/* the highest ledges (up to ~3.9 m) need the second jump near the top of the first */}}if(f.dazeT>0)speed*=.25;const v=Math.max(Math.hypot(f.vel.x,f.vel.z),(speed||0)*1.25*((CHARS[f.char]||{}).speed||1))+Math.abs(f.vel.y)*.5;
+function physics(f,dt,wx,wz,jump,speed,jumpPress){if(f.edgeFall){edgeFallStep(f,dt);return;}if(f.bot&&f._jl){const J=f._jl;if(J.eave&&f.pos.y<J.h+.05&&S.t-J.t<1.2){wx=0;wz=0;}if(J.hd){const dx=J.x-J.sx,dz=J.z-J.sz,l=Math.hypot(dx,dz)||1;if((J.x-f.pos.x)*dx+(J.z-f.pos.z)*dz>0){wx=dx/l;wz=dz/l;speed=Math.max(speed||0,11.25*MOVE_MUL);}else{wx=0;wz=0;}}if(S.t-J.t>1.6||(J.air&&f.grounded)){const miss=J.e&&(J.hop?Math.hypot(f.pos.x-J.x,f.pos.z-J.z)>Math.hypot(f.pos.x-J.sx,f.pos.z-J.sz):f.pos.y<J.h-.3&&Math.hypot(f.pos.x-J.x,f.pos.z-J.z)<1.6);if(miss&&++J.e.fail>=3){const g=M.grid,A=g&&g.lk&&g.lk.get(J.from);if(A){const q=A.indexOf(J.e);if(q>=0)A.splice(q,1);}}if(miss&&f.ai){f.ai.path=null;f.ai.goalT=0;}f._jl=null;}else if(f.grounded&&!J.air){jump=true;jumpPress=true;J.air=1;if(J.hd){const dx=J.x-J.sx,dz=J.z-J.sz,l=Math.hypot(dx,dz)||1,v=Math.max(f.vel.x*dx/l+f.vel.z*dz/l,4);f.vel.x=dx/l*v;f.vel.z=dz/l*v;}}else if(!f.grounded){J.air=1;if(J.dh>1.2&&!J.dj&&f.vel.y<(J.dh>3?.8:2.5)){jump=true;jumpPress=true;J.dj=1;}/* the highest ledges (up to ~3.9 m) need the second jump near the top of the first */}}if(f.dazeT>0)speed*=.25;const v=Math.max(Math.hypot(f.vel.x,f.vel.z),(speed||0)*1.25*((CHARS[f.char]||{}).speed||1))+Math.abs(f.vel.y)*.5;
   const n=Math.min(5,Math.max(1,Math.ceil(dt*60-.05),Math.ceil(v*dt/.45)));if(n===1){physics1(f,dt,wx,wz,jump,speed,jumpPress);}else for(let i=0;i<n;i++)physics1(f,dt/n,wx,wz,jump,speed,i===0&&jumpPress);
   if(TGQ.length)flushGlass();const bd=M.bounds;if(bd&&!freeEdge(f)){f.pos.x=clamp(f.pos.x,bd.x0+R,bd.x1-R);f.pos.z=clamp(f.pos.z,bd.z0+R,bd.z1-R);}
   if(M.edgeDrop&&f.alive&&!f.finishing&&f.pos.y<(M.dropY!=null?M.dropY:-.4)&&M.edgeDrop(f.pos.x,f.pos.z)&&S.state!=='menu')startEdgeFall(f);}
@@ -8622,7 +8156,7 @@ function botDif(f){const base=DIFF[S.diff];if(f!==ME&&!isFoe(f,ME))return base;
   if(ME.alive&&!ME.downed&&isFoe(f,ME)&&FS.filter(o=>o.alive&&!o.downed&&!isFoe(o,ME)).length===1&&FS.filter(o=>o.alive&&!o.downed&&isFoe(o,ME)).length>=2)return base.solo||(base.solo=Object.assign({},base,{react:base.react+.3,miss:Math.min(.6,base.miss+.15),rof:base.rof*1.2,flinch:base.flinch*1.3}));
   return base;}
 /* 1v1: every Duels map plus the 1v1 maps (1v1 maps first); Duels and Rumble never list 1v1 maps */
-const MAP_SIZE={valley:[3,'120 × 100 m'],wreck:[2,'70 × 50 m'],street:[2,'70 × 50 m'],arena:[2,'70 × 50 m'],rail:[2,'70 × 50 m'],skyhigh:[2,'70 × 50 m'],lagoon:[2,'70 × 50 m'],house:[2,'70 × 50 m']}/* three standard sizes: Biggest 120 x 90, Big 70 x 50, Small 40 x 30 (shown on each map's picture); Mansion ranks 4 so it always lists first as the largest */,mapTier=k=>(MAP_SIZE[k]||[1])[0],mapOK=m=>!!m&&!m.dev/* every map is open in every mode (Duels, 1v1, Rumble) */,oneTop=e=>!!e[1].one,mapRank0=(a,b)=>((a[0]==='arena')-(b[0]==='arena'))/* Arena always last */||(S.one?oneTop(b)-oneTop(a):0)||(b[1].modes[0]===S.mode)-(a[1].modes[0]===S.mode),mapRank=(a,b)=>((a[0]==='arena')-(b[0]==='arena'))/* Arena always last */||(S.mode==='rumble'?mapTier(a[0])-mapTier(b[0]):mapTier(b[0])-mapTier(a[0]))/* then biggest to smallest (Rumble: smallest first, so the small maps fill the top row) */||mapRank0(a,b),mapList=()=>Object.keys(MAPS).filter(k=>mapOK(MAPS[k]));
+const MAP_SIZE={wreck:[2,'70 × 50 m'],street:[2,'70 × 50 m'],arena:[2,'70 × 50 m'],rail:[2,'70 × 50 m'],skyhigh:[2,'70 × 50 m'],lagoon:[2,'70 × 50 m'],house:[2,'70 × 50 m']}/* three standard sizes: Biggest 120 x 90, Big 70 x 50, Small 40 x 30 (shown on each map's picture); Mansion ranks 4 so it always lists first as the largest */,mapTier=k=>(MAP_SIZE[k]||[1])[0],mapOK=m=>!!m&&!m.dev/* every map is open in every mode (Duels, 1v1, Rumble) */,oneTop=e=>!!e[1].one,mapRank0=(a,b)=>((a[0]==='arena')-(b[0]==='arena'))/* Arena always last */||(S.one?oneTop(b)-oneTop(a):0)||(b[1].modes[0]===S.mode)-(a[1].modes[0]===S.mode),mapRank=(a,b)=>((a[0]==='arena')-(b[0]==='arena'))/* Arena always last */||(S.mode==='rumble'?mapTier(a[0])-mapTier(b[0]):mapTier(b[0])-mapTier(a[0]))/* then biggest to smallest (Rumble: smallest first, so the small maps fill the top row) */||mapRank0(a,b),mapList=()=>Object.keys(MAPS).filter(k=>mapOK(MAPS[k]));
 const S={optic:false,touch:(()=>{const v=store.get('duel:touch',null);return v===null?matchMedia('(pointer:coarse)').matches:!!v;})(),mode:store.get('duel:mode','duel')==='rumble'?'rumble':'duel',one:false,fin:store.get('duel:fin','random'),state:'off',map:'street',/* Street Life is picked when the game opens */gun:'gar',cons:'stun',xp:store.get('duel:xp2',null)??store.get('duel:xp',0)*10,fx:store.get('duel:fx','random'),players:(p=>PLAYERS[p]?p:'1v1')(store.get('duel:players','1v1')),ffaN:Math.min(8,+store.get('duel:ffan',4)||4),dmLen:[2,4,6].includes(+store.get('duel:dmlen',4))?+store.get('duel:dmlen',4):4,char:'wednesday',diff:(d=>['easy','normal','hard'].includes(d)?d:d==='extreme'?'hard':'easy')(store.get('duel:diff','easy')),/* Extreme was removed: anyone who had it gets Hard */randMap:false,randChar:true,randGun:true,randCons:true,score:[0,0],round:1,timer:90,t:0,ts:1,slowT:0,
   stats:null,shake:0,lockAt:0,record:store.get('duel:record',{}),menuT:0,locked:false,lockOK:true,paused:false};
 function snapFighter(f){return {id:FS.indexOf(f),team:f.team,char:f.char,x:+f.pos.x.toFixed(3),y:+f.pos.y.toFixed(3),z:+f.pos.z.toFixed(3),vx:+f.vel.x.toFixed(3),vy:+f.vel.y.toFixed(3),vz:+f.vel.z.toFixed(3),
@@ -9777,7 +9311,7 @@ function botThink(f,dt){if(S.test)return{wx:0,wz:0,jump:false};botReckless(f);co
   if(a.goTo){a.roam=a.goTo;a.roamT=99;}/* dev/test: walk to a given spot */
   if((ally&&!see&&!a.lastSeen)||a.goTo){if(!a.goTo&&(!a.roam||Math.hypot(a.roam.x-f.pos.x,a.roam.z-f.pos.z)<2.5||(a.roamT=(a.roamT||0)-dt)<=0)){const b=M.bounds;a.roam=sampleSpot(M.center.x,M.center.z,4,Math.min(b.x1-b.x0,b.z1-b.z0)*.38)||{x:M.center.x,h:0,z:M.center.z};a.roamT=rnd(4,7);a.path=null;a.goalT=0;}
     a.goalT-=dt;if(a.goalT<=0||!a.path){a.goalT=1.2;a.path=findPath(f.pos.x,f.pos.y,f.pos.z,a.roam.x,a.roam.h,a.roam.z,true);}
-    let wx=0,wz=0,jump=false;if(a.path&&a.path.length){const n=a.path[0],dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3)a.path.shift();else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if((n.hd?(d=>d>n.hd-1.2&&d<n.hd+.35)(Math.hypot(n.x-f.pos.x,n.z-f.pos.z)):Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7))&&(n.hop||n.h-f.pos.y>STEP))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,hd:n.hd,sx:f.pos.x,sz:f.pos.z};}}
+    let wx=0,wz=0,jump=false;if(a.path&&a.path.length){const n=a.path[0],dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3)a.path.shift();else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if((n.hd?Math.hypot(n.fx-f.pos.x,n.fz-f.pos.z)<.7:Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7))&&(n.hop||n.h-f.pos.y>STEP))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,hd:n.hd,sx:n.hd?n.fx:f.pos.x,sz:n.hd?n.fz:f.pos.z};}}
     if(a.sideT>0&&(wx||wz)){a.sideT-=dt;const c=Math.cos(1.25*a.sideD),sn=Math.sin(1.25*a.sideD),x=wx*c-wz*sn,z=wx*sn+wz*c;wx=x;wz=z;}
     a.stuckT=(Math.hypot(f.vel.x,f.vel.z)<.8&&(wx||wz))?a.stuckT+dt:0;if(a.stuckT>.7){jump=true;a.goalT=0;a.stuckT=0;a.sideT=.5;a.sideD=(a.sideD||1)*-1;a.roam=null;}
     if(a.railHop){a.railHop=0;jump=true;wx+=(Math.sign(f.pos.x)||1)*.85;}else if(M.railGlow&&f.grounded&&f.pos.y<.45&&(wx||wz)){for(const G of M.railGlow)if(G.hot&&Math.abs(f.pos.x+wx*.65-G.x)<1.35&&Math.random()<.88){jump=true;break;}}
@@ -9901,7 +9435,7 @@ function botThink(f,dt){if(S.test)return{wx:0,wz:0,jump:false};botReckless(f);co
       else if(!see&&a.lastSeen&&a.lostT<6&&st!=='turtle'){gx=a.lastSeen.x;gz=a.lastSeen.z;gy=a.lastSeen.y;}
       else{const b=botSpot('view',f,{T,r0:4,r1:26,range:pr});if(b){gx=b.x;gy=b.h;gz=b.z;}}
       a.path=findPath(f.pos.x,f.pos.y,f.pos.z,gx,gy,gz,true);}usePath=true;}}
-  if(usePath){if(a.path&&a.path.length){const n=a.path[0];const dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3){a.path.shift();}else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if((n.hd?(d=>d>n.hd-1.2&&d<n.hd+.35)(Math.hypot(n.x-f.pos.x,n.z-f.pos.z)):Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7))&&(n.hop||n.h-f.pos.y>STEP))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,hd:n.hd,sx:f.pos.x,sz:f.pos.z};}}
+  if(usePath){if(a.path&&a.path.length){const n=a.path[0];const dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3){a.path.shift();}else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if((n.hd?Math.hypot(n.fx-f.pos.x,n.fz-f.pos.z)<.7:Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7))&&(n.hop||n.h-f.pos.y>STEP))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,hd:n.hd,sx:n.hd?n.fx:f.pos.x,sz:n.hd?n.fz:f.pos.z};}}
     // blocked by something that isn't on the map grid (a car pulling in, another fighter, a fresh wall): hop, recompute and sidestep round it
     if(a.sideT>0&&(wx||wz)){a.sideT-=dt;const c=Math.cos(1.25*a.sideD),sn=Math.sin(1.25*a.sideD),x=wx*c-wz*sn,z=wx*sn+wz*c;wx=x;wz=z;}
     a.stuckT=(Math.hypot(f.vel.x,f.vel.z)<.8&&(wx||wz))?a.stuckT+dt:0;if(a.stuckT>.7){jump=true;a.goalT=0;a.stuckT=0;a.sideT=.5;a.sideD=(a.sideD||1)*-1;}}
@@ -11276,8 +10810,8 @@ function makeThumb(id,force){if(!force&&thumbs[id]&&!thumbsPartial.has(id))retur
 /* menu map pictures: a hero shot of each map, rendered off-screen at a fixed high setting (2x supersampled, sharp shadows) so they look the same on every device.
    HERO_CAM = [x, y, z offsets as fractions of the map size from its centre, field of view]; maps not listed use the default three-quarter view */
 /* bump a map's number whenever its layout or look changes, so players never see its old menu picture after a publish (25 Nov) */
-const MAP_LOOK={valley:4,house:2,wreck:4,rail:5,arena:2,lagoon:4,skyhigh:4,street:2};
-const HERO_CAM={valley:[-.5,.4,.5,38],arena:[-.42,.2,.1,40],rail:[-.55,.3,.55,36],wreck:[.6,.32,-.5,36],lagoon:[-.55,.28,.55,36],street:[-.62,.36,.62,34]},HERO_DEF=[-.6,.34,.6,35];
+const MAP_LOOK={house:2,wreck:4,rail:5,arena:2,lagoon:4,skyhigh:5,street:2};
+const HERO_CAM={arena:[-.42,.2,.1,40],rail:[-.55,.3,.55,36],wreck:[.6,.32,-.5,36],lagoon:[-.55,.28,.55,36],street:[-.62,.36,.62,34]},HERO_DEF=[-.6,.34,.6,35];
 function shootThumb(id,keep,o){const b=M.bounds,c=M.center,r=Math.max(b.x1-b.x0,b.z1-b.z0),hc=HERO_CAM[id]||HERO_DEF;
   /* square pictures (the map picker tiles are square): the old 16:9 shot's width is kept by widening the field of view, so the square shows the same width plus more of the map above and below */
   const OW=o?o.w:1200,OH=o?o.h:1200,SS=o?1:2,saveA=camera.aspect,saveF=camera.fov,savePR=renderer.getPixelRatio(),saveSz=renderer.getSize(new THREE.Vector2()),saveSh=[];

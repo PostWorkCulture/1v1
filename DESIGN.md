@@ -130,7 +130,7 @@ Last updated: 2026-12-01
 - Weapon skins: M4 Voltage, Crossbow Acid Camo and Vector Acid Camo (replaced by the lime skins, 25 Nov); M4 Lime Rush (replaced by Cosmic, 27 Nov).
 - Results: the Change map, Change loadout and Clips buttons (removed 25 Nov).
 - Menus: the PRESS START title screen (removed 1 Dec); the fighter select 30 s countdown (removed 29 Nov); slanted panel sides that slice text, and names cut short with "…" (replaced by cut corners and wrapping, 29 Nov).
-- Effects: the yellow halo/light above shops (removed 25 Nov), stun stars over the head (removed 24 Nov), floating yellow/pink butterflies, confetti, coloured particle squares, the coloured block trail behind a speed-boosted runner (orange for shop Speed, cyan for the Neon Runners; replaced by white heel smoke, 1 Dec), the bursts of coloured blocks when you grab a pickup or the shop hands you an item (replaced by tiny stars in the pickup's colour, 1 Dec), black zig-zag cracks, building smoke, green downed smoke, revive glow, respawn burst, white finisher flash, cartoon outlines, clouds.
+- Effects: the yellow halo/light above shops (removed 25 Nov), stun stars over the head (removed 24 Nov), floating yellow/pink butterflies, confetti, coloured particle squares, the coloured block trail behind a speed-boosted runner (orange for shop Speed, cyan for the Neon Runners; replaced by white heel smoke, 1 Dec), the bursts of coloured blocks when you grab a pickup or the shop hands you an item (replaced by tiny stars in the pickup's colour, 1 Dec), the little grey blocks that flew off walls, floors and rocks when shot (replaced by a faint soft dust puff, 1 Dec), black zig-zag cracks, building smoke, green downed smoke, revive glow, respawn burst, white finisher flash, cartoon outlines, clouds.
 - Beach Please: the jetties and glass promenade walkway (removed 24 Nov).
 - Sky High: the infinity-pool roof terrace (pool, sun decks, teak walls, sculptures, glass balustrade; replaced by Rooftop Run, 1 Dec).
 - Valley: the whole map (moved to the Collection game, Pete 1 Dec; its last version here is git tag `valley-v1`).
@@ -147,6 +147,7 @@ Last updated: 2026-12-01
 ## Part 3 – Daily log (newest first)
 
 ### 2026-12-01
+- Shots hitting solid surfaces (walls, floors, rock, terrain) no longer throw little blocks (Pete): just a faint soft puff of pale dust that swells and fades in about a third of a second. Props keep their own chips.
 - Rooftop Run (Pete): the steel walkways between the roofs removed; every way between roofs is now a jump or a zip (bots jump the gaps too).
 - Rooftop Run (Pete): stairs and water towers removed, zips cut from twelve to six (warehouse to office, middle roof to tower, the long one across, each half), glass bannisters along part of a few higher roof edges; every roof a lighter floor with its own texture, trim and LED colour, LED strips round the rims and corner uplights. Bots now only take gap jumps with a metre of roof either side, from the edge, straight across.
 - Valley removed from imok 1v1 (Pete): it lives on in the Collection game; the last version here is tagged `valley-v1`.

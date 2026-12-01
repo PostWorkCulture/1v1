@@ -5682,22 +5682,20 @@ function railYard(){OPEN_STAIRS=true;const X=RL.X,Z=RL.Z;M.bounds={x0:-X,x1:X,z0
      you shoot straight up, cross in over the edge (high enough to clear the parapet or rail) and drop onto the top pad, or the reverse; jump to let go.
      Bots ride them both ways. Built here in yard coordinates (rlShift doesn't move zip lines) */
   {M.zips=M.zips||[];const cabM=new THREE.MeshStandardMaterial({color:'#8a8f95',metalness:.55,roughness:.45,transparent:true,opacity:.72}),stl=mat('#2c3036',null,{metalness:.5,roughness:.4}),yel=mat('#ffe14d');
-    const hz=canvasTex(64,64,(g,w,h)=>{for(let i=-4;i<8;i++){g.fillStyle=i%2?'#1c1d22':'#ffe14d';g.beginPath();g.moveTo(i*12,0);g.lineTo(i*12+12,0);g.lineTo(i*12+12-h,h);g.lineTo(i*12-h,h);g.closePath();g.fill();}});
-    const zs=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#ffe14d';g.fillRect(0,0,w,h);g.fillStyle='#1c1d22';g.font='bold 38px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ZIP',w/2,h/2+2);});
+    const padM=mat('#3a3f46',null,{metalness:.45,roughness:.55});/* plain dark steel pads, no ZIP signs, steel pulleys (Pete, 1 Dec: no yellow) */
     const beam=(a,b,r,m,cyl)=>{const d=new V3(b.x-a.x,b.y-a.y,b.z-a.z),l=d.length(),o=new THREE.Mesh(cyl?new THREE.CylinderGeometry(r,r,l,6):new THREE.BoxGeometry(r,l,r),m);o.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);o.quaternion.setFromUnitVectors(new V3(0,1,0),d.normalize());M.group.add(o);return o;};
     /* F: the foot pad, T: the top pad, E: where the post stands on top, clr: how far above the top the rider's feet cross over */
     const vzip=(F,T,E,clr)=>{const dx=T.x-F.x,dz=T.z-F.z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,Hy=T.y+clr+ZIP_HANG;
       const p0={x:F.x,y:F.y+ZIP_HANG,z:F.z},p2={x:T.x,y:T.y+ZIP_HANG+.05,z:T.z},l1=Hy-p0.y,l3=Hy-p2.y,len=l1+dl+l3;
       const L={A:p0,B:p2,len,s0:0,sag:0,ux,uz,v:14,vert:1,a:{x:F.x,y:F.y,z:F.z},b:{x:T.x,y:T.y,z:T.z},
         at(s){const d=s*len;if(d<=l1)return{x:F.x,y:p0.y+d,z:F.z};if(d<=l1+dl){const k=(d-l1)/dl;return{x:F.x+dx*k,y:Hy,z:F.z+dz*k};}return{x:T.x,y:Hy-(d-l1-dl),z:T.z};}};M.zips.push(L);
-      for(const P of [F,T]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:hz}));pd.rotation.x=-Math.PI/2;pd.position.set(P.x,P.y+.04,P.z);pd.userData.dyn=1;M.group.add(pd);}
+      for(const P of [F,T]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),padM);pd.rotation.x=-Math.PI/2;pd.position.set(P.x,P.y+.04,P.z);pd.userData.dyn=1;M.group.add(pd);}
       const jx=F.x-E.x,jz=F.z-E.z,jl=Math.hypot(jx,jz),jux=jx/jl,juz=jz/jl;
       beam({x:E.x,y:T.y-.2,z:E.z},{x:E.x,y:Hy+.45,z:E.z},.24,stl);collider(E.x-.12,E.x+.12,T.y,T.y+9,E.z-.12,E.z+.12);/* nobody stands on the post */const cap=deco(new THREE.BoxGeometry(.32,.1,.32),yel,E.x,Hy+.5,E.z);cap.castShadow=false;
       beam({x:E.x+jux*.12,y:Hy+.3,z:E.z+juz*.12},{x:F.x+jux*.35,y:Hy+.3,z:F.z+juz*.35},.18,stl);beam({x:E.x,y:T.y+1.9,z:E.z},{x:E.x+jux*2.4,y:Hy+.22,z:E.z+juz*2.4},.12,stl);
-      const pl=deco(new THREE.CylinderGeometry(.17,.17,.08,14),yel,F.x,Hy+.08,F.z);pl.quaternion.setFromUnitVectors(new V3(0,1,0),new V3(-juz,0,jux));pl.castShadow=false;
+      const pl=deco(new THREE.CylinderGeometry(.17,.17,.08,14),stl,F.x,Hy+.08,F.z);pl.quaternion.setFromUnitVectors(new V3(0,1,0),new V3(-juz,0,jux));pl.castShadow=false;
       for(const [a,b] of [[{x:F.x,y:p0.y,z:F.z},{x:F.x,y:Hy,z:F.z}],[{x:F.x,y:Hy,z:F.z},{x:E.x,y:Hy+.05,z:E.z}]]){const c=beam(a,b,.022,cabM,1);c.castShadow=false;c.userData.dyn=1;}
       {const hb=beam({x:F.x-uz*.25,y:p0.y-.34,z:F.z+ux*.25},{x:F.x+uz*.25,y:p0.y-.34,z:F.z-ux*.25},.025,mat('#ff4fd8'),1);hb.castShadow=false;const st=beam({x:F.x,y:p0.y,z:F.z},{x:F.x,y:p0.y-.34,z:F.z},.03,stl);st.castShadow=false;}
-      const sa=Math.atan2(jux,juz);for(const fz of [-1,1]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(.55,.27),new THREE.MeshBasicMaterial({map:zs}));sg.position.set(E.x+jux*fz*.125,T.y+1.25,E.z+juz*fz*.125);sg.rotation.y=fz>0?sa:sa+Math.PI;M.group.add(sg);}
       M.navWarps=(M.navWarps||[]).concat([{a:[F.x,F.y,F.z],b:[T.x,T.y,T.z],t:[F.x,F.z],c:2,zip:L,dir:1},{a:[T.x,T.y,T.z],b:[F.x,F.y,F.z],t:[T.x,T.z],c:2,zip:L,dir:-1}]);};
     vzip({x:-30.6,y:0,z:-2.5},{x:-27,y:6.95,z:-2.5},{x:-25.15,z:-2.5},1.9);/* the goods shed, up its west wall (over the tall stretch of parapet) */
     vzip({x:32.6,y:0,z:2.45},{x:29,y:7.35,z:2.45},{x:27.15,z:2.45},1.3);/* the engine shed, up its east wall through the gap in the rail */
@@ -6862,14 +6860,14 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
   M.zips=[];const cabM=new THREE.MeshStandardMaterial({color:'#8a8f95',metalness:.55,roughness:.45,transparent:true,opacity:.72});/* (Pete, 29 Nov) the cables a bit less visible: thinner, lighter steel, slightly see-through *//* (Pete, 30 Nov: black and yellow looked too much like a building site) the zip kit is timber, brass and rope to suit the valley: plank pads with a cream painted ring, wooden posts and jibs, brass caps, pulleys and handles, carved wooden ZIP boards */
   const hz=canvasTex(128,128,(gx,w,h)=>{const n=6,ph=h/n;for(let i=0;i<n;i++){gx.fillStyle=['#9a6c45','#865b38','#a3764c'][i%3];gx.fillRect(0,i*ph,w,ph);gx.fillStyle='rgba(38,22,10,.6)';gx.fillRect(0,i*ph,w,2);gx.fillRect(((i*53)%96)+14,i*ph,2,ph);}gx.strokeStyle='#ece0bf';gx.lineWidth=8;gx.beginPath();gx.arc(w/2,h/2,42,0,Math.PI*2);gx.stroke();gx.strokeStyle='#4a3020';gx.lineWidth=7;gx.strokeRect(3.5,3.5,w-7,h-7);});
   const hzL=canvasTex(128,128,(gx,w,h)=>{const n=6,ph=h/n;for(let i=0;i<n;i++){gx.fillStyle=['#9a6c45','#865b38','#a3764c'][i%3];gx.fillRect(0,i*ph,w,ph);gx.fillStyle='rgba(38,22,10,.6)';gx.fillRect(0,i*ph,w,2);gx.fillRect(((i*53)%96)+14,i*ph,2,ph);}gx.strokeStyle='#4a3020';gx.lineWidth=7;gx.strokeRect(3.5,3.5,w-7,h-7);});/* a lift's top landing: planks without the ring */
-  const zs=canvasTex(128,64,(gx,w,h)=>{gx.fillStyle='#6e4728';gx.fillRect(0,0,w,h);gx.fillStyle='rgba(30,16,6,.35)';for(let y=10;y<h;y+=15)gx.fillRect(0,y,w,2);gx.strokeStyle='#3e2716';gx.lineWidth=6;gx.strokeRect(3,3,w-6,h-6);gx.fillStyle='#ece0bf';gx.font='bold 36px Bungee, Impact, sans-serif';gx.textAlign='center';gx.textBaseline='middle';gx.fillText('ZIP',w/2,h/2+2);});const brass=mat('#b08a46',null,{metalness:.65,roughness:.38});
+  const brass=mat('#b08a46',null,{metalness:.65,roughness:.38});
   const zip=(PA,PB,ea=0)=>{const dx=PB.x-PA.x,dz=PB.z-PA.z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,PO=1.85;
     const A={x:PA.x-ux*PO,y:PA.y+ZIP_HANG+.75+ea,z:PA.z-uz*PO},Bn={x:PB.x+ux*PO,y:PB.y+ZIP_HANG+.75,z:PB.z+uz*PO},len=Math.hypot(Bn.x-A.x,Bn.z-A.z);
     const L={A,B:Bn,len,s0:PO/len,sag:Math.min(3.4,len*.045),ux,uz,a:{x:PA.x,y:PA.y,z:PA.z},b:{x:PB.x,y:PB.y,z:PB.z}};M.zips.push(L);
     const pts=[];for(let i=0;i<=40;i++){const q=zipAt(L,i/40);pts.push(new V3(q.x,q.y,q.z));}const cb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.022,6,false),cabM);cb.castShadow=false;cb.userData.dyn=1;M.group.add(cb);
     for(const [P,E] of [[PA,A],[PB,Bn]]){const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:hz}));pd.rotation.x=-Math.PI/2;pd.position.set(P.x,P.y+.04,P.z);pd.userData.dyn=1;M.group.add(pd);
       box(E.x,P.y,E.z,.26,E.y+.5-P.y,.26,'#9a6a42',{mat:woodM,solid:false});collider(E.x-.12,E.x+.12,P.y,P.y+9,E.z-.12,E.z+.12);/* the pole's collider runs well above its cap, so nobody can stand on a zipline pole */const cap=deco(new THREE.BoxGeometry(.32,.1,.32),brass,E.x,E.y+.55,E.z);cap.castShadow=false;
-      for(const fz of [-1,1]){const sgn=new THREE.Mesh(new THREE.PlaneGeometry(.55,.27),new THREE.MeshBasicMaterial({map:zs}));sgn.position.set(E.x,P.y+1.6,E.z+fz*.125);sgn.rotation.y=fz>0?0:Math.PI;M.group.add(sgn);}}
+      }
     M.navWarps=(M.navWarps||[]).concat([{a:[PA.x,PA.y,PA.z],b:[PB.x,PB.y,PB.z],t:[PA.x,PA.z],c:2,zip:L,dir:1},{a:[PB.x,PB.y,PB.z],b:[PA.x,PA.y,PA.z],t:[PB.x,PB.z],c:2,zip:L,dir:-1}]);};
   zip(F.crown,F.ledge);zip(F.look,F.isl1,.3);/* a little higher at the lookout so riders clear its rock *//* (Pete, 29 Nov: too many across) the east crag to the south crags and the NE rocks to the lakeside rocks were taken out */
   /* lift ziplines (Pete, 29 Nov): straight up a rock face. A pad on a stone plinth at the foot, a steel post behind the pad on top with a jib reaching out over the edge;
@@ -6888,7 +6886,7 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
     const pl=deco(new THREE.CylinderGeometry(.17,.17,.08,14),yel,px,Hy+.08,pz);pl.quaternion.setFromUnitVectors(new V3(0,1,0),new V3(-uz,0,ux));pl.castShadow=false;
     for(const [a,b] of [[{x:px,y:p0.y,z:pz},{x:px,y:Hy,z:pz}],[{x:px,y:Hy,z:pz},{x:E.x,y:ye,z:E.z}]]){const c=beam(a,b,.022,cabM,1);c.castShadow=false;c.userData.dyn=1;}
     {const hb=beam({x:px-uz*.25,y:p0.y-.34,z:pz+ux*.25},{x:px+uz*.25,y:p0.y-.34,z:pz-ux*.25},.03,brass,1);hb.castShadow=false;const st=beam({x:px,y:p0.y,z:pz},{x:px,y:p0.y-.34,z:pz},.022,cabM,1);st.castShadow=false;}
-    const sa=Math.atan2(ux,uz);for(const fz of [-1,1]){const sg=new THREE.Mesh(new THREE.PlaneGeometry(.55,.27),new THREE.MeshBasicMaterial({map:zs}));sg.position.set(E.x+ux*fz*.125,T.y+1.25,E.z+uz*fz*.125);sg.rotation.y=fz>0?sa:sa+Math.PI;M.group.add(sg);}
+    
     M.navWarps=(M.navWarps||[]).concat([{a:[px,py,pz],b:[T.x,T.y,T.z],t:[px,pz],c:2,zip:L,dir:1},{a:[T.x,T.y,T.z],b:[px,py,pz],t:[T.x,T.z],c:2,zip:L,dir:-1}]);};
   /* the wooden lookout platforms on the cliffs (PLAT, looks only: they stand outside the edge): a plank deck on four posts with X braces, a rail round the open sides, a crate or two;
      'roof' adds a lean-to roof, 'lad' a ladder up from the scree; two platforms close together on one side are joined by a sagging plank walkway with rope rails */
@@ -7054,14 +7052,13 @@ const MAPS={
    const A={x:ZA.x-ux*PO,y:TOP,z:ZA.z-uz*PO},B={x:ZB.x+ux*PO,y:TOP,z:ZB.z+uz*PO},len=Math.hypot(B.x-A.x,B.z-A.z),s0=PO/len;
    const L={A,B,len,s0,sag:2.2,ux,uz,a:{x:ZA.x,y:FY,z:ZA.z},b:{x:ZB.x,y:FY,z:ZB.z}};M.zips=[L];
    const pts=[];for(let i=0;i<=32;i++)pts.push(new V3(...Object.values(zipAt(L,i/32))));const cab=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),64,.035,6,false),mat('#1c1d22',null,{metalness:.7,roughness:.3}));M.group.add(cab);
-   const hz=canvasTex(64,64,(g,w,h)=>{for(let i=-4;i<8;i++){g.fillStyle=i%2?'#1c1d22':'#ffe14d';g.beginPath();g.moveTo(i*12,0);g.lineTo(i*12+12,0);g.lineTo(i*12+12-h,h);g.lineTo(i*12-h,h);g.closePath();g.fill();}});
-   const zs=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#ffe14d';g.fillRect(0,0,w,h);g.fillStyle='#1c1d22';g.font='bold 38px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('ZIP',w/2,h/2+2);});
+   const padM=mat('#3a3f46',null,{metalness:.45,roughness:.55});/* plain dark steel pads, no ZIP signs (Pete, 1 Dec: no yellow) */
    for(const [E,sg] of [[ZA,-1],[ZB,1]]){/* the deck: a flat top on the ridge, with a yellow edge, the pad and the post behind it */
      const dk=box(E.x,FY-1.6,E.z,4.1,1.6,3.4,'#2c3036',{extra:{metalness:.3,roughness:.6}});const ed=deco(new THREE.BoxGeometry(4.14,.06,3.44),mat('#ffe14d'),E.x,FY+.01,E.z);ed.castShadow=false;
-     const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({map:hz}));pd.rotation.x=-Math.PI/2;pd.position.set(E.x,FY+.05,E.z);M.group.add(pd);
+     const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),padM);pd.rotation.x=-Math.PI/2;pd.position.set(E.x,FY+.05,E.z);M.group.add(pd);
      const px=E===ZA?A.x:B.x,pz=E===ZA?A.z:B.z;box(px,FY,pz,.24,TOP+.5-FY,.24,'#2c3036',{extra:{metalness:.5,roughness:.4}});
      const arm=deco(new THREE.BoxGeometry(.12,.12,.12),mat('#2c3036'),px,TOP+.05,pz);arm.castShadow=true;const cap=deco(new THREE.BoxGeometry(.32,.1,.32),mat('#ffe14d'),px,TOP+.55,pz);cap.castShadow=false;
-     for(const fz of [-1,1]){const sgn=new THREE.Mesh(new THREE.PlaneGeometry(.55,.27),new THREE.MeshBasicMaterial({map:zs}));sgn.position.set(px,FY+1.6,pz+fz*.125);sgn.rotation.y=fz>0?0:Math.PI;M.group.add(sgn);}}
+     }
    M.navWarps=(M.navWarps||[]).concat([{a:[L.a.x,FY,L.a.z],b:[L.b.x,FY,L.b.z],t:[L.a.x,L.a.z],c:2,zip:L,dir:1},{a:[L.b.x,FY,L.b.z],b:[L.a.x,FY,L.a.z],t:[L.b.x,L.b.z],c:2,zip:L,dir:-1}]);}
   /* quiet trap music inside the arcade (Street Life's own loop, sfx/arcademusic.wav): full inside on both floors, a little out on its terrace, fading out within a few metres outside */
   {const x0=SL_CX-5.9*SL_K,x1=SL_CX+5.9*SL_K,z0=-3-6.2*SL_K-.2,z1=-3+6*SL_K+.2,YT=9.6;M.roomBeds=(x,y,z)=>{const dx=Math.max(x0-x,0,x-x1),dz=Math.max(z0-z,0,z-z1),d=Math.hypot(dx,dz);
@@ -8496,7 +8493,7 @@ function zipStep(f,dt,jump,jumpPress){const Z=f.zip;
     f.pos.set(p.x,p.y-ZIP_HANG,p.z);f.vel.set(0,0,0);f.grounded=false;Z.last={x:p.x,z:p.z};
     f.pose={ar:[-3.0,0,.2],al:[-3.0,0,-.2],ll:.45,lr:.2};
     if(!f._zt||!f._zt.parent){const g=new THREE.Group(),m=mat('#2b2d33',null,{metalness:.6,roughness:.35});const tr=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.12),m);tr.position.y=.02;g.add(tr);
-      for(const s of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.05,10),mat('#ffe14d'));w.rotation.x=Math.PI/2;w.position.set(s*.1,.1,0);g.add(w);}
+      for(const s of [-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.05,10),mat('#9aa0a8',null,{metalness:.7,roughness:.3}));/* steel trolley wheels (Pete, 1 Dec: no yellow) */w.rotation.x=Math.PI/2;w.position.set(s*.1,.1,0);g.add(w);}
       const st=new THREE.Mesh(new THREE.BoxGeometry(.03,.32,.03),m);st.position.y=-.18;g.add(st);const hb=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.5,8),mat('#ff4fd8'));hb.rotation.z=Math.PI/2;hb.position.y=-.34;g.add(hb);M.group.add(g);f._zt=g;}
     f._zt.visible=true;f._zt.position.set(p.x,p.y,p.z);f._zt.rotation.y=Math.atan2(L.B.x-L.A.x,L.B.z-L.A.z)+Math.PI/2;
     if(!f.bot&&jumpPress&&Z.t>.35){f.zip=null;f._zt.visible=false;f._zipCD=S.t+ZIP_CD;const kv=L.vert?0:ZIP_V*.6;f.vel.set(L.ux*Z.dir*kv,0,L.uz*Z.dir*kv);return false;}/* let go and drop (straight down off a lift zipline) */

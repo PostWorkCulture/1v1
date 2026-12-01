@@ -7789,7 +7789,18 @@ function footSmoke(f,dt){if(!(f.speedT>0||f.shoeT>0)||!f.alive||f.downed||!f.gro
 function updFootSmoke(dt){const k=Math.exp(-5*dt);for(const P of FSMOKE.list){if(!P.sp.visible)continue;P.t+=dt;const u=Math.min(1,P.t/P.life);P.vx*=k;P.vz*=k;P.sp.position.x+=P.vx*dt;P.sp.position.z+=P.vz*dt;P.sp.position.y+=.4*dt;
   if(M.floorAt){const gy=M.floorAt(P.sp.position.x,P.sp.position.z)+.13+P.t*.4;if(P.sp.position.y<gy&&gy-P.sp.position.y<.6)P.sp.position.y=gy;} /* sloping ground (the Valley): a puff drifting uphill stays on top of the grass instead of sinking into it */
   P.sp.scale.setScalar(P.s0+(P.s1-P.s0)*(1-(1-u)*(1-u)));P.sp.material.opacity=.62*(1-u)*Math.min(1,u*12);if(u>=1)P.sp.visible=false;}}
-function updParts(dt){updPuffs(dt);updFootSmoke(dt);for(let i=0;i<PMAX;i++){const p=parts[i];if(!p.a)continue;p.life+=dt;if(p.life>=p.max){p.a=false;dummy.scale.set(0,0,0);dummy.position.set(0,-999,0);dummy.updateMatrix();pMesh.setMatrixAt(i,dummy.matrix);continue;}
+/* pickup stars (Pete, 1 Dec): grabbing any collectable (the Neon Runners, an armour plate, the Swarm, anything from the shop) gives a small burst of
+   tiny four-point stars in that pickup's colour (every fourth one white): they drift out a short way, twinkle and fade in well under a second.
+   No coloured blocks. Own pool of sprites sharing one white star texture, tinted per star. */
+let STAR_TEX=null;function starTex(){if(STAR_TEX)return STAR_TEX;const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),r=c.createRadialGradient(32,32,0,32,32,18);r.addColorStop(0,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=r;c.fillRect(0,0,64,64);
+  c.fillStyle='#fff';c.beginPath();c.moveTo(32,1);c.lineTo(36,28);c.lineTo(63,32);c.lineTo(36,36);c.lineTo(32,63);c.lineTo(28,36);c.lineTo(1,32);c.lineTo(28,28);c.closePath();c.fill();return STAR_TEX=new THREE.CanvasTexture(cv);}
+const PSTAR={list:[],i:0,N:96};
+function pickupStars(x,y,z,col,n=18){for(let k=0;k<n;k++){let P=PSTAR.list[PSTAR.i];if(!P){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:starTex(),transparent:true,depthWrite:false,toneMapped:false,fog:false}));s.renderOrder=6;s.visible=false;scene.add(s);P=PSTAR.list[PSTAR.i]={sp:s};}PSTAR.i=(PSTAR.i+1)%PSTAR.N;
+    const a=Math.random()*TAU,u=Math.random()*1.6-.6,s=Math.sqrt(Math.max(0,1-Math.min(1,u*u))),v=1.6+Math.random()*2.4;P.sp.position.set(x+Math.cos(a)*s*.4,y+rnd(-.25,.25),z+Math.sin(a)*s*.4);P.vx=Math.cos(a)*s*v;P.vz=Math.sin(a)*s*v;P.vy=u*v*.7+.8;
+    P.t=0;P.life=.6+Math.random()*.35;P.sz=.16+Math.random()*.16;P.ph=Math.random()*TAU;P.sp.material.color.set(k%4===3?'#ffffff':col);P.sp.material.rotation=Math.random()*1.57;P.sp.material.opacity=0;P.sp.scale.setScalar(.01);P.sp.visible=true;}}
+function updPickupStars(dt){const k=Math.exp(-3.5*dt);for(const P of PSTAR.list){if(!P.sp.visible)continue;P.t+=dt;const u=P.t/P.life;if(u>=1){P.sp.visible=false;continue;}P.vx*=k;P.vy*=k;P.vz*=k;P.sp.position.x+=P.vx*dt;P.sp.position.y+=P.vy*dt;P.sp.position.z+=P.vz*dt;
+  P.sp.scale.setScalar(P.sz*(.5+.5*Math.min(1,u*6))*(.7+.3*Math.sin(P.ph+P.t*22)));P.sp.material.opacity=Math.min(1,u*10)*(u>.55?1-(u-.55)/.45:1);}}
+function updParts(dt){updPuffs(dt);updFootSmoke(dt);updPickupStars(dt);for(let i=0;i<PMAX;i++){const p=parts[i];if(!p.a)continue;p.life+=dt;if(p.life>=p.max){p.a=false;dummy.scale.set(0,0,0);dummy.position.set(0,-999,0);dummy.updateMatrix();pMesh.setMatrixAt(i,dummy.matrix);continue;}
   const d=Math.exp(-1.6*dt);p.vx*=d;p.vz*=d;p.vy=p.vy*d-p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.03){p.y=.03;p.vy*=-.3;}p.rx+=dt*6;
   const k=Math.pow(1-p.life/p.max,.5)*p.size;dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(p.rx,p.ry,0);dummy.scale.set(k,k,k);dummy.updateMatrix();pMesh.setMatrixAt(i,dummy.matrix);}
   pMesh.instanceMatrix.needsUpdate=true;}
@@ -8900,7 +8911,7 @@ function updShoes(dt){SHOE.t+=dt;
   if(!SHOE.grp)return;if(!SHOE.vis){if(S.state==='fight'){SHOE.back-=dt;if(SHOE.back<=0)placeShoes();}return;}
   SHOE.pad.userData.tick(SHOE.t);SHOE.pair.rotation.y=-.5+SHOE.t*.9;SHOE.pair.position.y=.42+Math.sin(SHOE.t*2.4)*.04;
   if(S.state!=='fight')return;for(const f of FS){if(!f.alive||f.downed||f.finishing)continue;if(Math.hypot(f.pos.x-SHOE.x,f.pos.z-SHOE.z)<PICK_R&&Math.abs(f.pos.y-SHOE.y)<1.6){
-    f.shoeT=SHOE_T;SHOE.vis=false;SHOE.grp.visible=false;SHOE.back=SHOE_BACK;emit(SHOE.x,SHOE.y+.6,SHOE.z,{n:30,speed:5,up:2,size:.14,life:.5,grav:0,colors:[SHOE_CY,'#ffffff','#8ff4ff']});sfx('bing',f,{range:12});
+    f.shoeT=SHOE_T;SHOE.vis=false;SHOE.grp.visible=false;SHOE.back=SHOE_BACK;pickupStars(SHOE.x,SHOE.y+.7,SHOE.z,SHOE_CY);sfx('bing',f,{range:12});
     feedMsg(f===ME?'<span class="y">You</span><em>grabbed the Neon Runners</em>':`${tg(f)}<em>grabbed the Neon Runners</em>`);break;}}}
 /* ===== Swarm pickup: the Swarm launcher is no longer a loadout choice. A crate-less floating launcher turns up at a random spot 10 s into each round
    (every map, every mode); grab it to swap it in for your gun for 2 shots (one mag: two bursts of 4 micro-missiles), then your own gun comes back. A new one
@@ -8918,11 +8929,11 @@ function updSwarm(dt){if(!SWM.grp)return;if(SWM.grp.visible){SWM.grp.visible=fal
   SWM.spin.rotation.y+=dt*1.6;SWM.spin.position.y=Math.sin(S.t*2.2)*.1;SWM.ring.material.opacity=.55+Math.sin(S.t*4)*.2;if(S.state!=='fight')return;
   for(const f of FS){if(!f.alive||f.downed||f.finishing||f.shopGun)continue;if(Math.hypot(f.pos.x-SWM.x,f.pos.z-SWM.z)<PICK_R&&Math.abs(f.pos.y-SWM.y)<1.6){
     f.shopGun='swarm';f.ammo.swarm=GUNS.swarm.mag;f.swarmMags=1;f.slot=-1;equip(f,2);SWM.vis=false;SWM.grp.visible=false;SWM.back=SWM_BACK;
-    emit(SWM.x,SWM.y+.9,SWM.z,{n:28,speed:5,up:2,size:.15,life:.5,grav:0,colors:[SWM_C,'#ffffff','#ffd0a0']});sfx('bing',f,{range:12});
+    pickupStars(SWM.x,SWM.y+.9,SWM.z,SWM_C);sfx('bing',f,{range:12});
     if(f===ME)feedMsg('<span class="y">You</span><em>picked up the Swarm</em>');else feedMsg(`${tg(f)}<em>picked up the Swarm</em>`);break;}}}
 function updPlates(dt){for(const P of M.plates||[]){if(P.back>0){P.back-=dt;if(P.back<=0){if(P.move){P.move=0;movePlate(P);}P.grp.visible=true;}continue;}P.plate.rotation.y+=dt*2;P.grp.position.y=P.y+.9+Math.sin(S.t*2.5)*.12;
   if(S.state!=='fight')continue;for(const f of FS){if(!f.alive||f.downed||(f.armor||0)>=100)continue;if(Math.hypot(f.pos.x-P.x,f.pos.z-P.z)<PICK_R&&Math.abs(f.pos.y-P.y)<1.6){f.armor=Math.min(100,(f.armor||0)+50);P.back=PLATE_BACK;P.move=1;P.grp.visible=false;
-    emit(P.x,P.y+.9,P.z,{n:24,speed:4,up:2,size:.16,life:.5,grav:0,colors:['#2f7fe0','#bfe3ff','#ffffff']});sfx('plate',f,{range:10});if(f===ME)feedMsg('<span class="y">You</span><em>picked up armour</em>');break;}}}}
+    pickupStars(P.x,P.y+.9,P.z,'#2f7fe0');sfx('plate',f,{range:10});if(f===ME)feedMsg('<span class="y">You</span><em>picked up armour</em>');break;}}}}
 function resetPlates(){const L=M.plates||[];for(const P of L){P.back=0;P.move=0;P.x=P.z=1e5;}for(const P of L){movePlate(P,false);P.grp.visible=true;}}
 function blastProps(at,Rr,src){knockBlast(at,Rr,src);ruinBlast(at,Rr,src);for(const c of M.cars||[]){if(!c.alive)continue;const b=c.boxes[0],px=clamp(at.x,b.x0,b.x1),py=clamp(at.y,b.y0,b.y1),pz=clamp(at.z,b.z0,b.z1);if(Math.hypot(px-at.x,py-at.y,pz-at.z)<=Math.max(1.5,Rr*.55))wreckCar(c,at);}
   for(const b of M.chips||[]){if(b.broken)continue;const px=clamp(at.x,b.x0,b.x1),py=clamp(at.y,b.y0,b.y1),pz=clamp(at.z,b.z0,b.z1),dd=Math.hypot(px-at.x,py-at.y,pz-at.z);if(b.wood&&dd<Rr*.75)breakChip(b,at);else if(dd<Rr)damageWood(b,90*(1-dd/Rr)+20,new V3(px,py,pz));}
@@ -9482,7 +9493,7 @@ function renderShop(force){const L=shopList(),sig=L.map(it=>it.can(ME)?1:0).join
 function shopPress(f,it){const sh=(M.shops||[]).reduce((a,b)=>!a||Math.hypot(f.pos.x-b.x,f.pos.z-b.z)<Math.hypot(f.pos.x-a.x,f.pos.z-a.z)?b:a,null);f.pressT=.55;if(sh&&sh.press)sh.press(it);}
 function buyShop(i){if(NET.role==='client'&&S.shopOpen&&ME.shopCD<=0){queueAct('buy:'+i);}const it=shopList()[i];if(!it||!S.shopOpen||!canShopNow()||ME.shopCD>0||!it.can(ME))return;
   it.buy(ME);shopPress(ME,it);sfx('cash',null,{vol:.5});ME.shopCD=SHOP_CD;S.stats.bought=(S.stats.bought||0)+1;closeShop();S.shopMsg=`Got ${it.name}! Shop restocks in ${SHOP_CD}s`;S.shopMsgT=2.2;
-  emit(ME.pos.x,ME.pos.y+1.4,ME.pos.z,{n:26,speed:4,size:.2,life:.55,grav:-1,colors:[it.col,'#ffc61a','#ffffff']});}
+  pickupStars(ME.pos.x,ME.pos.y+1.4,ME.pos.z,it.col);}
 /* round card pips (5 = first to 5) */
 const pp5=(n,o)=>Array.from({length:5},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('');
 /* lucky dip pickup card: the item's icon tile, a red "Lucky dip" label, its name and what it does */
@@ -9494,12 +9505,12 @@ function shopRoll(){const L=shopList(),ok=[];L.forEach((it,i)=>{if(it.can(ME))ok
   if(!ok.length){if(!(S.shopMsgT>0)){S.shopMsg='Nothing new for you here right now';S.shopMsgT=1.5;}return;}
   const i=ok[Math.floor(Math.random()*ok.length)],it=L[i];if(NET.role==='client')queueAct('buy:'+i);
   it.buy(ME);shopPress(ME,it);sfx('bing');ME.shopCD=SHOP_CD;S.stats.bought=(S.stats.bought||0)+1;shopToast(it);
-  emit(ME.pos.x,ME.pos.y+1.4,ME.pos.z,{n:26,speed:4,size:.2,life:.55,grav:-1,colors:[it.col,'#ffc61a','#ffffff']});}
+  pickupStars(ME.pos.x,ME.pos.y+1.4,ME.pos.z,it.col);}
 // bots shop too: what they'd want right now (index into the shop list, or -1)
 function botShopWant(f){const L=shopList();const want=id=>{const i=L.findIndex(it=>it.id===id);return i>=0&&L[i].can(f)?i:-1;};
   let i;if(f.hp<f.hpMax*.6&&(i=want('health'))>=0)return i;if((f.armor||0)<50&&(i=want('armor'))>=0)return i;if(Math.random()<.3&&(i=want('gold'))>=0)return i;if(Math.random()<.2&&(i=want('flamer'))>=0)return i;if(Math.random()<.2&&(i=want('swarm'))>=0)return i;if(!(f.speedT>0)&&(i=want('speed'))>=0)return i;return -1;}
 function botBuy(f){if(botShopWant(f)<0||f.shopCD>0)return false;const L=shopList().filter(it=>it.can(f)),it=L[Math.floor(Math.random()*L.length)];if(!it)return false;it.buy(f);shopPress(f,it);f.shopCD=SHOP_CD;sfx('bing',f,{range:14});
-  emit(f.pos.x,f.pos.y+1.4,f.pos.z,{n:20,speed:4,size:.2,life:.5,grav:-1,colors:[it.col,'#ffc61a','#ffffff']});return true;}
+  pickupStars(f.pos.x,f.pos.y+1.4,f.pos.z,it.col);return true;}
 function throwNade(f,dir){if(!(f.nades>0||f.goldNade>0)||f.nadeT>0||!f.alive||f.downed||f.finishing||f.stunT>0||S.state!=='fight')return false;
   const from=throwFrom(f);sfx('throw',f,{wpn:1});spawnProj(f,'grenade',from,dir||throwDirFor(f));if(f.goldNade>0){f.goldNade--;const P=projs[projs.length-1];P.gold=true;P.mesh.traverse(o=>{if(o.isMesh){o.material=GOLD_NADE_M;}});}else f.nades--;f.nadeT=.9;f.swingT=f.swingD=.32;return true;}
 const GOLD_NADE_M=new THREE.MeshStandardMaterial({color:'#ffc61a',metalness:.9,roughness:.22,emissive:'#7a4a00',emissiveIntensity:.6});

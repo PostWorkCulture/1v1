@@ -4828,7 +4828,7 @@ function addBuildingSpawns(){const g=M.grid,b=M.bounds,c=M.center;if(!g||!M.spaw
   const pick=(list,n)=>{const out=[];const pool=list.sort(()=>Math.random()-.5);for(const p of pool){if(out.length>=n)break;if(M.spawns.concat(out).some(s=>Math.hypot(s.x-p.x,s.z-p.z)<9))continue;out.push(p);}return out;};
   for(const p of [...pick(hi,4),...pick(ins,3)])M.spawns.push({x:p.x,z:p.z,y:p.y,yaw:Math.atan2(c.x-p.x,c.z-p.z),bld:1});}
 function clearMap(){M.onReset=[];if(M.group){scene.remove(M.group);M.group.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
-  M.group=new THREE.Group();scene.add(M.group);M.boxes=[];M.life=[];M.movers=[];M.props=[];M.chips=[];M.knocks=[];M.blds=[];M.trains=[];M.fires=[];M.ladders=[];M.cars=[];M.mmPaint=null;M.shopAt=null;M.shopOK=null;M.wade=null;M.quietWade=null;M.roomBeds=null;M.zips=null;M.navWarps=null;M.spotBias=null;M.stepSurf=null;M.batchZone=null;M.byPlayers=null;M.floorName=null;M.floorAt=null;M.floorMax=null;M.waterLevel=null;M.noDrums=null;M.reachSpawns=null;M.spawnOK=null;M.splash=null;M.waterY=null;M.deepWater=false;M.flockLists=null;M.gulls=null;M.boats=null;M.railGlow=null;M.traps=null;M.trapSet=null;M.edgeDrop=null;M.edgeN=null;M.thumb=null;}
+  M.group=new THREE.Group();scene.add(M.group);M.boxes=[];M.life=[];M.movers=[];M.props=[];M.chips=[];M.knocks=[];M.blds=[];M.trains=[];M.fires=[];M.ladders=[];M.cars=[];M.mmPaint=null;M.shopAt=null;M.shopOK=null;M.wade=null;M.quietWade=null;M.roomBeds=null;M.zips=null;M.navWarps=null;M.spotBias=null;M.stepSurf=null;M.batchZone=null;M.byPlayers=null;M.floorName=null;M.floorAt=null;M.floorMax=null;M.waterLevel=null;M.noDrums=null;M.reachSpawns=null;M.spawnOK=null;M.splash=null;M.waterY=null;M.deepWater=false;M.flockLists=null;M.gulls=null;M.boats=null;M.railGlow=null;M.traps=null;M.trapSet=null;M.edgeDrop=null;M.edgeN=null;M.dropY=null;M.edgeGuard=false;M.gapHops=false;M.roofFall=null;M.reckMul=null;M.thumb=null;}
 
 let OPEN_STAIRS=false;
 /* ================= Wreck Cove ================= */
@@ -5512,7 +5512,7 @@ function railYard(){OPEN_STAIRS=true;const X=RL.X,Z=RL.Z;M.bounds={x0:-X,x1:X,z0
       for(const [a,b,c,d] of [[bx1-.08,bx1,bz0,bz1],[bx0,bx1,bz1-.08,bz1]])box((a+b)/2,BY,(c+d)/2,b-a,1,d-c,'#3a3d45',{mat:stl,edges:false});
       for(let z=bz0+1;z<bz1;z+=2.5)deco(B.boxGeo(.14,BY-.25,.14),stl,bx1-.2,(BY-.25)/2,z);}
     rlDrum(x0+1.4,H+.35,-8.2);rlDrum(x0+2.2,H+.35,-8.5);rlDrum(x1-1.2,H+.35,-8.8);/* fuel drums on the roof */
-    for(const [z,w] of [[2.6,3]])wcBox(-25.5-w/2,-25.5+w/2,H+.35,H+1.0,z-1.2,z+1.2,'#bfe6ff',{extra:{roughness:.1,metalness:.3}});
+    /* (Pete, 1 Dec) the pale grey roof-light block beside the hatch's yellow rail was taken out: it was right in the way */
     /* one straight, gentle flight from the floor up through the roof hatch (no mezzanine): 27 low steps (about 26 cm up, 45 cm deep), 3.4 m wide,
        down the middle of the shed so every door stays clear; you walk off the top step straight onto the roof */
     wcStairs(5.35,-1,-27.2,-23.8,0,H+.35,27,.45,'#9aa0a8',true);wcBox(-27.2,-23.8,H+.2,H+.35,hz0-.02,-6.8,'#9aa0a8');
@@ -6078,95 +6078,127 @@ function skyWin(seed,facade,lit){const r=onePr(seed),cells=[];for(let y=0;y<16;y
 /* a building box with its window texture scaled to its size, so every building shares one material and batches into one draw */
 function cityBox(x,y0,z,w,h,d,ry,m,cast){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv;for(let f=0;f<6;f++){const su=f<2?d:w;for(let v=0;v<4;v++){const i=f*4+v;if(f===2||f===3)uv.setXY(i,.01,.01);else uv.setXY(i,uv.getX(i)*su/12,uv.getY(i)*h/18);}}
   const o=new THREE.Mesh(g,m);o.position.set(x,y0+h/2,z);o.rotation.y=ry||0;o.castShadow=!!cast;o.receiveShadow=!!cast;M.group.add(o);return o;}
-function skyHigh(){const X=25,Z=35;/* 50 x 70 m (Big size, 26 Nov; was 30 x 40): an infinity-pool roof terrace */M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};const pr=onePr(4242);
-  /* the glass is all that stands between you and a sixty-floor drop: past the roof's edge there's no floor */
-  M.edgeDrop=(x,z)=>Math.abs(x)>X+.1||Math.abs(z)>Z+.1;try{document.fonts&&document.fonts.load('40px Creepster');}catch(e){}/* the Man Down lettering, fetched ahead of time */
-  /* the city: towers all round, most of them well below this roof, a few taller ones, windows lighting up */
-  const wm=[skyWin(1,'#2b3142',.3),skyWin(2,'#3a3236',.45),skyWin(3,'#1f2a3a',.22),skyWin(4,'#4a4440',.36)],roof=mat('#55575d');
-  for(let i=0;i<175;i++){const a=pr()*TAU,d=62+Math.pow(pr(),.9)*400,x=Math.cos(a)*d,z=Math.sin(a)*d,w=12+pr()*18,dp=12+pr()*18;
-    let top=pr()<.5?-40+pr()*60:-130+pr()*100;if(d>200)top+=pr()*40;if(pr()<.14&&d>100)top=20+pr()*70;
-    cityBox(x,-300,z,w,top+300,dp,pr()*Math.PI,wm[(pr()*4)|0]);
-    if(pr()<.35)deco(new THREE.BoxGeometry(w*.5,3+pr()*4,dp*.5),roof,x,top+2.5,z).castShadow=false;
-    if(pr()<.2)deco(gC(.4,.6,10+pr()*14,6),mat('#8a8c92'),x,top+8,z).castShadow=false;}
-  /* this tower and its roof */
-  cityBox(0,-300,0,2*X+.2,299.6,2*Z+.2,0,skyWin(9,'#2d3446',.25));
-  floor(-X,X,-Z,Z,'#b9b2a8','tile',0,2);
-  deco(new THREE.BoxGeometry(2*X+.2,.5,2*Z+.2),mat('#7d7f86'),0,-.26,0).castShadow=false;
-  for(const [x,z,w,d] of [[0,Z+.05,2*X+.2,.1],[0,-Z-.05,2*X+.2,.1],[X+.05,0,.1,2*Z+.2],[-X-.05,0,.1,2*Z+.2]])deco(new THREE.BoxGeometry(w,.14,d),mat('#8d8f95'),x,-.06,z).castShadow=false;
-  skyRail(X,Z);
-  /* ---------- the infinity pool roof (24 Nov): no helipad, no chopper. A shallow flush pool in the middle, open along its long sides, with solid teak walls
-     across its two short ends (crouch behind them, stand to shoot over); a raised teak sun deck 2.2 m up across each end with real cover on it (a solid parapet
-     with a glass window in it along the front, a bar counter, a sculpture and a cabana booth with low solid walls) and one wide flight up to it; an L of teak
-     cover walls and a sculpture down each long side of the roof. Point-symmetric, so both ends play the same ---------- */
-  {const conc=mat('#3a3e45',null,{roughness:.6}),steel=mat('#dfe3e8',null,{metalness:.9,roughness:.2}),teak=mat('#f0e4d8','cedar',{roughness:.6}),stone=mat('#e9e4da','slab',{roughness:.7}),
-      soil=mat('#4a3626',null,{roughness:1}),leaf=mat('#3f8a45',null,{roughness:.7,flatShading:true}),leaf2=mat('#5cae55',null,{roughness:.7,flatShading:true}),
-      GO={mat:HOUSE_GLASS,prop:'glass',hp:1,snd:'frost',wood:false,shadow:false,edges:false},GU={mat:HOUSE_GLASS,wood:false,shadow:false,edges:false},SO={wood:false,chip:false,edges:false};
-    /* a glass run along x (at z) or z (at x): panes up to 2 m between slim steel posts and a steel top rail; tough glass can't be broken */
-    const glassRun=(ax,at,a0,a1,y0,y1,tough)=>{const L=a1-a0,n=Math.max(1,Math.round(L/2)),w=L/n;
-      for(let i=0;i<n;i++){const c=a0+(i+.5)*w;box(ax?c:at,y0,ax?at:c,ax?w-.04:.06,y1-y0,ax?.06:w-.04,'#8fcdef',tough?GU:GO);}
-      for(let i=0;i<=n;i++){const c=a0+i*w;deco(B.boxGeo(.07,y1-y0,.07),steel,ax?c:at,(y0+y1)/2,ax?at:c).castShadow=false;}
-      deco(B.boxGeo(ax?L+.07:.09,.05,ax?.09:L+.07),steel,ax?(a0+a1)/2:at,y1+.02,ax?at:(a0+a1)/2).castShadow=false;};
-    /* solid teak cover: a wall or counter with a stone coping (stops bullets) */
-    const teakWall=(x0,x1,z0,z1,y0,h)=>{box((x0+x1)/2,y0,(z0+z1)/2,x1-x0,h,z1-z0,'#a06a3e',{mat:teak,...SO});deco(B.boxGeo(x1-x0+.08,.06,z1-z0+.08),stone,(x0+x1)/2,y0+h+.03,(z0+z1)/2).castShadow=false;};
-    const planter=(x0,x1,z0,z1,y0,h,tree)=>{box((x0+x1)/2,y0,(z0+z1)/2,x1-x0,h,z1-z0,'#3a3e45',{mat:conc,...SO});deco(B.boxGeo(x1-x0-.16,.04,z1-z0-.16),soil,(x0+x1)/2,y0+h+.01,(z0+z1)/2).castShadow=false;
-      const n=Math.max(2,Math.round((x1-x0)*(z1-z0)/1.6));for(let i=0;i<n;i++)deco(new THREE.IcosahedronGeometry(.32+((i*7)%5)*.05,0),i%2?leaf:leaf2,x0+.35+((i*.618)%1)*(x1-x0-.7),y0+h+.25,z0+.35+((i*.382+.2)%1)*(z1-z0-.7)).castShadow=false;
-      if(tree){const cx=(x0+x1)/2,cz=(z0+z1)/2;deco(gC(.1,.14,2.6,8),mat('#6b4a32'),cx,y0+h+1.3,cz);for(let k=0;k<5;k++)deco(new THREE.IcosahedronGeometry(.9-k*.08,1),k%2?leaf:leaf2,cx+Math.cos(k*1.3)*.5,y0+h+2.7+k*.25,cz+Math.sin(k*1.3)*.5);}};
-    /* a sculpture on a solid black stone plinth (1.1 m: cover to crouch behind, and the piece itself stops shots up to about 2.7 m): a polished chrome knot,
-       a split gold orb or a twisting white marble column */
-    const sculpt=(cx,cz,y0,kind,ry,ph=1.1)=>{const P=1.6;box(cx,y0,cz,P,ph,P,'#1d1f24',{mat:mat('#1d1f24','slab',{roughness:.35,metalness:.2}),...SO});deco(B.boxGeo(P+.08,.05,P+.08),steel,cx,y0+ph+.02,cz).castShadow=false;
-      const top=y0+ph+.05,g=new THREE.Group();g.position.set(cx,top,cz);g.rotation.y=ry||0;g.scale.setScalar(1.3);M.group.add(g);const env=lgSteel().envMap,shine=(c,r)=>new THREE.MeshStandardMaterial({color:c,metalness:env?1:.7,roughness:r,envMap:env,envMapIntensity:1.35});const add=(geo,m,x,y,z,rx,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx||0,0,rz||0);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
-      if(kind===0){add(new THREE.TorusKnotGeometry(.42,.13,140,18,2,3),shine('#f4f6f9',.08),0,.85,0);add(gC(.06,.06,.3,10),steel,0,.15,0);collider(cx-.75,cx+.75,top,top+1.9,cz-.75,cz+.75);}
-      else if(kind===1){const gold=shine('#f2c24e',.16);for(const sd of [-1,1])add(new THREE.SphereGeometry(.62,32,16,sd>0?0:Math.PI,Math.PI),gold,sd*.12,.72,0,0,0).rotation.y=Math.PI/2;
-        add(gC(.5,.6,.1,24),mat('#2a2c31',null,{metalness:.6,roughness:.3}),0,.05,0);collider(cx-.75,cx+.75,top,top+1.75,cz-.75,cz+.75);}
-      else{const mb=mat('#f4f2ee','slab',{roughness:.25});for(let k=0;k<7;k++){const o=add(B.boxGeo(.62-k*.03,.24,.62-k*.03),mb,0,.12+k*.24,0);o.rotation.y=k*.22;}add(new THREE.SphereGeometry(.16,16,12),shine('#f2c24e',.16),0,1.86,0);collider(cx-.5,cx+.5,top,top+2.5,cz-.5,cz+.5);}};
-    const st=St(0,0,1),stairs=(z0,dir,x0,x1,h,n)=>st.stairs(z0,dir,Math.min(x0,x1),Math.max(x0,x1),0,n,h/n,.44,'#cfc9bf',true);
-    /* the pool: a shallow flush pool (mosaic floor, rippling water you wade through), open along its long sides, solid teak walls across its short ends */
-    /* middle-of-the-map cover height: crouched (eye about 1.7 m) you're hidden, stood up (eye 2.35 m) you can shoot over */
-    const CH=1.8,PX=5,PZ=11,PW=.13;/* (a bigger pool on the bigger roof) */floor(-PX,PX,-PZ+.15,PZ-.15,'#3aa3c8','mosaic',.012,1);
-    for(const s of [1,-1]){teakWall(-PX-.1,PX+.1,s*PZ-.15,s*PZ+.15,0,CH);deco(B.boxGeo(.3,.03,2*PZ-.3),stone,s*(PX+.15),.015,0).castShadow=false;}
-    {const wm=new THREE.MeshStandardMaterial({color:'#7fd3ec',map:TX.ripple,transparent:true,opacity:.62,roughness:.06,metalness:.1,emissive:'#2b8fb5',emissiveIntensity:.25,depthWrite:false});
-      const g=new THREE.PlaneGeometry(2*PX,2*PZ-.3);g.rotateX(-Math.PI/2);const w=new THREE.Mesh(g,wm);w.position.set(0,PW,0);w.renderOrder=3;w.userData.dyn=1;M.group.add(w);
-      
-      M.life.push(t=>{w.position.y=PW+Math.sin(t*1.4)*.01;});M.wade=(x,z)=>Math.abs(x)<PX&&Math.abs(z)<PZ-.15;M.waterY=(x,z)=>M.wade(x,z)?PW:null;waterRings(()=>PW);}
-    for(const s of [1,-1]){const H=2.2,zf=s*28.2,zb=s*33.8,/* the decks sit 1.2 m in from the 35 m ends */za=Math.min(zf,zb),zz=Math.max(zf,zb),Z=v=>s*v;
-      /* the sun deck: a solid teak-clad block (its face is cover too), glass along the back and the ends */
-      const DX=X-1.2;box(0,0,(za+zz)/2,2*DX,H,zz-za,'#a06a3e',{mat:teak,...SO});deco(B.boxGeo(2*DX+.12,.08,zz-za+.12),stone,0,H+.04,(za+zz)/2).castShadow=false;
-      glassRun(true,zb,-DX,DX,H,H+1.1);for(const x of [-DX,DX])glassRun(false,x,za,zz,H,H+1.1);
-      /* its front: one wide flight up the middle (8 m, x +-4), then a solid parapet to shoot over with a glass window in the middle of each side */
-      stairs(zf-s*8*.44,s,-4,4,H,8);
-      for(const sx of [1,-1]){const X=v=>sx*v,lo=(a,b)=>Math.min(X(a),X(b)),hi=(a,b)=>Math.max(X(a),X(b));
-        teakWall(lo(5.4,8.6),hi(5.4,8.6),zf-.15,zf+.15,H,1.1);glassRun(true,zf,lo(8.6,12),hi(8.6,12),H,H+1.1);teakWall(lo(12,15.4),hi(12,15.4),zf-.15,zf+.15,H,1.1);
-        glassRun(true,zf,lo(15.4,19.6),hi(15.4,19.6),H,H+1.1);teakWall(lo(19.6,DX),hi(19.6,DX),zf-.15,zf+.15,H,1.1);}
-      /* on the deck: a bar counter behind the stair head, a sculpture on one side and a cabana booth on the other */
-      teakWall(-2.4,2.4,Math.min(Z(31.3),Z(32.3)),Math.max(Z(31.3),Z(32.3)),H,1.2);
-      {const bx=s*-.0;for(let k=0;k<6;k++)deco(gC(.05,.06,.3,8),mat(['#3f8f4a','#7a3a1e','#d8c070','#2a5a8a'][k%4],null,{roughness:.2}),-1.9+k*.75,H+1.38,Z(31.8)).castShadow=false;}
-      sculpt(s*9.4,Z(31.9),H,s>0?0:1,s*.6);sculpt(s*15.5,Z(30.6),H,2,s*.4,1.1);
-      {const x0=Math.min(s*-17.6,s*-11.6),x1=Math.max(s*-17.6,s*-11.6),c0=Math.min(Z(30.4),Z(33.6)),c1=Math.max(Z(30.4),Z(33.6));
-        /* the cabana: a teak roof on four posts over a booth with low solid walls on its two open sides (a gap to walk in) */
-        box((x0+x1)/2,H+2.3,(c0+c1)/2,x1-x0,.3,c1-c0,'#a06a3e',{mat:teak,...SO});for(const x of [x0+.15,x1-.15])for(const z of [c0+.15,c1-.15])box(x,H,z,.18,2.3,.18,'#dfe3e8',{mat:steel,...SO});
-        const fz=s>0?c0:c1,ix=s>0?x1:x0;/* a 1.6 m gap in the middle to walk in (0.8 m was narrower than a body, so nobody could get inside) */teakWall(x0+.3,x0+2.2,fz-.12,fz+.12,H,1.1);teakWall(x1-2.2,x1-.3,fz-.12,fz+.12,H,1.1);teakWall(ix-.12,ix+.12,c0+.3,c1-.3,H,1.1);
-        for(const dx of [1.6,4.4])box(x0+dx,H,(c0+c1)/2,1.2,.45,.6,'#f4efe6',{mat:mat('#f4efe6','carpet'),...SO});}
-      /* down the long sides of the roof (point-symmetric, so each side gets both): an L of teak cover walls and a sculpture (clear of the shop) */
-      const R=(a,b)=>[Math.min(a,b),Math.max(a,b)],tw=(x0,x1,z0,z1,y,h)=>{const [a,b]=R(s*x0,s*x1),[c,d]=R(Z(z0),Z(z1));teakWall(a,b,c,d,y,h);},pl=(x0,x1,z0,z1,h,t)=>{const [a,b]=R(s*x0,s*x1),[c,d]=R(Z(z0),Z(z1));planter(a,b,c,d,0,h,t);};
-      tw(-19.6,-16,8.6,9.1,0,CH);tw(-16.5,-16,5.2,8.6,0,CH);
-      sculpt(s*-18.6,Z(-8.8),0,2,s*.3,1.4);
-      pl(9,11.4,13,14.2,.9);
-      /* the bigger roof (26 Nov) gets more cover between the pool and the decks and along the long sides */
-      tw(8,12,20.6,21,0,CH);pl(-12,-9.6,20,21.2,.9,true);tw(-23,-21.6,-17,-13,0,CH);pl(13,15.4,-1.2,1.2,.9,true);tw(17,21,-20.3,-19.9,0,CH);}}
-  /* the shop stands against the glass halfway along the east side, facing in across the roof */
-  M.shopAt=[{x:X-.95,z:0,y:0,q:3}];
-  /* white explosive barrels in the corners under the decks (not in Rumble): one shot sets them off */
-  if(!M.ru)for(const s of [1,-1])for(const [x,z] of [[-21,22],[19,24]])rlDrum(s*x,0,s*z,'#f2f2f2');
-  /* a windsock in a corner, and a blimp drifting past */
-  deco(gC(.04,.05,3,6),mat('#c3c9d0'),-X-1.2,1.5,-Z-.2);{const ws=deco(new THREE.ConeGeometry(.28,1.6,12,1,true),mat('#ff6a1a',null,{side:2}),-X-.5,2.8,-Z-.2);ws.rotation.z=Math.PI/2;}
+/* ---------- Rooftop Run (Pete, 1 Dec; replaces the Sky High pool terrace): a city block of nine rooftops at different heights at dusk, 3 m gaps between them.
+   Miss a jump or step off and you fall: Man Down. Steel stairs and plank bridges, lift zips and two long zips across the block join the roofs; water towers,
+   a billboard with a catwalk, stairwell huts, air-con units, skylights and neon signs on top. Point-symmetric, so both halves play the same ---------- */
+function skyHigh(){const X=35,Z=25;/* 70 x 50 m */M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};const pr=onePr(4242);OPEN_STAIRS=true;
+  try{document.fonts&&document.fonts.load('40px Creepster');}catch(e){}/* the Man Down lettering, fetched ahead of time */
+  /* the city round the block: towers all round, most of them below these roofs, a few taller ones, windows lighting up */
+  const wm=[skyWin(1,'#2b3142',.42),skyWin(2,'#3a3236',.5),skyWin(3,'#1f2a3a',.32),skyWin(4,'#4a4440',.45)],cityRoof=mat('#3c3e45');
+  for(let i=0;i<175;i++){const a=pr()*TAU,d=58+Math.pow(pr(),.9)*400,x=Math.cos(a)*d,z=Math.sin(a)*d,w=12+pr()*18,dp=12+pr()*18;
+    let top=pr()<.5?-30+pr()*40:-110+pr()*90;if(d>200)top+=pr()*40;if(pr()<.16&&d>90)top=20+pr()*60;
+    cityBox(x,-300,z,w,top+300,dp,pr()*Math.PI,wm[(pr()*4)|0]);if(pr()<.35)deco(new THREE.BoxGeometry(w*.5,3+pr()*4,dp*.5),cityRoof,x,top+2.5,z).castShadow=false;}
+  /* the street far below the gaps, with car lights */
+  {const st=new THREE.Mesh(new THREE.PlaneGeometry(400,400),mat('#2a2b30'));st.rotation.x=-Math.PI/2;st.position.y=-160;M.group.add(st);}
+  const RF=[];/* everything you can stand on over the drop: roofs, bridges, landings */
+  const facade=[skyWin(11,'#5a3a30',.4),skyWin(12,'#3a4250',.38),skyWin(13,'#4a4a52',.3),skyWin(14,'#6a4a3a',.42),skyWin(15,'#2f3a48',.35)];
+  const steel=mat('#3a3f46',null,{metalness:.5,roughness:.45}),grate=mat('#5b6070','ribs',{metalness:.4,roughness:.55}),SO={wood:false,chip:false,edges:false};
+  const rect=(s,x0,x1,z0,z1)=>[Math.min(s*x0,s*x1),Math.max(s*x0,s*x1),Math.min(s*z0,s*z1),Math.max(s*z0,s*z1)];
+  /* a roof: the tower under it (window facade, solid from the street up), a roof membrane, a dark coping round the rim and a 1.1 m parapet on the block's outer edges */
+  const roof=(x0,x1,z0,z1,h,fi,rc)=>{cityBox((x0+x1)/2,-160,(z0+z1)/2,x1-x0,h+160,z1-z0,0,facade[fi]);collider(x0,x1,0,h,z0,z1);floor(x0,x1,z0,z1,rc,'skyroof',h+.012,3);
+    for(const [cx,cz,w,d] of [[(x0+x1)/2,z0+.15,x1-x0,.3],[(x0+x1)/2,z1-.15,x1-x0,.3],[x0+.15,(z0+z1)/2,.3,z1-z0],[x1-.15,(z0+z1)/2,.3,z1-z0]])deco(B.boxGeo(w,.1,d),mat('#2a2c31'),cx,h+.05,cz).castShadow=false;
+    const pm=mat('#4a4c54','slab'),pp=(a,b,c,d)=>box((a+b)/2,h,(c+d)/2,b-a,1.1,d-c,'#4a4c54',{mat:pm,...SO});
+    if(x0<=-X+.01)pp(x0,x0+.35,z0,z1);if(x1>=X-.01)pp(x1-.35,x1,z0,z1);if(z0<=-Z+.01)pp(x0,x1,z0,z0+.35);if(z1>=Z-.01)pp(x0,x1,z1-.35,z1);
+    RF.push({x0,x1,z0,z1,h});};
+  /* a level steel bridge over a gap: grated deck, waist-high rails along both sides */
+  const bridge=(x0,x1,z0,z1,y)=>{box((x0+x1)/2,y-.22,(z0+z1)/2,x1-x0,.22,z1-z0,'#5b6070',{mat:grate,...SO});const ax=x1-x0>z1-z0;
+    for(const sd of [0,1]){const a=ax?(sd?z1-.05:z0+.05):(sd?x1-.05:x0+.05);box(ax?(x0+x1)/2:a,y,ax?a:(z0+z1)/2,ax?x1-x0:.08,1,ax?.08:z1-z0,'#3a3f46',{mat:steel,...SO});
+      for(let q=0;q<=2;q++){const c=ax?x0+(x1-x0)*q/2:z0+(z1-z0)*q/2;deco(B.boxGeo(.1,1,.1),steel,ax?c:a,y+.5,ax?a:c).castShadow=false;}}
+    RF.push({x0,x1,z0,z1,h:y});};
+  /* steel stairs on a roof (open underneath) up to a grated landing at the top */
+  const stairs=(uS,dir,v0,v1,y0,y1,n,run)=>{St(0,0,1).stairs(uS,dir,v0,v1,y0,n,(y1-y0)/n,run,'#5b6070',true);const zE=uS+dir*n*run;
+    /* a slim handrail up each side */for(const x of [v0+.05,v1-.05]){beam({x,y:y0+.9,z:uS},{x,y:y1+.9,z:zE},.06,steel).castShadow=false;for(const [z,y] of [[uS+dir*.2,y0+(y1-y0)*.2/(n*run)],[zE-dir*.2,y1]])beam({x,y,z},{x,y:y+.9,z},.06,steel).castShadow=false;}};
+  const landing=(x0,x1,z0,z1,y,y0)=>{box((x0+x1)/2,y-.22,(z0+z1)/2,x1-x0,.22,z1-z0,'#5b6070',{mat:grate,...SO});for(const [px,pz] of [[x0+.12,z0+.12],[x1-.12,z0+.12],[x0+.12,z1-.12],[x1-.12,z1-.12]])box(px,y0,pz,.16,y-y0-.22,.16,'#3a3f46',{mat:steel,...SO});};
+  /* roof kit */
+  const ac=(x,y,z,ry)=>{const w=ry?1.2:1.7,d=ry?1.7:1.2;box(x,y,z,w,1.3,d,'#9aa0a8',{mat:mat('#9aa0a8','louvre',{metalness:.3,roughness:.5}),...SO});const fan=deco(new THREE.CylinderGeometry(.42,.42,.06,18),mat('#2b2e35'),x,y+1.33,z);fan.castShadow=false;};
+  const hut=(x,y,z,w,d,face)=>{box(x,y,z,w,2.8,d,'#8a8478',{mat:mat('#8a8478','skywall'),...SO});deco(B.boxGeo(w+.4,.18,d+.4),mat('#2b2d33'),x,y+2.89,z);
+    const dm=mat('#3a3d45',null,{metalness:.5}),[fx,fz]=face;const dr=deco(B.boxGeo(fx?.06:1.1,2.1,fx?1.1:.06),dm,x+fx*(w/2+.02),y+1.05,z+fz*(d/2+.02));dr.castShadow=false;
+    const lm=deco(B.boxGeo(.3,.12,.12),new THREE.MeshBasicMaterial({color:'#ffe2a8'}),x+fx*(w/2+.1),y+2.35,z+fz*(d/2+.1));lm.castShadow=false;};
+  const sky=(x,y,z,w,d)=>{box(x,y,z,w,.45,d,'#5b6070',{mat:steel,...SO});box(x,y+.45,z,w-.2,.06,d-.2,'#ffdca0',{mat:new THREE.MeshStandardMaterial({color:'#ffe6b8',emissive:'#ffb860',emissiveIntensity:.55,transparent:true,opacity:.7,roughness:.1}),prop:'glass',hp:1,snd:'frost',wood:false,shadow:false});};
+  const tower=(x,y,z)=>{const leg=mat('#2b2420',null,{roughness:.8}),wood=mat('#8b5a3c','wood',{roughness:.85});for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1]])box(x+a*1.45,y,z+b*1.45,.26,3.3,.26,'#2b2420',{mat:leg,...SO});
+    for(const [a,b] of [[1,0],[-1,0]])deco(B.boxGeo(.08,.08,2.9),leg,x+a*1.45,y+1.6,z).castShadow=false;
+    const t=deco(gC(2,2,3.4,20),wood,x,y+3.3+1.7,z);for(const k of [.6,1.7,2.8])deco(gC(2.03,2.03,.1,20),mat('#2b2420',null,{metalness:.5}),x,y+3.3+k,z).castShadow=false;
+    deco(new THREE.ConeGeometry(2.25,1.4,20),mat('#5a3a28'),x,y+6.7+.7,z);collider(x-1.6,x+1.6,y+3.3,y+6.9,z-1.6,z+1.6);};
+  const neon=(txt,col,x,y,z,ry,w,h)=>{const tx=canvasTex(512,Math.round(512*h/w),(g,W,H)=>{g.fillStyle='#120e1c';g.fillRect(0,0,W,H);g.font=`bold ${Math.round(H*.62)}px Arial`;g.textAlign='center';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=24;g.fillStyle=col;for(let k=0;k<3;k++)g.fillText(txt,W/2,H/2+4);g.shadowBlur=0;g.fillStyle='#ffffff';g.globalAlpha=.55;g.fillText(txt,W/2,H/2+4);});
+    const p=deco(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}),x,y,z,ry);p.castShadow=false;p.receiveShadow=false;};
+  /* ---------- the block. Heights: middle roof C and the two warehouse roofs A 4.5 m, office roofs B and E 8.5 m, the two towers D 12 m ---------- */
+  M.zips=[];const cabM=new THREE.MeshStandardMaterial({color:'#8a8f95',metalness:.55,roughness:.45,transparent:true,opacity:.72}),padM=mat('#3a3f46',null,{metalness:.45,roughness:.55});
+  const beam=(a,b,r,m,cyl)=>{const d=new V3(b.x-a.x,b.y-a.y,b.z-a.z),l=d.length(),o=new THREE.Mesh(cyl?new THREE.CylinderGeometry(r,r,l,6):new THREE.BoxGeometry(r,l,r),m);o.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);o.quaternion.setFromUnitVectors(new V3(0,1,0),d.normalize());M.group.add(o);return o;};
+  const pad=P=>{const pd=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),padM);pd.rotation.x=-Math.PI/2;pd.position.set(P.x,P.y+.04,P.z);pd.userData.dyn=1;M.group.add(pd);};
+  /* lift zip, as on Railed: F foot pad, T top pad, E the post on top, clr how far over the edge the rider's feet cross. Up only */
+  const vzip=(F,T,E,clr)=>{const dx=T.x-F.x,dz=T.z-F.z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,Hy=T.y+clr+ZIP_HANG;
+    const p0={x:F.x,y:F.y+ZIP_HANG,z:F.z},p2={x:T.x,y:T.y+ZIP_HANG+.05,z:T.z},l1=Hy-p0.y,l3=Hy-p2.y,len=l1+dl+l3;
+    const L={A:p0,B:p2,len,s0:0,sag:0,ux,uz,v:14,vert:1,a:{x:F.x,y:F.y,z:F.z},b:{x:T.x,y:T.y,z:T.z},
+      at(s){const d=s*len;if(d<=l1)return{x:F.x,y:p0.y+d,z:F.z};if(d<=l1+dl){const k=(d-l1)/dl;return{x:F.x+dx*k,y:Hy,z:F.z+dz*k};}return{x:T.x,y:Hy-(d-l1-dl),z:T.z};}};M.zips.push(L);
+    pad(F);pad(T);const jx=F.x-E.x,jz=F.z-E.z,jl=Math.hypot(jx,jz),jux=jx/jl,juz=jz/jl;
+    beam({x:E.x,y:T.y-.2,z:E.z},{x:E.x,y:Hy+.45,z:E.z},.24,steel);collider(E.x-.12,E.x+.12,T.y,T.y+9,E.z-.12,E.z+.12);
+    beam({x:E.x+jux*.12,y:Hy+.3,z:E.z+juz*.12},{x:F.x+jux*.35,y:Hy+.3,z:F.z+juz*.35},.18,steel);beam({x:E.x,y:T.y+1.9,z:E.z},{x:E.x+jux*2.4,y:Hy+.22,z:E.z+juz*2.4},.12,steel);
+    for(const [a,b] of [[{x:F.x,y:p0.y,z:F.z},{x:F.x,y:Hy,z:F.z}],[{x:F.x,y:Hy,z:F.z},{x:E.x,y:Hy+.05,z:E.z}]]){const c=beam(a,b,.022,cabM,1);c.castShadow=false;c.userData.dyn=1;}
+    {const hb=beam({x:F.x-uz*.25,y:p0.y-.34,z:F.z+ux*.25},{x:F.x+uz*.25,y:p0.y-.34,z:F.z-ux*.25},.025,mat('#ff4fd8'),1);hb.castShadow=false;beam({x:F.x,y:p0.y,z:F.z},{x:F.x,y:p0.y-.34,z:F.z},.03,steel).castShadow=false;}
+    M.navWarps=(M.navWarps||[]).concat([{a:[F.x,F.y,F.z],b:[T.x,T.y,T.z],t:[F.x,F.z],c:2,zip:L,dir:1}]);};
+  /* a long zip across the block, ridden either way: a pad at each end with a steel post just behind it */
+  const zip=(PA,PB)=>{const dx=PB.x-PA.x,dz=PB.z-PA.z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl,PO=1.85;
+    const A={x:PA.x-ux*PO,y:PA.y+ZIP_HANG+.75,z:PA.z-uz*PO},Bn={x:PB.x+ux*PO,y:PB.y+ZIP_HANG+.75,z:PB.z+uz*PO},len=Math.hypot(Bn.x-A.x,Bn.z-A.z);
+    const L={A,B:Bn,len,s0:PO/len,sag:Math.min(.9,len*.025),ux,uz,a:{x:PA.x,y:PA.y,z:PA.z},b:{x:PB.x,y:PB.y,z:PB.z}};M.zips.push(L);
+    const pts=[];for(let i=0;i<=40;i++){const q=zipAt(L,i/40);pts.push(new V3(q.x,q.y,q.z));}const cb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.022,6,false),cabM);cb.castShadow=false;cb.userData.dyn=1;M.group.add(cb);
+    for(const [P,E] of [[PA,A],[PB,Bn]]){pad(P);box(E.x,P.y,E.z,.26,E.y+.5-P.y,.26,'#3a3f46',{mat:steel,solid:false});collider(E.x-.12,E.x+.12,P.y,P.y+9,E.z-.12,E.z+.12);}
+    M.navWarps=(M.navWarps||[]).concat([{a:[PA.x,PA.y,PA.z],b:[PB.x,PB.y,PB.z],t:[PA.x,PA.z],c:2,zip:L,dir:1},{a:[PB.x,PB.y,PB.z],b:[PA.x,PA.y,PA.z],t:[PB.x,PB.z],c:2,zip:L,dir:-1}]);};
+  const HA=4.5,HB=8.5,HD=12;
+  roof(-13,13,-8,8,HA,2,'#8d8e93');/* C: the middle roof, with the shop */
+  for(const s of [1,-1]){const P=(x,z)=>({x:s*x,z:s*z}),R=(x0,x1,z0,z1)=>rect(s,x0,x1,z0,z1),fl=s>0?0:1;
+    {const [a,b,c,d]=R(-35,-16,3,25);roof(a,b,c,d,HA,fl?3:0,'#7d7a78');}/* A: brick warehouse */
+    {const [a,b,c,d]=R(-35,-16,-25,0);roof(a,b,c,d,HB,fl?1:4,'#8a8780');}/* B: offices with the billboard */
+    {const [a,b,c,d]=R(-13,-1,11,25);roof(a,b,c,d,HD,fl?4:1,'#77787e');}/* D: the tall one with the water tower */
+    {const [a,b,c,d]=R(2,13,11,25);roof(a,b,c,d,HB,fl?0:3,'#858279');}/* E */
+    /* C to A: a level bridge */{const [a,b,c,d]=R(-16.05,-12.95,4.3,6.7);bridge(a,b,c,d,HA);}
+    /* C up to B: steel stairs along C's west edge, a landing, a bridge over */{const [a,b]=[Math.min(s*-12.7,s*-10.3),Math.max(s*-12.7,s*-10.3)];stairs(0,-s,a,b,HA,HB,10,.5);
+      {const [x0,x1,z0,z1]=R(-13,-10.3,-7.7,-5);landing(x0,x1,z0,z1,HB,HA);}{const [x0,x1,z0,z1]=R(-16.05,-12.95,-7.55,-5.15);bridge(x0,x1,z0,z1,HB);}}
+    /* C up to E: steel stairs, a landing at C's north edge, a bridge over */{const [a,b]=[Math.min(s*5.6,s*8),Math.max(s*5.6,s*8)];stairs(s*.9,s,a,b,HA,HB,10,.5);
+      {const [x0,x1,z0,z1]=R(5.4,8.2,5.9,8);landing(x0,x1,z0,z1,HB,HA);}{const [x0,x1,z0,z1]=R(5.6,8,7.95,11.05);bridge(x0,x1,z0,z1,HB);}}
+    /* B to E (the opposite one, mirrored): level bridge over the west gap */{const [a,b,c,d]=R(-16.05,-12.95,-19.2,-16.8);bridge(a,b,c,d,HB);}
+    /* lift zips: A up to B, C up to D, E up to D */
+    {const F=P(-29,5.4),T=P(-29,-2.4),E=P(-29,-4.3);vzip({...F,y:HA},{...T,y:HB},E,1);}
+    {const F=P(-7,6.3),T=P(-7,13.4),E=P(-7,15.3);vzip({...F,y:HA},{...T,y:HD},E,1);}
+    {const F=P(3.8,20),T=P(-3.4,20),E=P(-5.3,20);vzip({...F,y:HB},{...T,y:HD},E,1);}
+    /* the long zip from D across to the far office roof */{const a=P(-4,23),b=P(24,21.5);zip({...a,y:HD},{...b,y:HB});}
+    /* roof kit: water tower on D, billboard with a catwalk on B, stairwell huts, air-con, skylights, a few drums */
+    {const p=P(-9.4,19.6);tower(p.x,HD,p.z);}
+    {const bx=s*-34.2,cx=s*-33,zz=[s*-21,s*-9].sort((p,q)=>p-q),W=zz[1]-zz[0],zm=(zz[0]+zz[1])/2,ry=s>0?Math.PI/2:-Math.PI/2;
+      for(const z of [zz[0]+1,zm,zz[1]-1])box(bx,HB,z,.3,2.4,.3,'#2b2d33',{mat:steel,...SO});
+      const tx=canvasTex(1024,384,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#1a1238');gr.addColorStop(1,'#3a1240');g.fillStyle=gr;g.fillRect(0,0,w,h);g.font='bold 220px Arial';g.textBaseline='middle';g.shadowColor='#ff4fd8';g.shadowBlur=30;g.fillStyle='#ff6ae0';g.fillText('IMOK',60,h/2+10);g.shadowColor='#3ff0ff';g.fillStyle='#7ff6ff';g.font='bold 120px Arial';g.fillText('1v1',720,h/2+30);});
+      box(bx-s*.1,HB+2.4,zm,.25,4.6,W,'#1c1d22',{mat:mat('#1c1d22'),...SO});const bp=deco(new THREE.PlaneGeometry(W-.2,4.4),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}),bx+s*.05,HB+4.7,zm,ry);bp.castShadow=false;
+      /* the catwalk in front, 2.2 m up (a jump from the roof), with a low rail */
+      const cw=[Math.min(s*-33.9,s*-32.6),Math.max(s*-33.9,s*-32.6)];box((cw[0]+cw[1])/2,HB+2.02,zm,cw[1]-cw[0],.18,W,'#5b6070',{mat:grate,...SO});RF.push({x0:cw[0],x1:cw[1],z0:zz[0],z1:zz[1],h:HB+2.2});
+      for(let k=0;k<6;k++){const z=zz[0]+.4+k*(W-.8)/5;deco(B.boxGeo(.12,.6,.12),steel,s*-32.65,HB+2.5,z).castShadow=false;deco(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:'#fff2c8'}),s*-32.9,HB+7.2,z).castShadow=false;}
+      deco(B.boxGeo(.08,.06,W),steel,s*-32.65,HB+2.82,zm).castShadow=false;}
+    {const p=P(-28,16);hut(p.x,HA,p.z,3.4,3,[0,-s]);}{const p=P(9.5,15.8);hut(p.x,HB,p.z,3.2,3,[-s,0]);}{const p=P(-21,-14);hut(p.x,HB,p.z,3,3.4,[s,0]);}
+    for(const [x,z,ry] of [[-21,20,0],[-31,9,1],[-26,-6,0],[-30,-19,1],[-10,2.5,0],[4,-4,1],[-11.5,13,0],[12,12.6,1],[-19,-22,0]]){const p=P(x,z),y=x<-15.9?(z>1.5?HA:HB):(z>10?(x<-1?HD:HB):HA);ac(p.x,y,p.z,ry);}
+    for(const [x,z] of [[-22,10],[-22,6.4]]){const p=P(x,z);sky(p.x,HA,p.z,2.4,2);}
+    if(!M.ru)for(const [x,z,y] of [[-33.6,23.4,HA],[11.6,-6.6,HA],[-18,-1.6,HB]]){const p=P(x,z);rlDrum(p.x,y,p.z);}
+    /* neon on the taller faces, glowing over the lower roofs */
+    neon(s>0?'HOTEL':'BAR','#ff4fd8',s*-7,HA+4.3,s*10.97,s>0?Math.PI:0,6,1.6);
+    neon(s>0?'NOODLES':'24H','#3ff0ff',s*-15.97,HA+2.8,s*-3.8,s>0?Math.PI/2:-Math.PI/2,5,1.3);
+    neon(s>0?'OPEN':'LIVE','#ffe14d',s*11,HA+2.6,s*10.97,s>0?Math.PI:0,3.4,1.1);}
+  {const l=new THREE.PointLight('#ff6ad8',26,22,1.6);l.position.set(-7,HA+3.2,9);M.group.add(l);const l2=l.clone();l2.position.set(7,HA+3.2,-9);M.group.add(l2);}
+  /* falling: anywhere not over a roof, bridge or landing is a drop; once you're 2 m under the lowest roof it's Man Down */
+  M.edgeDrop=(x,z)=>{for(const r of RF)if(x>=r.x0-.05&&x<=r.x1+.05&&z>=r.z0-.05&&z<=r.z1+.05)return false;return true;};M.dropY=2.5;M.edgeGuard=true;M.gapHops=true;M.reckMul=.5;
+  M.edgeN=(x,z)=>Math.abs(x)/X>Math.abs(z)/Z?new V3(Math.sign(x)||1,0,0):new V3(0,0,Math.sign(z)||1);
+  /* inside the block a fall goes straight down the gap (the camera looks down it from above); off the outside it's the usual topple out over the edge */
+  M.roofFall=(x,z)=>{if(Math.abs(x)>X||Math.abs(z)>Z)return null;const run=(dx,dz)=>{let d=0;while(d<40&&M.edgeDrop(x+dx*d,z+dz*d))d+=.25;return d;};
+    const xp=run(1,0),xn=run(-1,0),zp=run(0,1),zn=run(0,-1);
+    if(xp+xn<=zp+zn){const cx=x+(xp-xn)/2;return{trap:{x:cx,y:-200,z},n:new V3(0,0,zp>=zn?1:-1)};}const cz=z+(zp-zn)/2;return{trap:{x,y:-200,z:cz},n:new V3(xp>=xn?1:-1,0,0)};};
+  /* the game's extra roof spawns: never on a zip pad */
+  M.reachSpawns=id=>{const gr=M.grid,k=(id/NL)|0,i=k%gr.nx,x=gr.x0+(i+.5)*CS,z=gr.z0+((k-i)/gr.nx+.5)*CS;return !(M.zips||[]).some(L=>Math.hypot(x-L.a.x,z-L.a.z)<2.4||Math.hypot(x-L.b.x,z-L.b.z)<2.4);};
+  /* the shop on the middle roof */
+  M.shopAt=[{x:0,z:0,y:HA}];
+  /* a blimp drifting past */
   const blimp=new THREE.Group();blimp.userData.dyn=1;M.group.add(blimp);{const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);blimp.add(o);return o;};
     add(new THREE.SphereGeometry(4,32,16),mat('#ebe8e1',null,{roughness:.45}),0,0,0).scale.set(3.4,1,1);add(new THREE.SphereGeometry(4.04,32,16),mat('#2a62c9',null,{roughness:.45}),0,0,0).scale.set(1.15,1.01,1.01);
     for(let k=0;k<4;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(4,.3,3),mat('#2a62c9'));f.geometry.translate(0,0,2.6);f.position.set(-11.5,0,0);f.rotation.x=k*Math.PI/2;blimp.add(f);}
     add(new THREE.BoxGeometry(3.5,1.2,1.5),mat('#3a3e45'),0,-4.4,0);}
-  blimp.scale.setScalar(2.2);
-  const upd=t=>{const b=t*.012+2.2;blimp.position.set(Math.cos(b)*190,58,Math.sin(b)*190);blimp.rotation.y=-b-Math.PI/2;};upd(0);M.life.push(upd);
-  /* spawns on the open roof, never on the decks or in the pool */
-  const sp=[[6,18],[-13,15],[16,12],[9,3],[-11,-5],[-6,22]];M.spawns=[...sp,...sp.map(([x,z])=>[-x,-z])].map(([x,z])=>({x,z,yaw:Math.atan2(-x,-z)}));}
+  blimp.scale.setScalar(2.2);const upd=t=>{const b=t*.012+2.2;blimp.position.set(Math.cos(b)*190,62,Math.sin(b)*190);blimp.rotation.y=-b-Math.PI/2;};upd(0);M.life.push(upd);
+  /* spawns on every roof, never on a pad, stair or bridge */
+  const sp=[[-28,21,HA],[-20,12.5,HA],[-25,-12,HB],[-9,-3,HA],[-5,18,HD],[5.6,17.5,HB]];M.spawns=[...sp,...sp.map(([x,z,y])=>[-x,-z,y])].map(([x,z,y])=>({x,z,y,yaw:Math.atan2(-x,-z)}));}
 /* ---------- Lagoon: one big wooden deck (70 x 50 m) on stilts over a turquoise lagoon at sunset, with high boardwalks and bridges ---------- */
 function lgPalm(g,x,y,z,s,lean,pr,ry){const pg=new THREE.Group();pg.position.set(x,y,z);pg.rotation.y=ry??pr()*TAU;pg.scale.setScalar(s);g.add(pg);
   const bark=mat('#8a6a45',null,{flatShading:true});let px=0,py=0;
@@ -6965,8 +6997,8 @@ function valleyMap(){const X=60,Z=50;M.bounds={x0:-X,x1:X,z0:-Z,z1:Z};
 const MAPS={
  testarena:{modes:['duel'],dev:true,name:'Test Arena',desc:'A plain yard for working on a fighter: half dark tarmac, half pale tiles, on grass, with a few boxes to jump on and a dark wall',sw:['#55b443','#4a4d55','#d9dce1'],build(){testArenaMap();}},
  arena:{modes:['duel'],in1v1:true,name:'Arena',desc:'An open floor with a few pillars and a colourful cross ramp in the middle',sw:['#d9dce1','#e8463a','#2f7fe0'],env:ARENA_NIGHT,build(){arenaMap();}},
- skyhigh:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Sky High',desc:'An infinity-pool roof terrace on a skyscraper at golden hour: raised sun decks, teak cover and a long way down',sw:['#ffa35c','#3a3e45','#f4c22b'],
-  env:{top:'#3c4a9c',mid:'#ffa35c',bot:'#c86a52',ex:.42,fog:['#f2a679',70,560],hemi:['#ffd0b0','#6a5070',1.35],sun:['#ffb46e',2.6],sunOff:[-64,26,-26],fill:.3,glow:['#ffc070',.9],disc:['#fff2c8',.035],clouds:['#ffd2b0','#f0a090']},build(){skyHigh();}},
+ skyhigh:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Rooftop Run',desc:'A city block of rooftops at dusk: gaps to jump, steel stairs and bridges, lift zips, water towers, a billboard catwalk and neon. Miss a jump and you fall',sw:['#ff7a59','#2d2457','#ff4fd8'],
+  env:{top:'#2a2358',mid:'#ff7f5c',bot:'#6a3458',ex:.44,fog:['#a0607a',70,520],hemi:['#ffc0cc','#4a3a5a',1.35],sun:['#ff9a66',2.3],sunOff:[-64,16,-26],fill:.34,glow:['#ff8a5a',.95],disc:['#ffd8b0',.04],clouds:['#ffa0b0','#b07090']},build(){skyHigh();}},
  valley:{modes:['duel'],in1v1:true,name:'Valley',desc:'A river valley ringed by cliffs: rock masses to climb, a waterfall and a mill, a lake island, rope bridges, ziplines across and up the rock faces, a village, a barn and a boathouse',sw:['#86a85a','#a9aaa8','#3f9fc0'],build(){valleyMap();}},
  lagoon:{modes:['duel'],one:true,in1v1:true,drums:0,name:'Lagoon',desc:'One big deck on stilts over a turquoise lagoon: high boardwalks at each end, bridges over to the thatched shop canopy in the middle, a tiki bar either side, palm islands at sunset',sw:['#2fd0c8','#b88250','#ff9fb6'],
   env:{top:'#4256b8',mid:'#ffb08e',bot:'#3fbfca',ex:.4,fog:['#f6b2a8',90,620],hemi:['#c6d2ff','#8a7c78',1.35],sun:['#ffc89c',2.4],sunOff:[-44,22,-58],fill:.32,glow:['#ffb070',.9],disc:['#fff0c8',.04],clouds:['#ffc4d6','#ff97b0']},build(){lagoonMap();}},
@@ -7488,13 +7520,13 @@ function ladLinks(g){g.lk=new Map();g.wp=null;if(!M.ladders)return;const add=(a,
         if(fl)for(let l2=0;l2<g.n[k2];l2++){const n2=k2*NL+l2;if(Math.abs(g.h[n2]-h)<=STEP+.02){add(id,n2,null,true);break;}}}}
       /* hop: a low wall, counter, arcade machine or railing (up to 2.5 m: a double jump clears it) between two spots 1 to 2.5 m apart, with open air above it: hop (or double-jump) over it
          the way a player would, landing on the same level or dropping down to one up to 6 m below (over a balcony rail, say) */
-      {let rr=0,lv=-1;for(let r=2;r<=5;r++){const a2=i+di*r,b2=j+dj*r;if(a2<1||b2<1||a2>=nx-1||b2>=nz-1)break;const kk=a2+b2*nx;let bh=-1e9;for(let l2=0;l2<g.n[kk];l2++){const h2=g.h[kk*NL+l2];if(h2<=h+STEP+.02&&h2>=h-6&&h2>bh){bh=h2;lv=kk*NL+l2;}}if(lv>=0){rr=r;break;}}
+      {let rr=0,lv=-1,gp=0;for(let r=2;r<=(M.gapHops?9:5);r++){const a2=i+di*r,b2=j+dj*r;if(a2<1||b2<1||a2>=nx-1||b2>=nz-1)break;const kk=a2+b2*nx;let bh=-1e9;for(let l2=0;l2<g.n[kk];l2++){const h2=g.h[kk*NL+l2];if(h2<=h+STEP+.02&&h2>=h-6&&h2>bh){bh=h2;lv=kk*NL+l2;}}if(lv>=0){rr=r;break;}}
        if(rr>=2){let ok=true,top=h;const ov=[];for(let q=1;q<rr&&ok;q++){const kq=i+di*q+(j+dj*q)*nx;for(let l2=0;l2<g.n[kq];l2++)if(Math.abs(g.h[kq*NL+l2]-h)<=STEP+.02)ok=false;
-          const cx=g.x0+(i+di*q+.5)*CS,cz=g.z0+(j+dj*q+.5)*CS;for(const b of (g.sb[kq]||[])){if(!(cx>b.x0-R&&cx<b.x1+R&&cz>b.z0-R&&cz<b.z1+R)||b.y1<=h+.05||b.y0>=h+7)continue;if(b.y0<=h+2.45){if(b.y1>top)top=b.y1;}else(ov.push(b.y0));}}
+          const cx=g.x0+(i+di*q+.5)*CS,cz=g.z0+(j+dj*q+.5)*CS;if(M.gapHops&&M.edgeDrop&&M.edgeDrop(cx,cz))gp=1;for(const b of (g.sb[kq]||[])){if(!(cx>b.x0-R&&cx<b.x1+R&&cz>b.z0-R&&cz<b.z1+R)||b.y1<=h+.05||b.y0>=h+7)continue;if(b.y0<=h+2.45){if(b.y1>top)top=b.y1;}else(ov.push(b.y0));}}
         /* nothing overhead lower than a body's height above the top of what's in the way */
         const kl=(lv/NL)|0,lx=g.x0+(kl%nx+.5)*CS,lz=g.z0+(((kl/nx)|0)+.5)*CS;/* and open air over the landing all the way up (not a spot on the floor below, under the floorboards) */
      if(ok)for(const b of (g.sb[kl]||[]))if(lx>b.x0-R&&lx<b.x1+R&&lz>b.z0-R&&lz<b.z1+R&&b.y1>g.h[lv]+STEP&&b.y0<top+NAV_H){ok=false;break;}
-     if(ok&&(top>h+STEP||g.h[lv]<h-STEP-.02)&&top-h<=2.5&&!ov.some(y=>y<top+NAV_H)){/* (or nothing in the way but a gap a cell wide: step off a sofa into the nook beyond) */add(id,lv,null,true);const e=g.lk.get(id).at(-1);e.hop=1;e.hh=top-h;}}}}}}}
+     if(ok&&(top>h+STEP||g.h[lv]<h-STEP-.02||gp)&&top-h<=2.5&&!ov.some(y=>y<top+NAV_H)){/* (or nothing in the way but a gap a cell wide: step off a sofa into the nook beyond) */add(id,lv,null,true);const e=g.lk.get(id).at(-1);e.hop=1;e.hh=top-h;if(gp)e.hd=rr*CS;}}}}}}}
 function jumpClear(g,i,j,di,dj,r,h,hm,eave){for(let q=0;q<=r;q++){const k=i+di*q+(j+dj*q)*g.nx,L=g.sb[k];if(!L)continue;const cx=g.x0+(i+di*q+.5)*CS,cz=g.z0+(j+dj*q+.5)*CS;
   if(eave&&q>0)continue;for(const b of L){const land=b.y1<=hm+.06,m=q<r?(land?-.01:.2):R;if(cx>b.x0-m&&cx<b.x1+m&&cz>b.z0-m&&cz<b.z1+m&&b.y0<hm+NAV_H&&(q<r?b.y0>h+.05||(q>0&&b.y1>hm+STEP+.02):b.y1>hm+STEP+.02))return false;}}return true;}/* (and a wall standing between you and the ledge, taller than it, stops the jump: no leaping through the arcade's side wall onto its stairs) */
 function canDrop(g,k2,h2,h){const L=g.sb[k2];if(!L)return true;const i=k2%g.nx,j=(k2-i)/g.nx,cx=g.x0+(i+.5)*CS,cz=g.z0+(j+.5)*CS,r=R*.8+.04;
@@ -7601,7 +7633,7 @@ function findPath(fx,fy,fz,tx,ty,tz,partial){const g=M.grid,nx=g.nx,N=nx*g.nz*NL
      instead and walk to a spot a little way along it, rather than ending up stood on a wardrobe under the spot; remembered for a few seconds so the next re-plans go straight to the coarse map */
   if(P.cl[t]!==gen&&t!==s&&partial&&it>=cap&&!pfVia){P.vt=t;P.vat=S.t;const r=pfCoarse(fx,fy,fz,s,t);if(r)return r;}
   if(P.cl[t]!==gen&&t!==s){if(!partial||best===s)return null;t=best;}const ids=[];for(let k=t;k>=0&&k!==s;k=P.f[k])ids.push(k);ids.reverse();
-  const pts=ids.map((id,q)=>{const k=(id/NL)|0,i=k%nx,j=(k-i)/nx,pv=q?ids[q-1]:s,LK=g.lk&&g.lk.get(pv),e=LK&&LK.find(e=>e.to===id);const p={x:g.x0+(i+.5)*CS,z:g.z0+(j+.5)*CS,h:g.h[id]};if(e){if(e.jmp){p.jmp=g.h[id]-g.h[pv];p.lk=e;p.from=pv;if(e.eave)p.eave=1;if(e.hop){p.hop=1;p.hh=e.hh;}}else{p.lad=e.L;p.up=e.up;}}return p;});
+  const pts=ids.map((id,q)=>{const k=(id/NL)|0,i=k%nx,j=(k-i)/nx,pv=q?ids[q-1]:s,LK=g.lk&&g.lk.get(pv),e=LK&&LK.find(e=>e.to===id);const p={x:g.x0+(i+.5)*CS,z:g.z0+(j+.5)*CS,h:g.h[id]};if(e){if(e.jmp){p.jmp=g.h[id]-g.h[pv];p.lk=e;p.from=pv;if(e.eave)p.eave=1;if(e.hop){p.hop=1;p.hh=e.hh;p.hd=e.hd;}}else{p.lad=e.L;p.up=e.up;}}return p;});
   const out=[];let cx=fx,cz=fz,ch=g.h[s],i=0;
   while(i<pts.length){let j=i;while(j+1<pts.length&&j-i<36&&!pts[j+1].lad&&!pts[i].lad&&Math.abs(pts[j+1].h-ch)<.05&&Math.abs(pts[i].h-ch)<.05)j++;
     while(j>i&&!flatLine(cx,cz,pts[j].x,pts[j].z,ch))j--;out.push(pts[j]);cx=pts[j].x;cz=pts[j].z;ch=pts[j].h;i=j+1;}
@@ -8433,7 +8465,7 @@ const hhOf=f=>HH*(1-.3*(f.cv||0));
 function overlaps(b,x,z,y,h=HH){return b.x0<x+R&&b.x1>x-R&&b.z0<z+R&&b.z1>z-R&&b.y1>y+.02&&b.y0<y+h;}
 // in the air, a lip up to AIR_STEP above your feet lifts you onto it (catching a ledge at the top of a jump) instead of stopping you dead
 const AIR_STEP=.3;
-function moveAxis(f,dx,dz){const nx=f.pos.x+dx,nz=f.pos.z+dz;let lift=0;if(M.deepWater&&f.bot&&f.grounded&&!(f.thrownT>0)&&!(f.ai&&f.ai.reck)&&M.edgeDrop(nx,nz)&&!M.edgeDrop(f.pos.x,f.pos.z))return false;/* Lagoon: a bot on its feet won't step off the boards */const H=hhOf(f),allow=f.grounded?STEP:f.vel.y<6&&!f.downed?AIR_STEP:0;
+function moveAxis(f,dx,dz){const nx=f.pos.x+dx,nz=f.pos.z+dz;let lift=0;if((M.deepWater&&f.grounded||M.edgeGuard&&!(f._jl&&f._jl.hd))&&f.bot&&f.alive&&!f.edgeFall&&!(f.thrownT>0)&&!(f.ai&&f.ai.reck)&&M.edgeDrop(nx,nz)&&!M.edgeDrop(f.pos.x,f.pos.z))return false;/* Lagoon: a bot on its feet won't step off the boards */const H=hhOf(f),allow=f.grounded?STEP:f.vel.y<6&&!f.downed?AIR_STEP:0;
   for(const b of allBoxes()){if(!overlaps(b,nx,nz,f.pos.y,H))continue;const need=b.y1-f.pos.y;
     if(need<=allow&&!allBoxes().some(o=>o!==b&&overlaps(o,nx,nz,f.pos.y+need,H)&&o.y1>f.pos.y+need+.02&&o.y0>=f.pos.y+need+.02&&o.y0<f.pos.y+need+H)){lift=Math.max(lift,need);continue;}
     if(overlaps(b,f.pos.x,f.pos.z,f.pos.y,H)&&b.y0<f.pos.y+H*.5){continue;}if(b.touch&&b.alive&&!(NET.role==='client'&&!NET.replay))touchGlass(b,f);return false;}
@@ -8444,13 +8476,13 @@ function flushGlass(){while(TGQ.length){const q=TGQ.shift();if(q.b.alive)breakPr
 /* on a map with an open edge (Sky High) you aren't held inside the map's bounds: the glass is the wall. Bots stay held unless they're knocked or in the air */
 const freeEdge=f=>!!M.edgeDrop&&(!!f.edgeFall||!f.bot||!!(f.ai&&f.ai.reck)||f.thrownT>0||(!f.grounded&&(S.players!=='ffa'||!f.ai||f.ai.airLoose))/* free for all: a bot mid-jump is only sometimes let over the edge */||!!(f.finishing&&f.finishing.fall));
 /* ---------- Man Down: you went through the glass and off the edge. Slow motion, a camera out over the drop, and you lose the round ---------- */
-function startEdgeFall(f){const ax=Math.abs(f.pos.x)/18.5>Math.abs(f.pos.z)/22.5,n=M.edgeN?M.edgeN(f.pos.x,f.pos.z):ax?new V3(Math.sign(f.pos.x),0,0):new V3(0,0,Math.sign(f.pos.z));
-  const out=f.vel.x*n.x+f.vel.z*n.z;if(out<5.5){f.vel.x+=n.x*(5.5-out);f.vel.z+=n.z*(5.5-out);}/* enough push to clear the tower face, so the tumbling body doesn't scrape through the wall below */
-  f.edgeFall={t:0,rx:0,spin:(Math.random()<.5?-1:1)*rnd(4.5,6.5)};f.onLadder=null;f.ads=false;f.reloadT=0;f.crouchOn=false;f.downed=false;
+function startEdgeFall(f){const ax=Math.abs(f.pos.x)/18.5>Math.abs(f.pos.z)/22.5,rf=M.roofFall?M.roofFall(f.pos.x,f.pos.z):null,n=rf?rf.n:M.edgeN?M.edgeN(f.pos.x,f.pos.z):ax?new V3(Math.sign(f.pos.x),0,0):new V3(0,0,Math.sign(f.pos.z));
+  const out=f.vel.x*n.x+f.vel.z*n.z;if(rf){f.vel.x*=.3;f.vel.z*=.3;}else if(out<5.5){f.vel.x+=n.x*(5.5-out);f.vel.z+=n.z*(5.5-out);}/* enough push to clear the tower face, so the tumbling body doesn't scrape through the wall below */
+  f.edgeFall={t:0,rx:0,spin:(Math.random()<.5?-1:1)*rnd(4.5,6.5)};if(rf)f.edgeFall.trap=rf.trap;f.onLadder=null;f.ads=false;f.reloadT=0;f.crouchOn=false;f.downed=false;
   /* Free for all: a bot going over the edge gets no cinematic (no camera cut, slow motion or Man Down banner), just the falling sound; its kill-feed line has a red outline */
   if(S.players==='ffa'&&f!==ME){sfx('whiz',null,{rate:.42,vol:.8});sfx('glboom',null,{rate:.5,vol:.55});return;}
-  const e=new V3(f.pos.x,0,f.pos.z),side=new V3(-n.z,0,n.x).multiplyScalar(Math.random()<.5?-1:1);
-  S.manDown={f,n,e,side,rt:0,cut:1,water:!!M.deepWater};S.slowT=Math.max(S.slowT||0,M.deepWater?2.4:1.7);S.shake=Math.max(S.shake,.25);vig(.35);
+  const e=new V3(f.pos.x,M.dropY!=null?f.pos.y:0,f.pos.z),side=new V3(-n.z,0,n.x).multiplyScalar(rf?0:Math.random()<.5?-1:1);
+  S.manDown={f,n,e,side,rt:0,cut:1,water:!!M.deepWater,gap:!!rf};S.slowT=Math.max(S.slowT||0,M.deepWater?2.4:1.7);S.shake=Math.max(S.shake,.25);vig(.35);
   const el=$('mandown');if(el){el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(startEdgeFall.t);startEdgeFall.t=setTimeout(()=>el.classList.remove('on'),3700);}
   sfx('mandown',null,{vol:1,jitter:0});sfx('glboom',null,{rate:.5,vol:.7});}/* Pete 25 Nov: its own sound, a rush of wind with a falling whistle (option A, wind a little quieter) */
 /* Lagoon: a slow topple over the side, a big splash, then sinking deeper and deeper into the blue, fading as you go */
@@ -8489,10 +8521,10 @@ const WEIGHT={duals:1.08,vector:1.05,smg:1.04,ump:1.03,
   sniper:.92,reaper:.92,titan:.9,flamer:.9,swarm:.88,rocket:.86};
 const weightMul=id=>{if(id==='bat')return 1;const g=GUNS[id];return WEIGHT[id]??(g&&WEIGHT[g.base])??1;};
 function moveSpeed(f,id){return weightMul(id)*(f.ads?(GUNS[id]&&GUNS[id].heavy?3.8:5.6):11.25)*MOVE_MUL*boostMul(f)*(id==='bat'&&S.mode!=='rumble'?1.4:1);} /* bat out: 40% faster (not in Rumble, where everyone is on melee) */
-function physics(f,dt,wx,wz,jump,speed,jumpPress){if(f.edgeFall){edgeFallStep(f,dt);return;}if(f.bot&&f._jl){const J=f._jl;if(J.eave&&f.pos.y<J.h+.05&&S.t-J.t<1.2){wx=0;wz=0;}if(S.t-J.t>1.6||(J.air&&f.grounded)){const miss=J.e&&(J.hop?Math.hypot(f.pos.x-J.x,f.pos.z-J.z)>Math.hypot(f.pos.x-J.sx,f.pos.z-J.sz):f.pos.y<J.h-.3&&Math.hypot(f.pos.x-J.x,f.pos.z-J.z)<1.6);if(miss&&++J.e.fail>=3){const g=M.grid,A=g&&g.lk&&g.lk.get(J.from);if(A){const q=A.indexOf(J.e);if(q>=0)A.splice(q,1);}}if(miss&&f.ai){f.ai.path=null;f.ai.goalT=0;}f._jl=null;}else if(f.grounded&&!J.air){jump=true;jumpPress=true;J.air=1;}else if(!f.grounded){J.air=1;if(J.dh>1.2&&!J.dj&&f.vel.y<(J.dh>3?.8:2.5)){jump=true;jumpPress=true;J.dj=1;}/* the highest ledges (up to ~3.9 m) need the second jump near the top of the first */}}if(f.dazeT>0)speed*=.25;const v=Math.max(Math.hypot(f.vel.x,f.vel.z),(speed||0)*1.25*((CHARS[f.char]||{}).speed||1))+Math.abs(f.vel.y)*.5;
+function physics(f,dt,wx,wz,jump,speed,jumpPress){if(f.edgeFall){edgeFallStep(f,dt);return;}if(f.bot&&f._jl){const J=f._jl;if(J.eave&&f.pos.y<J.h+.05&&S.t-J.t<1.2){wx=0;wz=0;}if(J.hd){const dx=J.x-J.sx,dz=J.z-J.sz,l=Math.hypot(dx,dz)||1;wx=dx/l;wz=dz/l;speed=Math.max(speed||0,11.25*MOVE_MUL);}if(S.t-J.t>1.6||(J.air&&f.grounded)){const miss=J.e&&(J.hop?Math.hypot(f.pos.x-J.x,f.pos.z-J.z)>Math.hypot(f.pos.x-J.sx,f.pos.z-J.sz):f.pos.y<J.h-.3&&Math.hypot(f.pos.x-J.x,f.pos.z-J.z)<1.6);if(miss&&++J.e.fail>=3){const g=M.grid,A=g&&g.lk&&g.lk.get(J.from);if(A){const q=A.indexOf(J.e);if(q>=0)A.splice(q,1);}}if(miss&&f.ai){f.ai.path=null;f.ai.goalT=0;}f._jl=null;}else if(f.grounded&&!J.air){jump=true;jumpPress=true;J.air=1;}else if(!f.grounded){J.air=1;if(J.dh>1.2&&!J.dj&&f.vel.y<(J.dh>3?.8:2.5)){jump=true;jumpPress=true;J.dj=1;}/* the highest ledges (up to ~3.9 m) need the second jump near the top of the first */}}if(f.dazeT>0)speed*=.25;const v=Math.max(Math.hypot(f.vel.x,f.vel.z),(speed||0)*1.25*((CHARS[f.char]||{}).speed||1))+Math.abs(f.vel.y)*.5;
   const n=Math.min(5,Math.max(1,Math.ceil(dt*60-.05),Math.ceil(v*dt/.45)));if(n===1){physics1(f,dt,wx,wz,jump,speed,jumpPress);}else for(let i=0;i<n;i++)physics1(f,dt/n,wx,wz,jump,speed,i===0&&jumpPress);
   if(TGQ.length)flushGlass();const bd=M.bounds;if(bd&&!freeEdge(f)){f.pos.x=clamp(f.pos.x,bd.x0+R,bd.x1-R);f.pos.z=clamp(f.pos.z,bd.z0+R,bd.z1-R);}
-  if(M.edgeDrop&&f.alive&&!f.finishing&&f.pos.y<-.4&&M.edgeDrop(f.pos.x,f.pos.z)&&S.state!=='menu')startEdgeFall(f);}
+  if(M.edgeDrop&&f.alive&&!f.finishing&&f.pos.y<(M.dropY!=null?M.dropY:-.4)&&M.edgeDrop(f.pos.x,f.pos.z)&&S.state!=='menu')startEdgeFall(f);}
 function ladderStep(f,dt,wx,wz,jump){if(f.downed||!f.alive||f.finishing){f.onLadder=null;return false;}for(const L of M.ladders){if(L.ruin&&L.ruin.stage===2)continue;if(f.pos.x<L.x0-R||f.pos.x>L.x1+R||f.pos.z<L.z0-R||f.pos.z>L.z1+R||f.pos.y<L.y0-.15||f.pos.y>L.y1+.05)continue;
     const into=wx*L.nx+wz*L.nz;if(f.onLadder!==L){const atTop=f.pos.y>L.y1-.25&&into<-.2;if(f.downed||!(into>.3||(jump&&into>-.2)||atTop)||(L.lift&&S.t<(f._liftCD||0)))continue;f.onLadder=L;if(L.lift)f._liftDir=atTop?-1:1;}
     if(!L.lift&&Math.abs(wx*L.nz-wz*L.nx)>.75&&Math.abs(into)<.3){f.onLadder=null;return false;}
@@ -9685,7 +9717,7 @@ function botTarget(f){const a=f.ai,ally=f!==ME&&!isFoe(f,ME);if(a.tgt&&a.tgt.ali
    or when its target is nearly dead). A reckless bot isn't held back from open edges (Sky High's glass, Lagoon's boards), so like a player it can
    crash through and fall off */
 function botReckless(f){const a=f.ai;if(!a)return false;if(S.t>(a.rkT||-1)){a.rkT=S.t+rnd(2.5,4.5);let p={easy:.3,normal:.14,hard:.06}[S.diff]??.14;
-    if(f.hp<35)p+=.15;const T=a.tgt;if(T&&T.alive&&(T.downed||T.hp<35))p+=.12;if(S.players==='ffa')p*=.4;/* a crowded free for all already gives plenty of chances to fall: bots take that risk less often */a.reck=Math.random()<p;a.airLoose=Math.random()<.35;}return!!a.reck;}
+    if(f.hp<35)p+=.15;const T=a.tgt;if(T&&T.alive&&(T.downed||T.hp<35))p+=.12;if(S.players==='ffa')p*=.4;if(M.reckMul)p*=M.reckMul;/* Rooftop Run: gaps everywhere, so half as often *//* a crowded free for all already gives plenty of chances to fall: bots take that risk less often */a.reck=Math.random()<p;a.airLoose=Math.random()<.35;}return!!a.reck;}
 /* something to blow up near the target: an explosive drum within its blast of them, or (for rockets and grenade launchers) the destructible
    building they were last seen in. Needs a clear shot from the bot's eye; the bot keeps its distance so it doesn't catch the blast itself */
 const BLAST_IDS=new Set(['rocket','swarm']);
@@ -9742,7 +9774,7 @@ function botThink(f,dt){if(S.test)return{wx:0,wz:0,jump:false};botReckless(f);co
   if(a.goTo){a.roam=a.goTo;a.roamT=99;}/* dev/test: walk to a given spot */
   if((ally&&!see&&!a.lastSeen)||a.goTo){if(!a.goTo&&(!a.roam||Math.hypot(a.roam.x-f.pos.x,a.roam.z-f.pos.z)<2.5||(a.roamT=(a.roamT||0)-dt)<=0)){const b=M.bounds;a.roam=sampleSpot(M.center.x,M.center.z,4,Math.min(b.x1-b.x0,b.z1-b.z0)*.38)||{x:M.center.x,h:0,z:M.center.z};a.roamT=rnd(4,7);a.path=null;a.goalT=0;}
     a.goalT-=dt;if(a.goalT<=0||!a.path){a.goalT=1.2;a.path=findPath(f.pos.x,f.pos.y,f.pos.z,a.roam.x,a.roam.h,a.roam.z,true);}
-    let wx=0,wz=0,jump=false;if(a.path&&a.path.length){const n=a.path[0],dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3)a.path.shift();else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if(Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7)&&(n.hop||n.h-f.pos.y>STEP))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,sx:f.pos.x,sz:f.pos.z};}}
+    let wx=0,wz=0,jump=false;if(a.path&&a.path.length){const n=a.path[0],dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3)a.path.shift();else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if((n.hd?(d=>d>n.hd-1.2&&d<n.hd+.35)(Math.hypot(n.x-f.pos.x,n.z-f.pos.z)):Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7))&&(n.hop||n.h-f.pos.y>STEP))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,hd:n.hd,sx:f.pos.x,sz:f.pos.z};}}
     if(a.sideT>0&&(wx||wz)){a.sideT-=dt;const c=Math.cos(1.25*a.sideD),sn=Math.sin(1.25*a.sideD),x=wx*c-wz*sn,z=wx*sn+wz*c;wx=x;wz=z;}
     a.stuckT=(Math.hypot(f.vel.x,f.vel.z)<.8&&(wx||wz))?a.stuckT+dt:0;if(a.stuckT>.7){jump=true;a.goalT=0;a.stuckT=0;a.sideT=.5;a.sideD=(a.sideD||1)*-1;a.roam=null;}
     if(a.railHop){a.railHop=0;jump=true;wx+=(Math.sign(f.pos.x)||1)*.85;}else if(M.railGlow&&f.grounded&&f.pos.y<.45&&(wx||wz)){for(const G of M.railGlow)if(G.hot&&Math.abs(f.pos.x+wx*.65-G.x)<1.35&&Math.random()<.88){jump=true;break;}}
@@ -9866,7 +9898,7 @@ function botThink(f,dt){if(S.test)return{wx:0,wz:0,jump:false};botReckless(f);co
       else if(!see&&a.lastSeen&&a.lostT<6&&st!=='turtle'){gx=a.lastSeen.x;gz=a.lastSeen.z;gy=a.lastSeen.y;}
       else{const b=botSpot('view',f,{T,r0:4,r1:26,range:pr});if(b){gx=b.x;gy=b.h;gz=b.z;}}
       a.path=findPath(f.pos.x,f.pos.y,f.pos.z,gx,gy,gz,true);}usePath=true;}}
-  if(usePath){if(a.path&&a.path.length){const n=a.path[0];const dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3){a.path.shift();}else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if(Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7)&&(n.hop||n.h-f.pos.y>STEP))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,sx:f.pos.x,sz:f.pos.z};}}
+  if(usePath){if(a.path&&a.path.length){const n=a.path[0];const dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3){a.path.shift();}else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if((n.hd?(d=>d>n.hd-1.2&&d<n.hd+.35)(Math.hypot(n.x-f.pos.x,n.z-f.pos.z)):Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7))&&(n.hop||n.h-f.pos.y>STEP))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,hd:n.hd,sx:f.pos.x,sz:f.pos.z};}}
     // blocked by something that isn't on the map grid (a car pulling in, another fighter, a fresh wall): hop, recompute and sidestep round it
     if(a.sideT>0&&(wx||wz)){a.sideT-=dt;const c=Math.cos(1.25*a.sideD),sn=Math.sin(1.25*a.sideD),x=wx*c-wz*sn,z=wx*sn+wz*c;wx=x;wz=z;}
     a.stuckT=(Math.hypot(f.vel.x,f.vel.z)<.8&&(wx||wz))?a.stuckT+dt:0;if(a.stuckT>.7){jump=true;a.goalT=0;a.stuckT=0;a.sideT=.5;a.sideD=(a.sideD||1)*-1;}}
@@ -10702,7 +10734,7 @@ function updCamera(dt){S.camFollow=0;
     camera.lookAt(new V3(c.x,0,c.z).addScaledVector(right,camera.aspect>1?-r*.32:0));camera.fov=50;camera.updateProjectionMatrix();ME.ch.root.visible=true;return;}
   /* Man Down: a camera out over the drop, looking back at the smashed glass and down at the body tumbling away */
   {const D=S.manDown;if(D&&(D.rt<3.4||(D.f===ME&&!ME.alive))&&(S.state==='fight'||S.state==='roundEnd'||S.state==='done')){const v=D.f;D.rt+=dt;const u=Math.min(1,D.rt/3);
-    const want=D.e.clone().addScaledVector(D.n,4.6+u*1.6).addScaledVector(D.side,3.4).add(new V3(0,D.water?Math.max(LG.WY+1.3,2.3-u*2.6):2.3-u*2.6,0)),tg=new V3(v.pos.x,v.pos.y+1,v.pos.z);
+    const want=D.gap?D.e.clone().addScaledVector(D.n,3.2+u*1.4).add(new V3(0,4.2-u*1.4,0)):D.e.clone().addScaledVector(D.n,4.6+u*1.6).addScaledVector(D.side,3.4).add(new V3(0,D.water?Math.max(LG.WY+1.3,2.3-u*2.6):2.3-u*2.6,0)),tg=new V3(v.pos.x,v.pos.y+1,v.pos.z);
     if(D.cut){D.cut=0;camera.position.copy(D.e).addScaledVector(D.n,-2.2).addScaledVector(D.side,2.4).add(new V3(0,2.6,0));D.look=D.e.clone().add(new V3(0,1,0));}
     if(!D.hud){D.hud=1;$('duel-hud').classList.add('mdcine');}camera.position.lerp(want,1-Math.exp(-2.6*dt));D.look.lerp(tg,1-Math.exp(-7*dt));camera.lookAt(D.look);camera.fov=damp(camera.fov,62,4,dt);camera.updateProjectionMatrix();if(v.ch&&v.pos.y>-90&&!(v.edgeFall&&v.edgeFall.wet&&v.edgeFall.wt>3.6))v.ch.root.visible=true;return;}
     if(D&&D.hud){D.hud=0;$('duel-hud').classList.remove('mdcine');}}
@@ -11241,7 +11273,7 @@ function makeThumb(id,force){if(!force&&thumbs[id]&&!thumbsPartial.has(id))retur
 /* menu map pictures: a hero shot of each map, rendered off-screen at a fixed high setting (2x supersampled, sharp shadows) so they look the same on every device.
    HERO_CAM = [x, y, z offsets as fractions of the map size from its centre, field of view]; maps not listed use the default three-quarter view */
 /* bump a map's number whenever its layout or look changes, so players never see its old menu picture after a publish (25 Nov) */
-const MAP_LOOK={valley:4,house:2,wreck:4,rail:5,arena:2,lagoon:4,skyhigh:3,street:2};
+const MAP_LOOK={valley:4,house:2,wreck:4,rail:5,arena:2,lagoon:4,skyhigh:4,street:2};
 const HERO_CAM={valley:[-.5,.4,.5,38],arena:[-.42,.2,.1,40],rail:[-.55,.3,.55,36],wreck:[.6,.32,-.5,36],lagoon:[-.55,.28,.55,36],street:[-.62,.36,.62,34]},HERO_DEF=[-.6,.34,.6,35];
 function shootThumb(id,keep,o){const b=M.bounds,c=M.center,r=Math.max(b.x1-b.x0,b.z1-b.z0),hc=HERO_CAM[id]||HERO_DEF;
   /* square pictures (the map picker tiles are square): the old 16:9 shot's width is kept by widening the field of view, so the square shows the same width plus more of the map above and below */
@@ -12955,7 +12987,7 @@ function stageLoop(G){const rm=matchMedia('(prefers-reduced-motion: reduce)');le
 /* only touch a menu list when its contents really change, so a tap isn't lost to a list being rebuilt under the finger (menu pictures are still being made for a few seconds after load) */
 function setHTML(id,h){const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h;}}
 /* map picker title: a one-liner per map under the big cinematic name */
-const MAP_TAG={valley:'Rivers, rocks and ziplines. Get high, stay hidden.',arena:"Floodlights on. Crowd's loud. Nowhere to hide.",skyhigh:"Golden hour, sixty floors up. Don't look down.",lagoon:'Sunset, cocktails and a long drop into the sea.',
+const MAP_TAG={valley:'Rivers, rocks and ziplines. Get high, stay hidden.',arena:"Floodlights on. Crowd's loud. Nowhere to hide.",skyhigh:"Dusk over the city. Mind the gaps.",lagoon:'Sunset, cocktails and a long drop into the sea.',
   street:'Two buildings. One street. Zero manners.',rail:'Mind the gap. And the sniper on the roof.',wreck:'Glass, neon and loungers. Pick your spot.',house:'Room to room, toe to toe.',random:'Roll the dice. Any map, any match.'};
 function mapChip(){const ru=store.get('mode','duels')==='rumble';return (ru?'Rumble':'Duels')+' · '+(S.one?'1v1':S.players==='2v2'?'2v2':S.players==='ffa'?'Free for all':'1v1');}
 /* loadout showcase panel: paints one item (tab 'pri' = gun, 'let' = lethal; k null = Random). Used for your pick, and for a gun you hover */

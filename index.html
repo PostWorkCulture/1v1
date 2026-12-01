@@ -348,7 +348,7 @@ kbd{display:inline-block;min-width:22px;padding:3px 6px 4px;border-radius:5px;fo
 #d-flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,#fff 30%,#eef4ff);opacity:0;pointer-events:none}
 #d-sense{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 170px 34px rgba(54,243,255,.4);transition:opacity .3s}
 #d-sense.bot{box-shadow:inset 0 0 170px 34px rgba(255,59,92,.36)}
-#d-alert{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 12px rgba(255,196,36,.42),inset 0 0 0 2px rgba(255,214,90,.4)}/* High alert: soft yellow edge glow while someone further off aims at you */
+#d-alert{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 12px rgba(255,196,36,.42),inset 0 0 0 2px rgba(255,214,90,.4);--ax:50%;--ay:0%;-webkit-mask-image:radial-gradient(ellipse 55% 60% at var(--ax) var(--ay),#000 35%,transparent 100%);mask-image:radial-gradient(ellipse 55% 60% at var(--ax) var(--ay),#000 35%,transparent 100%)}/* High alert: soft yellow edge glow while someone further off aims at you */
 #d-adsvig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 70% at center,transparent 58%,rgba(10,17,34,.42) 100%)}
 #d-vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(220,25,25,.5));opacity:0}
 #d-deathvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.15) 0%,rgba(0,0,0,.35) 16%,rgba(0,0,0,.82) 46%,rgba(0,0,0,.95) 70%);opacity:0}/* Pete 26 Nov: darker and covering most of the screen, only a small dim window left in the middle */ /* 'Tunnel': when you die the edges close in briefly, then open again */
@@ -10068,20 +10068,27 @@ $('dt-pause').addEventListener('pointerdown',e=>{e.preventDefault();if(D.active&
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const hc={};const txt=(id,v)=>{if(hc[id]!==v){hc[id]=v;$(id).textContent=v;}};
 let vigA=0;function vig(a){vigA=Math.max(vigA,a);}
+/* High alert (Pete, 30 Nov; setting, on by default): a soft yellow glow round the screen edge while an enemy further off than ALERT_NEAR has you in
+   sight with their gun pointed at you (their aim line passing within about a metre of you). Not at close range, where you can see them anyway, and not for someone holding the bat */
+const ALERT_NEAR=12,alE=new V3(),alC=new V3(),alD=new V3(),alU=new V3();let alertA=0,alertHold=0,alertChk=0,alertOp='',alV=null,alAng=null,alPos='';const alF=new V3();
+function alertTick(dt){const el=$('d-alert');if(!el)return;const live=OPT.ha==='1'&&S.state==='fight'&&ME.alive&&!ME.downed;
+  if(live){alertChk-=dt;if(alertChk<=0){alertChk=.1;alC.set(ME.pos.x,ME.pos.y+1.25*SC,ME.pos.z);
+    let best=1,bv=null;/* the glow sits on the side of the screen the most direct aimer is on (Pete, 30 Nov) */
+    for(const v of FS){if(!isFoe(ME,v)||!v.alive||v.downed||v.slot===2)continue;eyeOf(v,alE);alD.copy(alC).sub(alE);const d=alD.length();if(d<ALERT_NEAR)continue;
+      const along=alD.dot(dirOf(v.yaw,v.pitch,alU));if(along<=0)continue;const m=Math.sqrt(Math.max(0,d*d-along*along))/(1.1+d*.02);if(m>best)continue;if(!los(alE,alC))continue;best=m;bv=v;}
+    if(bv){alertHold=.4;alV=bv;}}}
+  else alertHold=0;
+  if(alV&&alertA>0||alertHold>0&&alV){camera.getWorldDirection(alF);const dx=alV.pos.x-camera.position.x,dz=alV.pos.z-camera.position.z;
+    const th=Math.atan2(dx*-alF.z+dz*alF.x,dx*alF.x+dz*alF.z);if(alAng==null)alAng=th;else{const dd=((th-alAng+Math.PI)%TAU+TAU)%TAU-Math.PI;alAng+=dd*(1-Math.exp(-10*dt));}
+    const sx=Math.sin(alAng),sy=-Math.cos(alAng),k=1/Math.max(Math.abs(sx),Math.abs(sy),1e-3),p=(50+50*sx*k).toFixed(1)+'|'+(50+50*sy*k).toFixed(1);
+    if(p!==alPos){alPos=p;const [px,py]=p.split('|');el.style.setProperty('--ax',px+'%');el.style.setProperty('--ay',py+'%');}}
+  if(alertA===0&&alertHold<=0)alAng=null;alertHold=Math.max(0,alertHold-dt);alertA=damp(alertA,alertHold>0?1:0,alertHold>0?9:4,dt);if(alertA<.01)alertA=0;
+  const o=alertA.toFixed(2);if(o!==alertOp){alertOp=o;el.style.opacity=o;}}
 /* you got killed: body-fall sound (Freesound #417994, CC0) instead of the kill sound, and the edges close in briefly ('Tunnel', 1.45 s) */
 function deathFx(){sfx('death');const o=$('d-deathvig');if(!o||!o.animate)return;o.getAnimations().forEach(a=>a.cancel());o.animate([{opacity:0,transform:'scale(1.25)'},{opacity:1,transform:'scale(1)',offset:.18},{opacity:1,transform:'scale(1)',offset:.62},{opacity:0,transform:'scale(1.15)'}],{duration:2200,easing:'ease-out'});}
 function hitMarker(head){if(OPT.hs==='1')sfx(head?'headshot':'hit',null,{rate:head?1:1.05});if(OPT.hm!=='1')return;const h=$('d-hit');h.classList.toggle('head',!!head);h.classList.remove('on');requestAnimationFrame(()=>h.classList.add('on'));} // restart next frame (forcing a layout here caused hitches)
 const nums=[],numPool=[];
 /* someone already going down in their death effect can't be hurt (see damage0), so hits on them show a grey 0 */
-/* High alert (Pete, 30 Nov; setting, on by default): a soft yellow glow round the screen edge while an enemy further off than ALERT_NEAR has you in
-   sight with their gun pointed at you (their aim line passing within about a metre of you). Not at close range, where you can see them anyway, and not for someone holding the bat */
-const ALERT_NEAR=12,alE=new V3(),alC=new V3(),alD=new V3(),alU=new V3();let alertA=0,alertHold=0,alertChk=0,alertOp='';
-function alertTick(dt){const el=$('d-alert');if(!el)return;const live=OPT.ha==='1'&&S.state==='fight'&&ME.alive&&!ME.downed;
-  if(live){alertChk-=dt;if(alertChk<=0){alertChk=.1;alC.set(ME.pos.x,ME.pos.y+1.25*SC,ME.pos.z);
-    for(const v of FS){if(!isFoe(ME,v)||!v.alive||v.downed||v.slot===2)continue;eyeOf(v,alE);alD.copy(alC).sub(alE);const d=alD.length();if(d<ALERT_NEAR)continue;
-      const along=alD.dot(dirOf(v.yaw,v.pitch,alU));if(along<=0)continue;if(Math.sqrt(Math.max(0,d*d-along*along))>1.1+d*.02)continue;if(!los(alE,alC))continue;alertHold=.4;break;}}}
-  else alertHold=0;alertHold=Math.max(0,alertHold-dt);alertA=damp(alertA,alertHold>0?1:0,alertHold>0?9:4,dt);if(alertA<.01)alertA=0;
-  const o=alertA.toFixed(2);if(o!==alertOp){alertOp=o;el.style.opacity=o;}}
 const finImmune=f=>!!f&&!!f.finishing;
 function dmgNumber(f,n,head){if(finImmune(f)){n=0;head=false;}const el=numPool.pop()||$('d-nums').appendChild(document.createElement('div'));el.className='dmg'+(head?' head':'')+(n===0?' zero':'');el.textContent=n;el.style.opacity='';el.hidden=false;
   nums.push({el,p:new V3(f.pos.x+rnd(-.4,.4),f.pos.y+2.9*SC,f.pos.z+rnd(-.4,.4)),t:0});}

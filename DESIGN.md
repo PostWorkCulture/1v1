@@ -113,7 +113,7 @@ Last updated: 2026-11-30
 - Fits a laptop screen without scrolling. Back and forward buttons the same size side by side, centred.
 - Map and character pickers: one box of small pictures plus Random (character pictures are high-res with transparent backgrounds, never on black squares; on the fighter step each has its fighter's colour along the bottom, and on screens taller than 520 px the box sits on the right with the fighter big on the left, sized to the window's height so all three rows always fit above the buttons without scrolling); selection shown by a white edge; Random spins only when you move on. Mode & map screen: options in one row across the top (Quick start first), map picker below: small square map pictures on the left (five across in two rows on short screens when there's room), a big preview of the picked map filling the space beside them (a wide 16:9 shot of each map when the box is wide, the square shot when it's nearer square, so it shows the map not the sky) (map size tagged in its top-right corner), the map name with its description directly below on the right, and the mode summary (e.g. Duels · 1v1) as a pink label after the Bots buttons; hovering a small picture shows it in the big preview (no pop-up); no scrolling; on the Loadout screen hovering a gun shows it in the existing showcase panel (no pop-up); lethals have no hover. After every match, win or lose, the results offer only Rematch, Next map (the map to the right in the picker, same rules) and Menu; with no choice it goes home after 60 s. Quick start = Free for all, 4 players, 4 min, random map and weapons; hover shows what it includes.
 - Sliders: sensitivities 0–10 whole steps; volumes in 10% steps. Countdown small and red, the 1 dissolves.
-- High alert (Pete, 30 Nov): a setting (Crosshair & hits, on by default) that softly lights the screen edge yellow while an enemy aims at you from further than 12 m with a clear line to you; never at close range, where you can see them anyway. Subtle, not a flashing warning.
+- High alert (Pete, 30 Nov): a setting (Crosshair & hits, on by default) that softly lights the screen edge yellow, on the side the aimer is on (right edge if they're to your right, bottom if behind, top if ahead), while an enemy aims at you from further than 12 m with a clear line to you; never at close range, where you can see them anyway. Subtle, not a flashing warning.
 - Minimap is a plain circle. No permanent in-game Home icon. No clips button on the results. Pete's phone HUD layout is the default mobile layout.
 
 ---
@@ -138,6 +138,9 @@ Last updated: 2026-11-30
 ---
 
 ## Part 3 – Daily log (newest first)
+
+### 2026-12-01
+- High alert glows on the side you're being aimed from (Pete), not round the whole edge: right edge for someone to your right, bottom for behind, top for ahead, and it slides as you turn; with several aimers it follows the most direct one.
 
 ### 2026-11-30
 - High alert setting (Pete): a soft yellow glow round the screen edge when someone further than 12 m away aims at you with a clear line to you; off at close range, through walls, for bat holders and while you're down. On by default; Settings → Crosshair & hits.

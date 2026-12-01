@@ -147,6 +147,7 @@ Last updated: 2026-12-01
 ## Part 3 – Daily log (newest first)
 
 ### 2026-12-01
+- Fixed (Pete): the phone Item button did nothing. It now aims while held and throws on release, like E.
 - Shots hitting solid surfaces (walls, floors, rock, terrain) no longer throw little blocks (Pete): just a faint soft puff of pale dust that swells and fades in about a third of a second. Props keep their own chips.
 - Rooftop Run (Pete): the steel walkways between the roofs removed; every way between roofs is now a jump or a zip (bots jump the gaps too).
 - Rooftop Run (Pete): stairs and water towers removed, zips cut from twelve to six (warehouse to office, middle roof to tower, the long one across, each half), glass bannisters along part of a few higher roof edges; every roof a lighter floor with its own texture, trim and LED colour, LED strips round the rims and corner uplights. Bots now only take gap jumps with a metre of roof either side, from the edge, straight across.

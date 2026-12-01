@@ -9637,13 +9637,13 @@ const endLook=e=>{if(e.pointerId===lookId)lookId=null;};window.addEventListener(
     if(cx<W/2?e.clientX>W*.42:e.clientX<W*.58)return false;if(e.clientY<innerHeight*.28)return false;
     const z=parseFloat(getComputedStyle(st).zoom)||1;st.style.translate=`${(e.clientX-cx)/z}px ${(e.clientY-cy)/z}px`;begin(e);return true;};})();
 const key=(code,down)=>window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true}));
-document.querySelectorAll('#dtouch .dt-b').forEach(b=>{const k=b.dataset.k;let fx=0,fy=0;
+document.querySelectorAll('#dtouch .dt-b').forEach(b=>{const k=b.dataset.k,kk=KEYSWAP[k]?Object.keys(KEYSWAP).find(c=>KEYSWAP[c]===k):k;let fx=0,fy=0;/* kk: the synthetic key that mapKey turns into this button's action (it swaps E and G for untrusted events, so the Item button, KeyG, must send KeyE; Pete 1 Dec: Item did nothing on phones) */
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId);}catch(_){}b._pid=e.pointerId;if(!playing())return;b._lk=k==='fire'?null:{x:e.clientX,y:e.clientY,on:false};
-    if(k==='fire'){fx=e.clientX;fy=e.clientY;if(snipeDown())return;mouseL=true;}else if(k==='swap')queueSwap();else key(k,true);});
+    if(k==='fire'){fx=e.clientX;fy=e.clientY;if(snipeDown())return;mouseL=true;}else if(k==='swap')queueSwap();else key(kk,true);});
   b.addEventListener('pointermove',e=>{if(e.pointerId!==b._pid)return;if(k==='fire'){if(mouseL||SNQ.hold){lookBy(e.clientX-fx,e.clientY-fy);fx=e.clientX;fy=e.clientY;}return;}
     /* any other button: once the thumb slides past a few pixels it turns the view, so a swipe that starts on Jump or Reload still aims */
     const L=b._lk;if(!L||!playing())return;if(!L.on){if(Math.hypot(e.clientX-L.x,e.clientY-L.y)<8)return;L.on=true;L.x=e.clientX;L.y=e.clientY;return;}lookBy(e.clientX-L.x,e.clientY-L.y);L.x=e.clientX;L.y=e.clientY;});
-  const up=e=>{b._lk=null;if(k==='fire'){if(SNQ.hold){snipeUp(true);return;}mouseL=false;}else if(k!=='swap')key(k,false);};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);});
+  const up=e=>{b._lk=null;if(k==='fire'){if(SNQ.hold){snipeUp(true);return;}mouseL=false;}else if(k!=='swap')key(kk,false);};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);});
 [1,2,3].forEach(n=>{const sl=$('d-slot'+n);if(!sl)return;sl.addEventListener('pointerdown',e=>{if(!S.touch||S.hudEdit||!playing()||sl.hidden)return;e.preventDefault();e.stopPropagation();
   queueAct('Digit'+n);sl.classList.add('tap');setTimeout(()=>sl.classList.remove('tap'),140);});});
 $('sh-items').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-buy]');if(b){e.preventDefault();e.stopPropagation();buyShop(+b.dataset.buy);}});

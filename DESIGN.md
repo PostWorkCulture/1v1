@@ -13,7 +13,7 @@ How to use it:
 
 Updating: a scheduled task adds the day's entry to Part 3 (and adjusts Parts 1–2) at the end of each day, from that day's commits. Chats that make a design decision can also update it in the same commit. Pushing only this file does not redeploy the game.
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ---
 
@@ -22,6 +22,7 @@ Last updated: 2026-11-30
 ### General look and feel
 - What you can see is what stops a shot: no invisible blockers. Stairs walk as solid blocks, but bullets, throws and sight only meet the visible treads.
 - Premium, realistic, not cartoony or toy-like. No confetti, no over-the-top sparks, no coloured particle squares/blocks on anything (hits, punches, respawns, double jumps, breaks).
+- Nothing trails behind a runner in normal movement. A speed boost (shop Speed or the Neon Runners shoes) shows only as small, soft white smoke at the back of the heels while you're boosted, on the ground and running fast; nothing when standing still, in the air or once the boost has run out; never coloured, never blocks (Pete, 1 Dec). Same for bots and other players, on every map.
 - Breakables are everywhere: all upright glass (windows, glass walls, railings) breaks with one bullet, punch or blade hit and shatters into lots of tiny shards that fall and lie on the surface. Floor/roof glass (e.g. Railed roofs) stays tougher so one stray shot doesn't drop people through. Glass is thin (3 cm), very see-through, no tint, no outline.
 - Explosive barrels go off from a single hit; explosive drums come in five colours (red, blue, green, yellow, white) on every map (26 Nov); cars blow up on the 3rd shot; shooting a mine sets it off for real. Every weapon (melee and crossbow included) breaks glass, barrels, mines and props. Throwables smash any glass they hit and carry straight on through it (no bounce, no blast). A thrown grenade sets off every barrel and mine inside its whole blast.
 - Damaged buildings never show black zig-zag crack lines and never smoke.
@@ -127,7 +128,7 @@ Last updated: 2026-11-30
 - Weapon skins: M4 Voltage, Crossbow Acid Camo and Vector Acid Camo (replaced by the lime skins, 25 Nov); M4 Lime Rush (replaced by Cosmic, 27 Nov).
 - Results: the Change map, Change loadout and Clips buttons (removed 25 Nov).
 - Menus: the PRESS START title screen (removed 1 Dec); the fighter select 30 s countdown (removed 29 Nov); slanted panel sides that slice text, and names cut short with "…" (replaced by cut corners and wrapping, 29 Nov).
-- Effects: the yellow halo/light above shops (removed 25 Nov), stun stars over the head (removed 24 Nov), floating yellow/pink butterflies, confetti, coloured particle squares, black zig-zag cracks, building smoke, green downed smoke, revive glow, respawn burst, white finisher flash, cartoon outlines, clouds.
+- Effects: the yellow halo/light above shops (removed 25 Nov), stun stars over the head (removed 24 Nov), floating yellow/pink butterflies, confetti, coloured particle squares, the coloured block trail behind a speed-boosted runner (orange for shop Speed, cyan for the Neon Runners; replaced by white heel smoke, 1 Dec), black zig-zag cracks, building smoke, green downed smoke, revive glow, respawn burst, white finisher flash, cartoon outlines, clouds.
 - Beach Please: the jetties and glass promenade walkway (removed 24 Nov).
 - Railed: the ground-level walk-through containers (replaced by stacked perches, 25 Nov); ladders (replaced by fast vertical zip lines, 30 Nov); the steps up to the engine shed's front balcony (removed 30 Nov).
 - Valley: black-and-yellow hazard-striped zip kit (replaced by timber and brass, 30 Nov); the long east crag–south crags and NE rocks–lakeside diagonal ziplines (removed 29 Nov).
@@ -140,6 +141,7 @@ Last updated: 2026-11-30
 ## Part 3 – Daily log (newest first)
 
 ### 2026-12-01
+- Speed boost trail (Pete, seen on the Valley: "remove the trail of coloured blocks that follows you, unless you pick up speed things then it should be small white smoke at the back of your feet"): the orange blocks behind shop Speed and the cyan blocks behind the Neon Runners are gone on every map; a boosted runner on the ground leaves small soft white smoke at the heels instead, and nothing when still, in the air or unboosted. Bots and other players the same.
 - PRESS START title screen removed (Pete): the game opens straight on the main menu; Esc on the main menu no longer goes anywhere.
 - Picking a fighter no longer jolts the screen (Pete): the pick ripple under the plinth grew a few px past the bottom of the fighter panel and flashed a scrollbar; that panel now never scrolls on desktop (it already fits the window).
 - High alert glows on the side you're being aimed from (Pete), not round the whole edge: right edge for someone to your right, bottom for behind, top for ahead, and it slides as you turn; with several aimers it follows the most direct one.

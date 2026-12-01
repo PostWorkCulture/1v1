@@ -13051,12 +13051,16 @@ function netStartClient(cfg){NET.rIdx=cfg.rIdx;Object.assign(S,{mode:cfg.mode,on
   /* the stage keeps the fighter's own colour (the old monochrome rule forces grey with !important) */
   {const ss=stageShow;stageShow=function(k){ss(k);const el=$('d-prof'),v=el&&el.style.getPropertyValue('--cc');if(v)el.style.setProperty('--cc',v,'important');};}
   const cur=()=>S.randChar?'__rand':CHARS[S.char]?S.char:null;
-  function peek(k){if(S.picking||locking||S.mstep!=='char')return;stageShow(k==='random'?'__rand':k);tint(k==='random'?'#c08cff':cc(k),'27%','55%');}
+  /* once you click a fighter, the stage stays on them: hovering the others no longer swaps the big fighter or the backdrop colour
+     (Pete, 1 Dec); coming back to the fighter step lets you browse by hovering again until you pick */
+  let chose=false;
+  $('d-prof').addEventListener('click',e=>{if(e.target.closest('.crg .mrg-t'))chose=true;});
+  function peek(k){if(chose||S.picking||locking||S.mstep!=='char')return;stageShow(k==='random'?'__rand':k);tint(k==='random'?'#c08cff':cc(k),'27%','55%');}
   $('d-prof').addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const t=e.target.closest('.crg .mrg-t');if(t)peek(t.dataset.char);});
   $('d-prof').addEventListener('focusin',e=>{const t=e.target.closest('.crg .mrg-t');if(t)peek(t.dataset.char);});
   $('d-prof').addEventListener('pointerleave',()=>{if(S.picking||locking)return;const k=cur();if(k)stageShow(k);stepTint();});
   /* (the 30 s fighter-select countdown was taken out on 29 Nov: Pete didn't want to be rushed) */
-  {const ms=menuStep;menuStep=function(st){ms(st);stepTint();};}
+  {const ms=menuStep;menuStep=function(st){const was=S.mstep;ms(st);if(S.mstep==='char'&&was!=='char')chose=false;stepTint();};}
   /* lock in: white flash, the stab, READY! stamps in and the other fighters dim, then on to the loadout (Random spins first, then comes here) */
   $('d-next').addEventListener('click',e=>{if(pass||S.state!=='menu'||S.mstep!=='char'||S.picking)return;if(S.randChar&&!S.cpDone)return;if(S.mode!=='rumble'&&lobbyNeeds().length)return;
     e.stopImmediatePropagation();if(locking)return;locking=true;ui('uiland');flash();

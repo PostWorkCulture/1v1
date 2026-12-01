@@ -348,6 +348,10 @@ kbd{display:inline-block;min-width:22px;padding:3px 6px 4px;border-radius:5px;fo
 #d-flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,#fff 30%,#eef4ff);opacity:0;pointer-events:none}
 #d-sense{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 170px 34px rgba(54,243,255,.4);transition:opacity .3s}
 #d-sense.bot{box-shadow:inset 0 0 170px 34px rgba(255,59,92,.36)}
+#d-final{position:absolute;left:50%;top:96px;transform:translateX(-50%);pointer-events:none;font:800 64px/1 var(--f-body);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 3px 0 #0a1122,0 0 3px #0a1122,0 0 22px rgba(255,79,216,.55);opacity:0}/* the last 10 s: a big countdown at the top, placed under the top HUD panels (Pete, 1 Dec) */
+#d-final.on{opacity:1}#d-final.low{color:#ff4d5e;text-shadow:0 3px 0 #0a1122,0 0 3px #0a1122,0 0 22px rgba(255,59,92,.6)}
+#d-final.pop{animation:dfPop .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes dfPop{0%{transform:translateX(-50%) scale(1.45);opacity:.2}100%{transform:translateX(-50%) scale(1);opacity:1}}
 #d-alert{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 12px rgba(255,196,36,.42),inset 0 0 0 2px rgba(255,214,90,.4);--ax:50%;--ay:0%;-webkit-mask-image:radial-gradient(ellipse 55% 60% at var(--ax) var(--ay),#000 35%,transparent 100%);mask-image:radial-gradient(ellipse 55% 60% at var(--ax) var(--ay),#000 35%,transparent 100%)}/* High alert: soft yellow edge glow while someone further off aims at you */
 #d-adsvig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 70% at center,transparent 58%,rgba(10,17,34,.42) 100%)}
 #d-vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(220,25,25,.5));opacity:0}
@@ -2285,6 +2289,7 @@ body:has(#duel-pause:not([hidden])) #d-homebtn,body:has(#duel-done:not([hidden])
     <div class="panel d-mm" id="d-mm"><canvas id="d-mmc" width="264" height="264"></canvas></div>
     <div id="d-feed"></div>
     <div id="d-center"><div id="d-big"></div><div id="d-sub"></div></div>
+    <div id="d-final" aria-live="polite"></div>
     <div class="d-rcard" id="d-rcard" hidden></div>
     <div id="mandown" aria-live="assertive"><b>Man Down</b></div>
     <div id="arc-vs" hidden><div class="half hl"></div><div class="half hr"></div><div class="seam"></div><div class="side l" id="vs-l"></div><div class="side r" id="vs-r"></div><div class="nm l" id="vs-nl"></div><div class="nm r" id="vs-nr"></div><div class="vs">VS</div><div class="bar" id="vs-bar"></div><div class="skip arc-blink" id="vs-skip">TAP TO SKIP</div><div class="arc-flash" id="vs-flash"></div><div class="arc-scan"></div></div>
@@ -10075,6 +10080,15 @@ $('dt-pause').addEventListener('pointerdown',e=>{e.preventDefault();if(D.active&
 
 /* ================= HUD ================= */
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+/* the last 10 seconds (Pete, 1 Dec): the clock shows 0:00 and a big 10, 9 ... 1 pops in at the top of the screen, just under whatever HUD panels sit
+   across the middle of the top (wherever the HUD layout put them), so it never covers them. Red for the last 3. Returns true while it's showing */
+let finalN=0;
+function finalTick(){const el=$('d-final');if(!el)return false;const n=S.state==='fight'&&S.timer>0&&S.timer<=10?Math.ceil(S.timer):0;
+  if(n===finalN)return n>0;finalN=n;if(!n){el.classList.remove('on','pop','low');el.textContent='';return false;}
+  const hud=$('duel-hud'),hr=hud.getBoundingClientRect(),cx=hr.left+hr.width/2;let bot=hr.top+8;
+  hud.querySelectorAll('.panel,#d-feed').forEach(p=>{if(p.id==='d-prompt'||p.id==='d-rcard'||p.hidden||!p.offsetParent)return;const r=p.getBoundingClientRect();
+    if(r.width<4||r.height<4||r.top>hr.top+hr.height*.4||r.right<cx-90||r.left>cx+90)return;bot=Math.max(bot,r.bottom);});
+  el.style.top=Math.round(bot-hr.top+12)+'px';el.textContent=String(n);el.classList.add('on');el.classList.toggle('low',n<=3);el.classList.remove('pop');requestAnimationFrame(()=>el.classList.add('pop'));return true;}
 const hc={};const txt=(id,v)=>{if(hc[id]!==v){hc[id]=v;$(id).textContent=v;}};
 let vigA=0;function vig(a){vigA=Math.max(vigA,a);}
 /* High alert (Pete, 30 Nov; setting, on by default): a soft yellow glow round the screen edge while an enemy further off than ALERT_NEAR has you in
@@ -10263,7 +10277,7 @@ function renderItems(){const C=CHARS[ME.char],cc=CONS[ME.cons],L=[];
 function specOf(){if(ME.alive||!D.active)return null;if(isDM()&&ME.lastBy&&ME.lastBy.alive)return ME.lastBy;return FS.find(x=>x!==ME&&x.alive&&!isFoe(ME,x))||FS.find(x=>x!==ME&&x.alive)||null;}
 function updHUD(dt){updLB();{/* the floating Home icon is gone: Home is on the pause menu and the end-of-match bar */const hb=$('d-homebtn');if(!hb.hidden)hb.hidden=true;}{const h=$('duel-hud'),re=S.state==='roundEnd'||S.state==='done';if(h.classList.contains('rend')!==re)h.classList.toggle('rend',re);}{if(ME.blastT>0)ME.blastT-=dt;const st=!ME.alive?'':ME.blastT>0?'blast':ME.stunT>0||ME.dazeT>0?'stun':ME.slowT>0?'freeze':'';const e=$('d-edge');if(st){if(st==='freeze')frostTex();if(e.className!=='d-edge on '+st)e.className='d-edge on '+st;}else if(e.classList.contains('on'))e.classList.remove('on');FXG.on=st==='blast'||st==='stun';FXG.blast=st==='blast';}if(S.hud.mm!==false)updMinimap();updHitDir();updTouchLabels();if(S.xpFlash>0){S.xpFlash-=dt;}xpBar('hx');$('hx-gain').textContent=S.xpFlash>0?'+'+S.xpGain+' XP':'';
   {const my=S.score[ME.team]||0;let ot=0,oi=-1;S.score.forEach((v,i)=>{if(i!==ME.team&&v>=ot&&v!=null){ot=v;oi=i;}});txt('d-s1',String(my));txt('d-s2',String(ot));{const dm=isDM(),hud=$('duel-hud');if(hud.classList.contains('dm')!==dm)hud.classList.toggle('dm',dm);const pk=dm?'':my+'|'+ot;if(pk!==updHUD.pk){updHUD.pk=pk;const pp=n=>dm?'':Array.from({length:5},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('');$('d-p1').innerHTML=pp(my);$('d-p2').innerHTML=pp(ot);}
-    const rc=$('d-rcard'),show=S.state==='roundEnd'&&!S.matchOver&&!dm&&S.t0>0;if(rc.hidden===show)rc.hidden=!show;if(show){const h=`<div class="sd"><span class="lbl">You</span><b>${my}</b><span class="d-pips">${pp5(my)}</span></div><span class="sep"></span><div class="sd o"><span class="lbl">${$('d-botname').textContent}</span><b>${ot}</b><span class="d-pips">${pp5(ot,1)}</span></div><span class="sep"></span><div class="nx"><span class="lbl">Next round</span><b>${Math.max(1,Math.ceil(S.t0))}</b></div>`;if(rc._h!==h){rc._h=h;rc.innerHTML=h;}}}if(S.players==='ffa'){const lf=FS.find(x=>x.team===oi);txt('d-botname',ot>0&&lf?'Best · '+lf.name:'Bots');}}txt('d-round',isDM()?'Deathmatch':'Round '+S.round);txt('d-time',fmt(S.timer));
+    const rc=$('d-rcard'),show=S.state==='roundEnd'&&!S.matchOver&&!dm&&S.t0>0;if(rc.hidden===show)rc.hidden=!show;if(show){const h=`<div class="sd"><span class="lbl">You</span><b>${my}</b><span class="d-pips">${pp5(my)}</span></div><span class="sep"></span><div class="sd o"><span class="lbl">${$('d-botname').textContent}</span><b>${ot}</b><span class="d-pips">${pp5(ot,1)}</span></div><span class="sep"></span><div class="nx"><span class="lbl">Next round</span><b>${Math.max(1,Math.ceil(S.t0))}</b></div>`;if(rc._h!==h){rc._h=h;rc.innerHTML=h;}}}if(S.players==='ffa'){const lf=FS.find(x=>x.team===oi);txt('d-botname',ot>0&&lf?'Best · '+lf.name:'Bots');}}txt('d-round',isDM()?'Deathmatch':'Round '+S.round);txt('d-time',finalTick()?'0:00':fmt(S.timer));
   const V=specOf()||ME;{const sp=$('v-spec');if(sp.hidden!==(V===ME))sp.hidden=V===ME;if(V!==ME){const h=`Watching ${V.name}<em>${V.k||0} K · ${V.as||0} A · ${V.d||0} D</em>`;if(sp.innerHTML!==h)sp.innerHTML=h;}}
   {const hp=$('v-hp'),pct=V.downed?V.dhp/30:V.hp/V.hpMax;hp.style.transform=`scaleX(${clamp(pct,0,1)})`;txt('v-hp-n',V.downed?'DOWN':String(Math.ceil(V.hp)));hp.parentElement.parentElement.classList.toggle('down',!!V.downed);{const lo=!V.downed&&pct<=.3,rw=hp.parentElement.parentElement;if(rw.classList.contains('low')!==lo)rw.classList.toggle('low',lo);}
     const ar=V.armor||0;$('v-ar').style.transform=`scaleX(${clamp(ar/100,0,1)})`;txt('v-ar-n',String(Math.ceil(ar)));

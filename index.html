@@ -4938,7 +4938,7 @@ function addBuildingSpawns(){const g=M.grid,b=M.bounds,c=M.center;if(!g||!M.spaw
   const pick=(list,n)=>{const out=[];const pool=list.sort(()=>Math.random()-.5);for(const p of pool){if(out.length>=n)break;if(M.spawns.concat(out).some(s=>Math.hypot(s.x-p.x,s.z-p.z)<9))continue;out.push(p);}return out;};
   for(const p of [...pick(hi,4),...pick(ins,3)])M.spawns.push({x:p.x,z:p.z,y:p.y,yaw:Math.atan2(c.x-p.x,c.z-p.z),bld:1});}
 function clearMap(){M.onReset=[];if(M.group){scene.remove(M.group);M.group.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
-  M.group=new THREE.Group();scene.add(M.group);M.boxes=[];M.life=[];M.movers=[];M.props=[];M.chips=[];M.knocks=[];M.blds=[];M.trains=[];M.fires=[];M.ladders=[];M.cars=[];M.mmPaint=null;M.shopAt=null;M.shopOK=null;M.wade=null;M.quietWade=null;M.roomBeds=null;M.zips=null;M.navWarps=null;M.spotBias=null;M.stepSurf=null;M.batchZone=null;M.byPlayers=null;M.floorName=null;M.floorAt=null;M.floorMax=null;M.waterLevel=null;M.noDrums=null;M.reachSpawns=null;M.spawnOK=null;M.splash=null;M.waterY=null;M.deepWater=false;M.flockLists=null;M.gulls=null;M.boats=null;M.railGlow=null;M.traps=null;M.trapSet=null;M.edgeDrop=null;M.edgeN=null;M.dropY=null;M.edgeGuard=false;M.gapHops=false;M.roofFall=null;M.reckMul=null;M.thumb=null;}
+  M.group=new THREE.Group();scene.add(M.group);M.boxes=[];M.life=[];M.movers=[];M.props=[];M.chips=[];M.knocks=[];M.blds=[];M.trains=[];M.fires=[];M.ladders=[];M.cars=[];M.mmPaint=null;M.shopAt=null;M.shopOK=null;M.wade=null;M.quietWade=null;M.roomBeds=null;M.zips=null;M.navWarps=null;M.navWins=null;M.spotBias=null;M.stepSurf=null;M.batchZone=null;M.byPlayers=null;M.floorName=null;M.floorAt=null;M.floorMax=null;M.waterLevel=null;M.noDrums=null;M.reachSpawns=null;M.spawnOK=null;M.splash=null;M.waterY=null;M.deepWater=false;M.flockLists=null;M.gulls=null;M.boats=null;M.railGlow=null;M.traps=null;M.trapSet=null;M.edgeDrop=null;M.edgeN=null;M.dropY=null;M.edgeGuard=false;M.gapHops=false;M.roofFall=null;M.reckMul=null;M.thumb=null;}
 
 let OPEN_STAIRS=false;
 /* ================= Wreck Cove ================= */
@@ -6762,10 +6762,10 @@ const MAPS={
       if(f.k==='d')seg(f.a,f.b,DH,H);
       else if(f.k==='h')seg(f.a,f.b,0,HOP);
       else if(f.k==='w'){/* a window out of the house: sill wall below, panes in a dark frame (one bullet each), wall above */
-        seg(f.a,f.b,0,f.y0);const n=Math.max(1,Math.round((f.b-f.a)/1.25)),w=(f.b-f.a)/n,Hh=f.y1-f.y0;for(let i=0;i<n;i++){const c=f.a+(i+.5)*w;box(ax?c:at,f.y0,ax?at:c,ax?w-.03:.1,Hh,ax?.1:w-.03,'#bfe6ff',GO);}
+        seg(f.a,f.b,0,f.y0);const n=Math.max(1,Math.round((f.b-f.a)/1.25)),w=(f.b-f.a)/n,Hh=f.y1-f.y0,PN=[];for(let i=0;i<n;i++){const c=f.a+(i+.5)*w;PN.push({b:box(ax?c:at,f.y0,ax?at:c,ax?w-.03:.1,Hh,ax?.1:w-.03,'#bfe6ff',GO)});}
         for(let i=0;i<=n;i++){const c=f.a+i*w,o=deco(new THREE.BoxGeometry(ax?.08:T+.06,Hh,ax?T+.06:.08),FRM,ax?c:at,(f.y0+f.y1)/2,ax?at:c);o.castShadow=false;}
         for(const y of [f.y0,f.y1]){const o=deco(new THREE.BoxGeometry(ax?f.b-f.a+.16:T+.12,.09,ax?T+.12:f.b-f.a+.16),y===f.y0?mat('#e9e6df'):FRM,ax?(f.a+f.b)/2:at,y,ax?at:(f.a+f.b)/2);o.castShadow=false;}
-        WINS.push({ax,at,c:(f.a+f.b)/2,y:(f.y0+f.y1)/2,w:f.b-f.a});seg(f.a,f.b,f.y1,H);}
+        WINS.push({ax,at,c:(f.a+f.b)/2,y:(f.y0+f.y1)/2,w:f.b-f.a,y0:f.y0,way:PN.map(p=>p.b)});seg(f.a,f.b,f.y1,H);}
       else{const n=Math.max(1,Math.round((f.b-f.a)/1.6)),w=(f.b-f.a)/n;for(let i=0;i<n;i++){const c=f.a+(i+.5)*w;box(ax?c:at,0,ax?at:c,ax?w-.03:.1,GH,ax?.1:w-.03,'#bfe6ff',GO);}
         for(let i=0;i<=n;i++)bar(f.a+i*w,0,GH);deco(new THREE.BoxGeometry(ax?f.b-f.a:T+.04,.1,ax?T+.04:f.b-f.a),FRM,ax?(f.a+f.b)/2:at,.05,ax?at:(f.a+f.b)/2).castShadow=false;
         seg(f.a,f.b,GH,H);}
@@ -6805,6 +6805,8 @@ const MAPS={
   for(const k in ROOMS)skin(ROOMS[k]);
   /* daylight through each window: a soft bright glow just inside the glass */
   for(const w of WINS){const inn=w.ax?(w.at>0?-1:1):(w.at>0?-1:1),px=w.ax?w.c:w.at+inn*.5,pz=w.ax?w.at+inn*.5:w.c;glowSprite(px,w.y,pz,w.w*1.6,'#fff6dc',.32);}
+  /* bots go in and out through the windows too (Pete, 1 Dec): each window is a path link (n = the way out); a bot shoots out the glass in its way, then hops over the sill */
+  M.navWins=WINS.map(w=>{const out=w.at>0?1:-1;return{x:w.ax?w.c:w.at,z:w.ax?w.at:w.c,nx:w.ax?0:out,nz:w.ax?out:0,w:w.w,y0:w.y0,way:w.way};});
   /* simple framed pictures, a different one in every room */
   const PIC=houseArt();
   const pic=(x,z,face,y,w,h,i)=>{const n=new V3(Math.sin(face),0,Math.cos(face));const fr=deco(new THREE.BoxGeometry(w+.14,h+.14,.05),mat('#1d1e22'),x+n.x*.03,y,z+n.z*.03,face);fr.castShadow=false;
@@ -7147,6 +7149,9 @@ function ladLinks(g){g.lk=new Map();g.wp=null;if(!M.ladders)return;const add=(a,
   for(const W of (M.navWarps||[])){const a=nearestNode(W.a[0],W.a[1],W.a[2]),b=nearestNode(W.b[0],W.b[1],W.b[2]);if(a<0||b<0||a===b||Math.abs(g.h[a]-W.a[1])>.6||Math.abs(g.h[b]-W.b[1])>.6)continue;
     let A=g.lk.get(a);if(!A)g.lk.set(a,A=[]);A.push({to:b,L:{warp:W,nx:0,nz:0},up:true,jmp:false,fail:0,c:W.c||0});
     const ka=(a/NL)|0,kb=(b/NL)|0;(g.wp||(g.wp=[])).push({ai:ka%g.nx,aj:(ka-ka%g.nx)/g.nx,ah:g.h[a],bi:kb%g.nx,bj:(kb-kb%g.nx)/g.nx,bh:g.h[b],c:2+(W.c||0)});}
+  /* windows (The House): a hop over the sill from just inside to just outside and back, linked whether or not the glass is in (the bot shoots it out first) */
+  for(const W of (M.navWins||[])){const o=1.15,a=nearestNode(W.x-W.nx*o,0,W.z-W.nz*o),b=nearestNode(W.x+W.nx*o,0,W.z+W.nz*o);if(a<0||b<0||a===b||Math.abs(g.h[a])>.3||Math.abs(g.h[b])>.3)continue;
+    for(const [p,q] of [[a,b],[b,a]]){add(p,q,null,true);const e=g.lk.get(p).at(-1);e.hop=1;e.hh=W.y0+.05;e.win=W;}}
   // jumps: a ledge up to ~1.2 m (single jump) or ~3.9 m (double jump, as high as a player can get) within 1.5 m straight ahead. Coming back down is an ordinary drop
   const nx=g.nx,nz=g.nz;for(let j=2;j<nz-2;j++)for(let i=2;i<nx-2;i++){const k=i+j*nx;for(let l=0;l<g.n[k];l++){const id=k*NL+l,h=g.h[id];
     for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){let top=h;for(let r=1;r<=3;r++){const a=i+di*r,b=j+dj*r;if(a<1||b<1||a>=nx-1||b>=nz-1)break;const k2=a+b*nx;let hit=-1,hm=-1e9;
@@ -7267,16 +7272,16 @@ function findPath(fx,fy,fz,tx,ty,tz,partial){const g=M.grid,nx=g.nx,N=nx*g.nz*NL
       if(di&&dj&&(!gn[i+di+j*nx]||!gn[i+(j+dj)*nx]||!hasNear(i+di+j*nx,h)||!hasNear(i+(j+dj)*nx,h)))continue;
       for(let l=0;l<gn[k2];l++){const h2=gh[k2*NL+l],dh=h2-h,n2=k2*NL+l;if((dh>STEP+.02&&!(g.st&&!(di&&dj)&&g.st.has(id*N+n2)))||dh<-17)continue;if(di&&dj&&Math.abs(dh)>.05)continue;if(P.cl[n2]===gen)continue;if(dh<-STEP-.02&&!canDrop(g,k2,h2,h))continue;if(mv.size&&k2!==sk){const o=mv.get(k2);if(o&&o[1]>h2+STEP&&o[0]<h2+NAV_H-.05)continue;}
         let rc=0;if(M.railGlow&&h2<.45){const cz=g.z0+(b+.5)*CS;if(Math.abs(cz+50)>=3.1){const cx=g.x0+(a+.5)*CS;for(const G of M.railGlow)if(G.hot&&Math.abs(cx-G.x)<1.2){rc=3.5;break;}}}const ng=P.g[id]+c+Math.abs(dh)*.6+(dh<-1?3:0)+rc;if(P.st[n2]!==gen||ng<P.g[n2]){P.st[n2]=gen;P.g[n2]=ng;P.f[n2]=id;push(n2,ng+H(a,b,h2));}}}
-    const LK=g.lk&&g.lk.get(id);if(LK)for(const e of LK){if(e.L&&e.L.ruin&&e.L.ruin.stage===2)continue;const n2=e.to;if(P.cl[n2]===gen)continue;if(e.jmp&&mv.size&&mv.has((n2/NL)|0))continue;const ng=P.g[id]+(e.jmp?1.5+(gh[n2]-h>1.8?3:0)+(e.hop?1+e.hh:0):2+(e.c||0))+Math.abs(gh[n2]-h)*1.2;if(P.st[n2]!==gen||ng<P.g[n2]){P.st[n2]=gen;P.g[n2]=ng;P.f[n2]=id;const k2=(n2/NL)|0,a=k2%nx;push(n2,ng+H(a,(k2-a)/nx,gh[n2]));}}}
+    const LK=g.lk&&g.lk.get(id);if(LK)for(const e of LK){if(e.L&&e.L.ruin&&e.L.ruin.stage===2)continue;const n2=e.to;if(P.cl[n2]===gen)continue;if(e.jmp&&mv.size&&mv.has((n2/NL)|0))continue;const ng=P.g[id]+(e.jmp?1.5+(gh[n2]-h>1.8?3:0)+(e.hop?1+e.hh:0)+(e.win&&winShut(e.win)?3:0):2+(e.c||0))+Math.abs(gh[n2]-h)*1.2;if(P.st[n2]!==gen||ng<P.g[n2]){P.st[n2]=gen;P.g[n2]=ng;P.f[n2]=id;const k2=(n2/NL)|0,a=k2%nx;push(n2,ng+H(a,(k2-a)/nx,gh[n2]));}}}
   pfBudget-=it;
   // can't get all the way there (target up somewhere you can't walk to): head for the closest point you can reach instead of standing still
   /* the search ran out of steps before getting there (a roof whose only way up is a ladder outside, with the bot indoors right under it): plan the route on the coarse map
      instead and walk to a spot a little way along it, rather than ending up stood on a wardrobe under the spot; remembered for a few seconds so the next re-plans go straight to the coarse map */
   if(P.cl[t]!==gen&&t!==s&&partial&&it>=cap&&!pfVia){P.vt=t;P.vat=S.t;const r=pfCoarse(fx,fy,fz,s,t);if(r)return r;}
   if(P.cl[t]!==gen&&t!==s){if(!partial||best===s)return null;t=best;}const ids=[];for(let k=t;k>=0&&k!==s;k=P.f[k])ids.push(k);ids.reverse();
-  const pts=ids.map((id,q)=>{const k=(id/NL)|0,i=k%nx,j=(k-i)/nx,pv=q?ids[q-1]:s,LK=g.lk&&g.lk.get(pv),e=LK&&LK.find(e=>e.to===id);const p={x:g.x0+(i+.5)*CS,z:g.z0+(j+.5)*CS,h:g.h[id]};if(e){if(e.jmp){p.jmp=g.h[id]-g.h[pv];p.lk=e;p.from=pv;if(e.eave)p.eave=1;if(e.hop){p.hop=1;p.hh=e.hh;p.hd=e.hd;if(e.hd){const kf=(pv/NL)|0,fi=kf%nx;p.fx=g.x0+(fi+.5)*CS;p.fz=g.z0+((kf-fi)/nx+.5)*CS;}}}else{p.lad=e.L;p.up=e.up;}}return p;});
+  const pts=ids.map((id,q)=>{const k=(id/NL)|0,i=k%nx,j=(k-i)/nx,pv=q?ids[q-1]:s,LK=g.lk&&g.lk.get(pv),e=LK&&LK.find(e=>e.to===id);const p={x:g.x0+(i+.5)*CS,z:g.z0+(j+.5)*CS,h:g.h[id]};if(e){if(e.jmp){p.jmp=g.h[id]-g.h[pv];p.lk=e;p.from=pv;if(e.eave)p.eave=1;if(e.hop){p.hop=1;p.hh=e.hh;p.hd=e.hd;if(e.win)p.wn=e.win;if(e.hd){const kf=(pv/NL)|0,fi=kf%nx;p.fx=g.x0+(fi+.5)*CS;p.fz=g.z0+((kf-fi)/nx+.5)*CS;}}}else{p.lad=e.L;p.up=e.up;}}return p;});
   const out=[];let cx=fx,cz=fz,ch=g.h[s],i=0;
-  while(i<pts.length){let j=i;while(j+1<pts.length&&j-i<36&&!pts[j+1].lad&&!pts[i].lad&&Math.abs(pts[j+1].h-ch)<.05&&Math.abs(pts[i].h-ch)<.05)j++;
+  while(i<pts.length){let j=i;while(j+1<pts.length&&j-i<36&&!pts[j+1].lad&&!pts[i].lad&&!pts[j].wn&&Math.abs(pts[j+1].h-ch)<.05&&Math.abs(pts[i].h-ch)<.05)j++;
     while(j>i&&!flatLine(cx,cz,pts[j].x,pts[j].z,ch))j--;out.push(pts[j]);cx=pts[j].x;cz=pts[j].z;ch=pts[j].h;i=j+1;}
   return out;}
 
@@ -9272,6 +9277,8 @@ function updAmb(dt){const X=window.SFX;if(!X||!X.bed)return;const on=D.active&&S
 function updGrid(dt){ /* rebuild the nav grid patches waiting from doors, props and breakables */
   if(gridDirty>0){gridDirty-=dt;if(gridDirty<=0){gridDirty=0;const rs=gridRg;gridRg=[];for(const r of rs)buildGrid(r);}}}
 function clearGridQ(){gridDirty=0;gridRg=[];}
+/* a new round puts back every broken prop and pane first, so the patches it queued are applied rather than dropped (dropping them left the bots' map open where glass had grown back, and they walked into it) */
+function flushGridQ(){const rs=gridRg;clearGridQ();for(const r of rs)buildGrid(r);}
 /* ================= bot AI ================= */
 function los(a,b){const d=tmpC.copy(b).sub(a);const L=d.length();d.divideScalar(L);const h=rayBoxes(a,d,L,true);return!h;}
 /* Bots pick the gun that suits the distance: a shotgun or SMG up close (the bat when someone is right on top of them), a rifle or sniper further out. rangeFit scores a gun at a
@@ -9402,6 +9409,22 @@ function nadeAim(f,a,T,see,dist){const fo=foesOf(f).filter(o=>!o.downed&&!o.fini
   if(see&&dist>7&&dist<22)return{p:T.pos,rate:a.mode==='rush'?.6:.2};return null;}
 const lob=(f,tgt)=>{const e=eyeOf(f,new V3()),dx=tgt.x-e.x,dz=tgt.z-e.z,hd=Math.max(.1,Math.hypot(dx,dz)),sp=GUNS.grenade.speed,gg=GUNS.grenade.grav;
   return{e,dx,dz,hd,ang:.5*Math.asin(clamp(gg*hd/(sp*sp),-1,1))+.05};};
+/* windows (Pete, 1 Dec: bots jump in and out of windows too): a bot whose route goes through a window with glass in it shoots the glass out as it comes up to it
+   (with the bat it swings at it, and with a launcher or no ammo it elbows it, once it's at the sill), waiting by the window until it's clear, then hops through. 0 = no window, 1 = on the way, 2 = holding at the sill */
+function winShut(W){return W.way.some(b=>b.alive);}
+const winLat=(W,b,f)=>Math.abs(((b.x0+b.x1)/2-f.pos.x)*W.nz-((b.z0+b.z1)/2-f.pos.z)*W.nx);/* sideways distance along the window from a fighter to a pane's middle */
+function botWinGlass(f,a,dt,eye,dif){const n=a.path&&a.path[0];if(!n||!n.wn||f.downed||f.onLadder)return 0;const W=n.wn,dp=b=>Math.hypot((b.x0+b.x1)/2-f.pos.x,(b.z0+b.z1)/2-f.pos.z),pn=W.way.filter(b=>b.alive).sort((p,q)=>dp(p)-dp(q))[0];if(!pn)return 0;/* every pane of the window, nearest first (a bot lines up a little off-centre, so one pane isn't enough room) */
+  const dl=Math.hypot(f.pos.x-W.x,f.pos.z-W.z);if(dl>7)return 0;const dn=Math.abs((f.pos.x-W.x)*W.nx+(f.pos.z-W.z)*W.nz),hold=dn<1;
+  const p=new V3((pn.x0+pn.x1)/2,Math.min(pn.y1-.3,f.pos.y+1.3),(pn.z0+pn.z1)/2),id=gunOf(f),g=GUNS[id],gun=!g.type&&hasAmmo(f,id),dx=p.x-eye.x,dy=p.y-eye.y,dz=p.z-eye.z;
+  const wy=Math.atan2(dx,dz),wp=Math.atan2(dy,Math.hypot(dx,dz)),dyaw=((wy-f.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;f.yaw+=clamp(dyaw,-dif.turn*dt,dif.turn*dt);f.pitch=damp(f.pitch,wp,dif.turn,dt);f.ads=false;
+  if(gun&&Math.abs(dyaw)<.15&&canFire(f)){fire(f,eye,new V3(dx,dy,dz).normalize());f.fireT=Math.max(f.fireT,(g.rate||.1)*dif.rof);}
+  else if(hold&&(!gun||f.reloadT>0)&&Math.abs(dyaw)<.5&&!(a.elbT>S.t)){a.elbT=S.t+.45;if(g.type==='melee'&&canFire(f))fire(f,eye,new V3(dx,dy,dz).normalize());/* the bat: a real swing */else{f.swingT=.25;f.swingD=.32;sfx('swing',f,{jitter:.08});}
+    for(const b of W.way)if(b.alive)damageWood(b,999,new V3((b.x0+b.x1)/2,p.y,(b.z0+b.z1)/2),new V3(dx,0,dz).normalize());}/* knocks the whole window out, so there's room to jump through */
+  return hold?2:1;}
+/* and whichever way it came (a gap left by broken panes, say), a bot heading through a window opening always jumps it rather than stepping over the sill */
+function botWinHop(f,wx,wz){if(!M.navWins||!f.grounded||f._jl||f.downed||Math.hypot(wx,wz)<.5)return false;
+  for(const W of M.navWins){const dx=f.pos.x-W.x,dz=f.pos.z-W.z,dn=dx*W.nx+dz*W.nz;if(Math.abs(dn)>1.05||Math.abs(dx*W.nz-dz*W.nx)>W.w/2-.3||f.pos.y>.4)continue;
+    if((wx*W.nx+wz*W.nz)*(dn>0?-1:1)>.6*Math.hypot(wx,wz)&&!W.way.some(b=>b.alive&&winLat(W,b,f)<(Math.abs(b.x1-b.x0)+Math.abs(b.z1-b.z0)-.1)/2+R+.1))return true;}return false;}
 function botThink(f,dt){if(S.test)return{wx:0,wz:0,jump:false};botReckless(f);const a=f.ai,dif=botDif(f);if(!f.alive||f.stunT>0)return{wx:0,wz:0,jump:false};const T=botTarget(f);if(!T){updCrouch(f,f.downed,dt);return{wx:0,wz:0,jump:false};}
   if(f.downed){updCrouch(f,true,dt);const dd=Math.hypot(T.pos.x-f.pos.x,T.pos.z-f.pos.z);const seen=T.alive&&los(eyeOf(T,new V3()),new V3(f.pos.x,f.pos.y+.5,f.pos.z));
     f.reviving=!seen||dd>16;if(f.reviving)return{wx:0,wz:0,jump:false};const tx=f.pos.x-T.pos.x,tz=f.pos.z-T.pos.z,l=Math.hypot(tx,tz)||1;return{wx:tx/l,wz:tz/l,jump:false};}
@@ -9415,12 +9438,13 @@ function botThink(f,dt){if(S.test)return{wx:0,wz:0,jump:false};botReckless(f);co
   if(a.goTo){a.roam=a.goTo;a.roamT=99;}/* dev/test: walk to a given spot */
   if((ally&&!see&&!a.lastSeen)||a.goTo){if(!a.goTo&&(!a.roam||Math.hypot(a.roam.x-f.pos.x,a.roam.z-f.pos.z)<2.5||(a.roamT=(a.roamT||0)-dt)<=0)){const b=M.bounds;a.roam=sampleSpot(M.center.x,M.center.z,4,Math.min(b.x1-b.x0,b.z1-b.z0)*.38)||{x:M.center.x,h:0,z:M.center.z};a.roamT=rnd(4,7);a.path=null;a.goalT=0;}
     a.goalT-=dt;if(a.goalT<=0||!a.path){a.goalT=1.2;a.path=findPath(f.pos.x,f.pos.y,f.pos.z,a.roam.x,a.roam.h,a.roam.z,true);}
-    let wx=0,wz=0,jump=false;if(a.path&&a.path.length){const n=a.path[0],dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3)a.path.shift();else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if((n.hd?Math.hypot(n.fx-f.pos.x,n.fz-f.pos.z)<.7:Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7))&&(n.hop||n.h-f.pos.y>STEP))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,hd:n.hd,sx:n.hd?n.fx:f.pos.x,sz:n.hd?n.fz:f.pos.z};}}
+    let wx=0,wz=0,jump=false;if(a.path&&a.path.length){const n=a.path[0],dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3)a.path.shift();else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if((n.hd?Math.hypot(n.fx-f.pos.x,n.fz-f.pos.z)<.7:Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7))&&(n.hop||n.h-f.pos.y>STEP)&&!(n.wn&&winShut(n.wn)))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,hd:n.hd,sx:n.hd?n.fx:f.pos.x,sz:n.hd?n.fz:f.pos.z};}}
     if(a.sideT>0&&(wx||wz)){a.sideT-=dt;const c=Math.cos(1.25*a.sideD),sn=Math.sin(1.25*a.sideD),x=wx*c-wz*sn,z=wx*sn+wz*c;wx=x;wz=z;}
     a.stuckT=(Math.hypot(f.vel.x,f.vel.z)<.8&&(wx||wz))?a.stuckT+dt:0;if(a.stuckT>.7){jump=true;a.goalT=0;a.stuckT=0;a.sideT=.5;a.sideD=(a.sideD||1)*-1;a.roam=null;}
     if(a.railHop){a.railHop=0;jump=true;wx+=(Math.sign(f.pos.x)||1)*.85;}else if(M.railGlow&&f.grounded&&f.pos.y<.45&&(wx||wz)){for(const G of M.railGlow)if(G.hot&&Math.abs(f.pos.x+wx*.65-G.x)<1.35&&Math.random()<.88){jump=true;break;}}
     {const q=livePanStep(f);if(q){wx=q[0];wz=q[1];}}
-    f.ads=false;updCrouch(f,false,dt);const sp=Math.hypot(wx,wz);if(sp>.1){const wy=Math.atan2(wx,wz);let dyaw=((wy-f.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;f.yaw+=clamp(dyaw,-6*dt,6*dt);}f.pitch=damp(f.pitch,0,4,dt);
+    const wg=botWinGlass(f,a,dt,eye,dif);if(wg===2){wx=0;wz=0;a.stuckT=0;}else if(botWinHop(f,wx,wz))jump=true;
+    if(!wg)f.ads=false;updCrouch(f,false,dt);const sp=wg?0:Math.hypot(wx,wz);if(sp>.1){const wy=Math.atan2(wx,wz);let dyaw=((wy-f.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;f.yaw+=clamp(dyaw,-6*dt,6*dt);}f.pitch=damp(f.pitch,0,4,dt);
     return{wx,wz,jump,jumpPress:false};}
   const P=a.P||STYLES.duelist,dist=Math.hypot(T.pos.x-f.pos.x,T.pos.z-f.pos.z),id=gunOf(f),pr=prefRange(id)*(CLOSE(id)?1:P.range);
   // weapon choice
@@ -9539,7 +9563,7 @@ function botThink(f,dt){if(S.test)return{wx:0,wz:0,jump:false};botReckless(f);co
       else if(!see&&a.lastSeen&&a.lostT<6&&st!=='turtle'){gx=a.lastSeen.x;gz=a.lastSeen.z;gy=a.lastSeen.y;}
       else{const b=botSpot('view',f,{T,r0:4,r1:26,range:pr});if(b){gx=b.x;gy=b.h;gz=b.z;}}
       a.path=findPath(f.pos.x,f.pos.y,f.pos.z,gx,gy,gz,true);}usePath=true;}}
-  if(usePath){if(a.path&&a.path.length){const n=a.path[0];const dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3){a.path.shift();}else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if((n.hd?Math.hypot(n.fx-f.pos.x,n.fz-f.pos.z)<.7:Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7))&&(n.hop||n.h-f.pos.y>STEP))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,hd:n.hd,sx:n.hd?n.fx:f.pos.x,sz:n.hd?n.fz:f.pos.z};}}
+  if(usePath){if(a.path&&a.path.length){const n=a.path[0];const dx=n.x-f.pos.x,dz=n.z-f.pos.z,l=Math.hypot(dx,dz);if(l<.45&&Math.abs(n.h-f.pos.y)<1.3){a.path.shift();}else if(l>.05){wx=dx/l;wz=dz/l;}if(a.path&&a.path.length&&a.path[0].lad){const q=ladSteer(f,a.path[0]);if(q){wx=q[0];wz=q[1];}}else if(a.path&&a.path.length&&(a.path[0].jmp||a.path[0].hop)&&f.grounded&&!f._jl){const n=a.path[0];if((n.hd?Math.hypot(n.fx-f.pos.x,n.fz-f.pos.z)<.7:Math.hypot(n.x-f.pos.x,n.z-f.pos.z)<(n.hop?1.9:1.7))&&(n.hop||n.h-f.pos.y>STEP)&&!(n.wn&&winShut(n.wn)))f._jl={t:S.t,dh:n.hop?Math.max(n.hh||0,n.h-f.pos.y):n.h-f.pos.y,air:0,h:n.h,e:n.lk,from:n.from,x:n.x,z:n.z,eave:n.eave,hop:n.hop,hd:n.hd,sx:n.hd?n.fx:f.pos.x,sz:n.hd?n.fz:f.pos.z};}}
     // blocked by something that isn't on the map grid (a car pulling in, another fighter, a fresh wall): hop, recompute and sidestep round it
     if(a.sideT>0&&(wx||wz)){a.sideT-=dt;const c=Math.cos(1.25*a.sideD),sn=Math.sin(1.25*a.sideD),x=wx*c-wz*sn,z=wx*sn+wz*c;wx=x;wz=z;}
     a.stuckT=(Math.hypot(f.vel.x,f.vel.z)<.8&&(wx||wz))?a.stuckT+dt:0;if(a.stuckT>.7){jump=true;a.goalT=0;a.stuckT=0;a.sideT=.5;a.sideD=(a.sideD||1)*-1;}}
@@ -9559,6 +9583,7 @@ function botThink(f,dt){if(S.test)return{wx:0,wz:0,jump:false};botReckless(f);co
       f.yaw+=clamp(dyaw,-dif.turn*dt,dif.turn*dt);f.pitch=damp(f.pitch,wp,dif.turn,dt);f.ads=false;bmDone=true;
       if(Math.abs(dyaw)<dif.tol+.05&&canFire(f)){fire(f,eye,new V3(dx,dy,dz).normalize());f.fireT=Math.max(f.fireT,(GUNS[id].rate||.1)*dif.rof);}}
     else a.boom=null;}
+  let wgOn=0;if(!bmDone&&usePath){wgOn=botWinGlass(f,a,dt,eye,dif);if(wgOn){bmDone=true;if(wgOn===2){wx=0;wz=0;a.stuckT=0;}}}if(wgOn!==2&&botWinHop(f,wx,wz))jump=true;
   // aim
   if(see)a.pfRolled=false;
   if(see&&!bmDone){let tgt=(seeH||(a.headPick??(a.headPick=Math.random()<dif.head)))?tgtHead:tgtBody;if(id==='rocket'&&T.grounded&&seeB)tgt=new V3(T.pos.x,T.pos.y+1.0*SC,T.pos.z);
@@ -9589,7 +9614,7 @@ function botThink(f,dt){if(S.test)return{wx:0,wz:0,jump:false};botReckless(f);co
         if(a.pfN<4&&Math.abs(dyaw)<.12&&canFire(f)&&f.ammo[id]>GUNS[id].mag*.3&&Math.random()<dt*5){let tp=null;/* fire at the first part of where they were that's now in view: chest, head, then either side */
           for(const [ox,oy,oz] of [[0,1.2,0],[0,1.9,0],[.6,1.2,0],[-.6,1.2,0],[0,1.2,.6],[0,1.2,-.6]]){const q=new V3(lp.x+ox,(lp.y||0)+oy*SC,lp.z+oz);if(los(eye,q)){tp=q;break;}}
           if(tp){fire(f,eye,new V3(tp.x-eye.x+rnd(-.25,.25),tp.y-eye.y+rnd(-.15,.25),tp.z-eye.z+rnd(-.25,.25)).normalize());a.pfN++;f.fireT=Math.max(f.fireT,(GUNS[id].rate||.1)*dif.rof*1.4);}}}}
-    if(!pf){f.ads=false;const sp=Math.hypot(wx,wz);if(sp>.1){const wy=Math.atan2(wx,wz);let dyaw=((wy-f.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;f.yaw+=clamp(dyaw,-6*dt,6*dt);}f.pitch=damp(f.pitch,0,4,dt);}}
+    if(!pf&&!wgOn){f.ads=false;const sp=Math.hypot(wx,wz);if(sp>.1){const wy=Math.atan2(wx,wz);let dyaw=((wy-f.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;f.yaw+=clamp(dyaw,-6*dt,6*dt);}f.pitch=damp(f.pitch,0,4,dt);}}
   if(S.mode==='rumble'&&f.grounded&&see&&dist>2.2&&dist<4.6&&Math.abs(T.pos.y-f.pos.y)<1&&Math.random()<dt*1.5)jump=true;
   if(S.mode==='rumble'&&!f.grounded&&f.vel.y<-1&&see&&dist<3.1&&f.fireT<=0){f.yaw=Math.atan2(T.pos.x-f.pos.x,T.pos.z-f.pos.z);f.fireT=GUNS.bat.rate;f.kick=1;melee(f);}
   // bots double jump now and then near the top of a jump (to get unstuck, reach high ground or juke)
@@ -10457,7 +10482,7 @@ function teamSpots(a,c){const sp=M.spawns,b=M.bounds,d=(p,q)=>Math.hypot(p.x-q.x
     const rest=sp.filter(q=>!used.includes(q)).sort((p,q)=>(d(p,s)-.5*d(p,other))-(d(q,s)-.5*d(q,other)));const m=rest[0]||s;used.push(m);return m;};
   return[a,mate(a,c),c,mate(c,a)];}
 function clearFx(){for(const f of allFighters()){if(f.finishing){for(const o of f.finishing.obj)scene.remove(o);f.finishing=null;}}hemi.color.set(ENV.hemi[0]);}
-function startRound(){resetShoes();resetSwarm();S.elimT0=null;S.manDown=null;{const el=$('mandown');if(el)el.classList.remove('on');$('duel-hud').classList.remove('mdcine');}resetProps();resetPlates();clearCelebrate();$('d-goal').textContent=isDM()?`${dmLen()} min · most kills`:'First to 5';for(const f of FS)f.respawnT=0;S.deathMarks=[];$('d-rend').hidden=true;RP.round=[];RP.marks=[];RP.hold=[];clearFx();clearGridQ();clearDebris();clearProjs();const sp=pickSpawns();for(const b of FS)if(b!==ME)applyStyle(b);for(const f of FS){f.armor=0;f.shopCD=0;}FS.forEach((f,i)=>resetFighter(f,sp[i]));S.timer=isDM()?dmLen()*60:S.players==='1v1'?90:120;S.state='countdown';S.t0=3;S.ts=1;S.slowT=0;S.title=S.round===1?2.4:0;/* round 1 opens on the map's name for a moment before the 3, 2, 1 */
+function startRound(){resetShoes();resetSwarm();S.elimT0=null;S.manDown=null;{const el=$('mandown');if(el)el.classList.remove('on');$('duel-hud').classList.remove('mdcine');}resetProps();resetPlates();clearCelebrate();$('d-goal').textContent=isDM()?`${dmLen()} min · most kills`:'First to 5';for(const f of FS)f.respawnT=0;S.deathMarks=[];$('d-rend').hidden=true;RP.round=[];RP.marks=[];RP.hold=[];clearFx();flushGridQ();clearDebris();clearProjs();const sp=pickSpawns();for(const b of FS)if(b!==ME)applyStyle(b);for(const f of FS){f.armor=0;f.shopCD=0;}FS.forEach((f,i)=>resetFighter(f,sp[i]));S.timer=isDM()?dmLen()*60:S.players==='1v1'?90:120;S.state='countdown';S.t0=3;S.ts=1;S.slowT=0;S.title=S.round===1?2.4:0;/* round 1 opens on the map's name for a moment before the 3, 2, 1 */
   for(const n of nums)n.el.remove();nums.length=0;if(S.title>0){center('','');showIntro();}else{hideIntro(true);center('3','Round '+S.round);}}
 /* while the intro card covers the screen, compile every shader the map and the effects will need, so the first glass smash, blast or shot doesn't stall a frame */
 function warmShaders(){try{if(!GLS.geo){glassShatter({y0:-500},0,-500,0,.1,.1,.1,new V3(1,0,0));}const tmp=[];scene.traverse(o=>{if(o.isInstancedMesh&&o.material===GLS.mat)tmp.push(o);});

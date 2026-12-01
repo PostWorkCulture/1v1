@@ -1117,7 +1117,10 @@ input[type=range]:focus-visible{outline:2px solid var(--rt);outline-offset:3px;b
 /* fit each menu step on one laptop screen: the map picture and the weapon showcase shrink with the window height instead of pushing the buttons off */
 @media (min-width:600px){#menu .mcar-stage{height:clamp(150px,calc(100vh - 345px),560px)}
   #menu .mfull.duels[data-step="loadout"] #col3.wsc #d-wshow .ws-img{aspect-ratio:auto;height:clamp(140px,calc(100vh - 400px),440px)}
-  #menu .mfull.duels[data-step="loadout"] #col3.wsc #d-wshow{gap:6px}}
+  #menu .mfull.duels[data-step="loadout"] #col3.wsc #d-wshow{gap:6px}
+  /* wsFit(): the text box keeps the tallest item's height and the picture gives up room so it all fits, so nothing below ever moves */
+  #menu .mfull.duels[data-step="loadout"] #col3.wsc #d-wshow .ws-bd{min-height:var(--wsb,0px)}
+  #menu .mfull.duels[data-step="loadout"] #col3.wsc #d-wshow[style*="--wsi"] .ws-img{height:var(--wsi)!important}}
 /* the sticky footers (Next / Start) fade over the content above them: only their buttons take taps, so map buttons and tiles peeking out underneath stay clickable */
 #menu .mfoot{pointer-events:none}#menu .mfoot :is(button,a,input,select,label,[role=button]){pointer-events:auto}
 /* map picker: one big picture with arrows, dots and a small ? for Random underneath */
@@ -12743,15 +12746,18 @@ function gunStudio(r){const ES=new THREE.Scene();ES.background=new THREE.Color('
   panel('#ffffff',9,7,3,0,7,1);panel('#ffffff',14,.7,9,5.5,1,6);panel('#ffffff',11,.7,9,-5.5,1,6);panel('#cfe6ff',9,.6,8,-6,1,-5);panel('#ffe6cc',7,.6,8,6,1,-5);panel('#ffd9b0',1.6,10,1.2,0,-6,3);panel('#ffffff',5,3,1.6,0,3,-8);panel('#ffffff',16,.35,6,2.2,4,7);
     panel('#ffffff',3.2,14,6,0,0,9);panel('#e8eef8',2.4,7,7,-8,2,4);panel('#ffffff',2.4,7,7,8,2,4); /* broad soft fills so mirror chrome reads silver, not black */
   const pm=new THREE.PMREMGenerator(r);const t=pm.fromScene(ES,.02).texture;pm.dispose();return t;}
-function heroShots(ids,RB,W=640,H=320){const out={};let r;
-  try{r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});}catch(e){return out;}
-  r.setPixelRatio(1);r.setSize(W,H,false);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.setClearColor(0,0);
-  const S=new THREE.Scene();
-  // simple studio environment for metal reflections
-  S.environment=gunStudio(r);S.environmentIntensity=1.2; /* same studio as the spinning preview, so a gun looks the same in its card and when you pick it */
-  S.add(new THREE.HemisphereLight('#ffffff','#445',0.6));const key=new THREE.DirectionalLight('#ffffff',2.2);key.position.set(2,5,6);S.add(key);
-  const rim=new THREE.DirectionalLight('#ffffff',2.4);rim.position.set(-4,3,-5);S.add(rim);
-  const C=new THREE.PerspectiveCamera(24,W/H,.05,100);
+/* one small renderer (and its studio lighting) is shared by every call and let go 5 s after the last one: making a fresh WebGL context
+   and studio per call was most of the 230-530 ms freeze when a gun's skin pictures were drawn (Pete, 1 Dec) */
+function heroShots(ids,RB,W=640,H=320){const out={};let X=heroShots.X;clearTimeout(heroShots.T);
+  if(!X){let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});}catch(e){return out;}
+    r.setPixelRatio(1);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.setClearColor(0,0);
+    const S=new THREE.Scene();
+    // simple studio environment for metal reflections
+    S.environment=gunStudio(r);S.environmentIntensity=1.2; /* same studio as the spinning preview, so a gun looks the same in its card and when you pick it */
+    S.add(new THREE.HemisphereLight('#ffffff','#445',0.6));const key=new THREE.DirectionalLight('#ffffff',2.2);key.position.set(2,5,6);S.add(key);
+    const rim=new THREE.DirectionalLight('#ffffff',2.4);rim.position.set(-4,3,-5);S.add(rim);
+    X=heroShots.X={r,S,C:new THREE.PerspectiveCamera(24,1,.05,100)};}
+  const {r,S,C}=X;r.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix();
   for(const id of ids){const m=heroModel(id,RB);if(!REAL_GUNS.has(baseGun(id)))heroOutline(m,.014);const wrap=new THREE.Group();
     m.rotation.y=id==='c_sense'?-.4:Math.PI/2; // muzzle to the right
     wrap.rotation.z=.06;
@@ -12759,7 +12765,7 @@ function heroShots(ids,RB,W=640,H=320){const out={};let r;
     const box=new THREE.Box3().setFromObject(wrap),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
     const span=Math.max(sz.x/(W/H),sz.y)*1.1;const d=span/2/Math.tan(C.fov*Math.PI/360)+sz.z/2,up=span*.13;C.position.set(c.x,c.y+up,c.z+d);C.lookAt(c.x,c.y+up,c.z); /* sits a little low, under the card's spotlight */
     r.render(S,C);out[id]=r.domElement.toDataURL('image/webp',.92);S.remove(wrap);}
-  r.dispose();try{r.forceContextLoss();}catch(e){}return out;}
+  heroShots.T=setTimeout(()=>{const x=heroShots.X;heroShots.X=null;if(x){x.r.dispose();try{x.r.forceContextLoss();}catch(e){}}},5000);return out;}
 /* loadout showcase in 3D: the picked weapon (or lethal) is drawn live, so you can drag it round with the mouse or a finger to see every side;
    it eases to a stop when you let go and turns slowly by itself after a few seconds untouched. One small renderer of its own,
    running only while the showcase is on screen; built models are kept, so flicking between weapons is instant. */
@@ -12922,7 +12928,7 @@ const imgCached=imgVerP.then(v=>IMG_DB.get(v)).catch(()=>null);
 let imgLastIn=-1e9;for(const ev of ['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(ev,()=>{imgLastIn=performance.now();},{passive:true,capture:true});
 function ensureMenuImages(){if(menuImagesReady()||imgQ)return;
   if(!imgLoad)imgLoad=Promise.race([imgCached,new Promise(r=>setTimeout(()=>r(null),15000))]).catch(()=>null).then(async v=>{
-    const full=x=>x&&x.prev&&x.thumbs&&Object.keys(MAPS).filter(k=>!MAPS[k].dev).every(k=>x.thumbs[k]),use=x=>{Object.assign(PREV,x.prev);setCharPrev();Object.assign(thumbs,x.thumbs);previewsMade=true;if(S.state==='menu')renderDuelMenu();};
+    const full=x=>x&&x.prev&&x.thumbs&&Object.keys(MAPS).filter(k=>!MAPS[k].dev).every(k=>x.thumbs[k]),use=x=>{Object.assign(PREV,x.prev);setCharPrev();Object.assign(thumbs,x.thumbs);if(x.skins)Object.assign(SKPREV,x.skins);previewsMade=true;if(S.state==='menu')renderDuelMenu();};
     if(full(v)){use(v);return;}
     const old=await IMG_DB.any().catch(()=>null);
     /* an older version's gun and lethal pictures are never shown: guns change often, so they're drawn fresh straight away (first in the queue, without waiting for the menu to go idle) */
@@ -12939,9 +12945,10 @@ function startImgQueue(refresh,have){if(imgQ||(!refresh&&menuImagesReady()))retu
 function runImgQ(){if(!imgQ)return;if(S.state!=='menu'){setTimeout(runImgQ,400);return;}// never during a match
   if(!(imgQ[0]&&imgQ[0].urgent)&&performance.now()-imgLastIn<2000){setTimeout(runImgQ,300);return;}// and never while you're using the menu (gun pictures excepted: they're quick and must match the guns)
   const t=imgQ.shift();if(t){let r=null;try{r=t();}catch(e){console.warn('menu image',e);}const next=()=>{if(S.state==='menu')renderDuelMenu();setTimeout(runImgQ,16);};if(r&&r.then)r.then(next,next);else next();return;}
-  imgQ=null;if(menuImagesReady()&&!thumbsPartial.size)imgVerP.then(v=>IMG_DB.put(v,{prev:Object.assign({},PREV),thumbs:Object.assign({},thumbs)})).catch(()=>{});}
+  imgQ=null;if(menuImagesReady()&&!thumbsPartial.size)imgVerP.then(v=>IMG_DB.put(v,{prev:Object.assign({},PREV),thumbs:Object.assign({},thumbs),skins:Object.assign({},SKPREV)})).catch(()=>{});}
 // which duels menu screen is showing: 'setup' (mode and map), 'char' (character) or 'loadout'; Rumble starts straight from the character screen
-function menuStep(st){const c=document.querySelector('.menu-card');if(st)S.mstep=st;if(!['setup','char','loadout'].includes(S.mstep))S.mstep='setup';if(S.mode==='rumble'&&S.mstep==='loadout')S.mstep='char';c.dataset.step=S.mstep;const mc=document.querySelector('#menu .menu-card');if(mc)mc.scrollTop=0;for(const id of ['col1','col2','col3','col4'])$(id).scrollTop=0;}
+function menuStep(st){const c=document.querySelector('.menu-card');if(st)S.mstep=st;if(!['setup','char','loadout'].includes(S.mstep))S.mstep='setup';if(S.mode==='rumble'&&S.mstep==='loadout')S.mstep='char';c.dataset.step=S.mstep;const mc=document.querySelector('#menu .menu-card');if(mc)mc.scrollTop=0;for(const id of ['col1','col2','col3','col4'])$(id).scrollTop=0;
+  if(S.mstep==='loadout'&&typeof wsFit==='function'){wsFitK='';wsFit();requestAnimationFrame(()=>{wsFit();wsWarm();});}}
 const lobbyNeeds=()=>{const n=[];if(!S.map)n.push('a map');if(!S.char)n.push('a character');return n;};
 const readyNeeds=()=>{const n=[];if(!S.map)n.push('a map');if(!S.char)n.push('a character');if(S.mode!=='rumble'){if(!S.gun)n.push('a gun');if(!S.cons)n.push('a lethal');}return n;};
 /* ===== lobby character stage: cut-out portrait under coloured stage lights, embers and a floor ring ===== */
@@ -12987,6 +12994,27 @@ function stageLoop(G){const rm=matchMedia('(prefers-reduced-motion: reduce)');le
 /* only touch a menu list when its contents really change, so a tap isn't lost to a list being rebuilt under the finger (menu pictures are still being made for a few seconds after load) */
 function setHTML(id,h){const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h;}}
 /* map picker title: a one-liner per map under the big cinematic name */
+/* the text under the showcase picture (note + stat bars) for one item */
+function wsBody(tab,k){const lab={pri:'Gun',let:'Lethal'};
+   if(!k)return `<p class="ws-note">A surprise ${lab[tab].toLowerCase()} every match, never the same one twice in a row</p>`;
+   if(tab==='let'){const c=CONS[k];return `<p class="ws-note">${c.desc}</p><p class="ws-note">${c.meta||''}</p>`;}
+   const g=GUNS[k],dmg=g.dmg*(g.pellets||1)*(g.burst||1),rps=g.rate?1/g.rate:0,rng=g.type==='melee'?(g.reach||2.5):g.fall?g.fall[1]:weaponReach(k),rt=(v,mx,sq)=>Math.max(1,Math.min(10,Math.round((sq?Math.sqrt(Math.max(0,v)/mx):Math.max(0,v)/mx)*10))),bar=(l,r)=>`<div>${l}<i><u style="width:${r*10}%"></u></i><em>${r}<small>/10</small></em></div>`,MX=statMax();
+   const mob=g.type==='melee'?10:Math.max(1,Math.min(10,Math.round((weightMul(k)-.83)/(1.08-.83)*9+1)));
+   return `<p class="ws-note">${g.note||''}</p><div class="ws-st">${bar('Damage',rt(dmg,MX.dmg,1))}${bar('Fire rate',rt(rps,MX.rps,1))}${bar('Range',rt(rng,MX.rng))}${bar('Mobility',mob)}<div class="mg">Mag<em>${isFinite(g.mag)&&g.mag?g.mag+' rounds':'—'}</em></div></div>`;}
+/* no jumping (Pete, 1 Dec): the text box under the picture is as tall as the tallest item's text (every gun, lethal and Random, measured
+   at this window size), and the picture shrinks if needed so the whole loadout fits the window: picking or hovering anything never
+   moves Back / Start or brings in a scrollbar */
+var wsFitK='';
+function wsFit(){const ws=$('d-wshow'),col=$('col3'),bd=ws&&ws.querySelector('.ws-bd');if(!bd||ws.hidden||S.state!=='menu'||S.mstep!=='loadout'||!col.offsetParent||!col.classList.contains('wsc')||!col.clientHeight)return;
+  const key=innerWidth+'x'+innerHeight+':'+bd.clientWidth;if(key===wsFitK)return;wsFitK=key;
+  ws.style.removeProperty('--wsb');ws.style.removeProperty('--wsi');
+  const m=document.createElement('div');m.setAttribute('aria-hidden','true');m.style.cssText=`position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:${bd.clientWidth}px`;ws.appendChild(m);
+  let h=0;for(const [t,k] of [...priList().map(k=>['pri',k]),...CONS_IDS.map(k=>['let',k]),['pri',null],['let',null]]){m.innerHTML=wsBody(t,k);h=Math.max(h,m.getBoundingClientRect().height);}m.remove();
+  ws.style.setProperty('--wsb',Math.ceil(h)+'px');
+  /* very short windows, where the picture would get tiny, keep it and scroll instead: every item is the same height, so the scrollbar is
+     always there and never pops in and out */
+  const im=ws.querySelector('.ws-img'),over=col.scrollHeight-col.clientHeight,nh=im?im.offsetHeight-over-2:0;if(im&&over>0&&nh>=140)ws.style.setProperty('--wsi',nh+'px');}
+addEventListener('resize',()=>{wsFitK='';setTimeout(wsFit,50);});
 const MAP_TAG={valley:'Rivers, rocks and ziplines. Get high, stay hidden.',arena:"Floodlights on. Crowd's loud. Nowhere to hide.",skyhigh:"Dusk over the city. Mind the gaps.",lagoon:'Sunset, cocktails and a long drop into the sea.',
   street:'Two buildings. One street. Zero manners.',rail:'Mind the gap. And the sniper on the roof.',wreck:'Glass, neon and loungers. Pick your spot.',house:'Room to room, toe to toe.',random:'Roll the dice. Any map, any match.'};
 function mapChip(){const ru=store.get('mode','duels')==='rumble';return (ru?'Rumble':'Duels')+' · '+(S.one?'1v1':S.players==='2v2'?'2v2':S.players==='ffa'?'Free for all':'1v1');}
@@ -12994,14 +13022,12 @@ function mapChip(){const ru=store.get('mode','duels')==='rumble';return (ru?'Rum
 function wsPaint(tab,k,sk){const WC=GCAT;
    const lab={pri:'Gun',let:'Lethal'};
    $('d-wshow').hidden=sk;$('col3').classList.toggle('wsc',!sk);
-   let img,cls,name,body;
-   if(!k){img='<b aria-hidden="true">?</b>';cls=lab[tab];name='Random';body=`<p class="ws-note">A surprise ${lab[tab].toLowerCase()} every match, never the same one twice in a row</p>`;}
-   else if(tab==='let'){const c=CONS[k];img=`<img src="${PREV['g_c_'+k]||''}" alt="">`;cls='Lethal';name=c.name;body=`<p class="ws-note">${c.desc}</p><p class="ws-note">${c.meta||''}</p>`;}
-   else{const g=GUNS[k],dmg=g.dmg*(g.pellets||1)*(g.burst||1),rps=g.rate?1/g.rate:0,rng=g.type==='melee'?(g.reach||2.5):g.fall?g.fall[1]:weaponReach(k),rt=(v,mx,sq)=>Math.max(1,Math.min(10,Math.round((sq?Math.sqrt(Math.max(0,v)/mx):Math.max(0,v)/mx)*10))),bar=(l,r)=>`<div>${l}<i><u style="width:${r*10}%"></u></i><em>${r}<small>/10</small></em></div>`,MX=statMax();
-     img=`<img src="${PREV['g_'+k]||''}" alt="">`;cls=WC[k]||lab[tab];name=g.name;
-     const mob=g.type==='melee'?10:Math.max(1,Math.min(10,Math.round((weightMul(k)-.83)/(1.08-.83)*9+1)));
-     body=`<p class="ws-note">${g.note||''}</p><div class="ws-st">${bar('Damage',rt(dmg,MX.dmg,1))}${bar('Fire rate',rt(rps,MX.rps,1))}${bar('Range',rt(rng,MX.rng))}${bar('Mobility',mob)}<div class="mg">Mag<em>${isFinite(g.mag)&&g.mag?g.mag+' rounds':'—'}</em></div></div>`;}
-   const key=tab+':'+(k||'r');const ws=$('d-wshow'),hasSk=tab==='pri'&&k&&GSK_GUN[k];if(ws.dataset.k!==key){ws.dataset.k=key;ws.innerHTML=`${hasSk?'<div class="ws-skins" id="d-skins" role="radiogroup" aria-label="Skin"></div>':'<div class="ws-skins ws-sk-none" aria-hidden="true"></div>'}<div class="ws-img">${img}<span class="ws-ov-c">${cls}</span><span class="ws-ov-n">${name}</span></div><div>${body}</div>`;}if(hasSk)skinBox(k);ws3Show(sk||!k?null:tab==='let'?'c_'+k:hasSk?(SKHOV&&SKHOV.k===k?SKHOV.id:skinned(ME,k)):k);}
+   let img,cls,name;const body=wsBody(tab,k);
+   if(!k){img='<b aria-hidden="true">?</b>';cls=lab[tab];name='Random';}
+   else if(tab==='let'){const c=CONS[k];img=`<img src="${PREV['g_c_'+k]||''}" alt="">`;cls='Lethal';name=c.name;}
+   else{const g=GUNS[k];img=`<img src="${PREV['g_'+k]||''}" alt="">`;cls=WC[k]||lab[tab];name=g.name;}
+   const key=tab+':'+(k||'r');const ws=$('d-wshow'),hasSk=tab==='pri'&&k&&GSK_GUN[k];if(ws.dataset.k!==key){ws.dataset.k=key;ws.innerHTML=`${hasSk?'<div class="ws-skins" id="d-skins" role="radiogroup" aria-label="Skin"></div>':'<div class="ws-skins ws-sk-none" aria-hidden="true"></div>'}<div class="ws-img">${img}<span class="ws-ov-c">${cls}</span><span class="ws-ov-n">${name}</span></div><div class="ws-bd">${body}</div>`;}if(hasSk)skinBox(k);ws3Show(sk||!k?null:tab==='let'?'c_'+k:hasSk?(SKHOV&&SKHOV.k===k?SKHOV.id:skinned(ME,k)):k);
+   wsFit();if(!sk&&S.mstep==='loadout')wsWarm();}
 /* the skin box above the weapon preview: Default plus the gun's skins, each with a little picture (drawn the first time you open that gun) */
 const SKPREV={};let SKHOV=null; /* the skin tile under the mouse, so menu repaints keep showing it */
 function skinBox(k){const bx=$('d-skins');if(!bx)return;const L=GSK_GUN[k]||[],cur0=(S.skins||{})[k]||'',cur=L.includes(cur0)?cur0:''; /* a saved skin that's since been removed shows as Default */
@@ -13010,6 +13036,21 @@ function skinBox(k){const bx=$('d-skins');if(!bx)return;const L=GSK_GUN[k]||[],c
   if(bx._h!==h){bx._h=h;bx.innerHTML=h;bx.style.setProperty('--n',L.length+1);}
   /* hovering a skin (mouse or pen) tries it on in the preview; leaving the row puts your pick back */
   bx.onpointerover=e=>{if(e.pointerType==='touch')return;const b=e.target.closest('[data-skin]');if(!b)return;const s=b.dataset.skin;SKHOV={k,id:s?k+'@'+s:k};ws3Show(SKHOV.id);};
+/* warm-up (Pete, 1 Dec: previews were slow): once the loadout screen is open, every gun's and lethal's spinning 3D model is built and its
+   shaders compiled, and every skin picture drawn, one at a time in the background, only in moments you're not moving the mouse or pressing
+   keys, so hovering or picking anything shows it straight away. The skin pictures are saved with the other menu pictures for next time. */
+var wsWarmQ=null,wsWarmed=false;
+function wsWarm(){if(wsWarmQ||wsWarmed||S.state!=='menu')return;const guns=priList().filter(k=>GUNS[k]),q=[],mid=k=>GSK_GUN[k]?skinned(ME,k):k;
+  const mine=S.gun&&GUNS[S.gun]?[mid(S.gun)]:[];
+  for(const id of new Set([...mine,...guns.map(mid),...CONS_IDS.map(k=>'c_'+k)]))q.push(['m',id]);
+  for(const k of guns)for(const s of (GSK_GUN[k]||[]))q.push(['s',k+'@'+s]);
+  wsWarmQ=q;setTimeout(wsWarmRun,150);}
+function wsWarmRun(){const q=wsWarmQ;if(!q)return;if(S.state!=='menu'){wsWarmQ=null;return;}/* a match started: carry on next time the loadout opens */
+  if(performance.now()-imgLastIn<400){setTimeout(wsWarmRun,200);return;}
+  const it=q.shift();if(!it){wsWarmQ=null;wsWarmed=true;imgVerP.then(v=>IMG_DB.get(v).then(x=>{if(x&&x.prev){x.skins=Object.assign({},SKPREV);return IMG_DB.put(v,x);}})).catch(()=>{});return;}
+  try{if(it[0]==='m'){if(ws3Init()&&!(WS3.cache[it[1]]&&WS3.cache[it[1]].userData.warm)){const P=ws3Model(it[1]);P.userData.warm=1;if(P!==WS3.piv){WS3.S.add(P);try{WS3.r.compile(WS3.S,WS3.C);}catch(e){}WS3.S.remove(P);}}}
+    else if(!SKPREV[it[1]]){Object.assign(SKPREV,heroShots([it[1]],B.roundedBox,240,120));const k=it[1].split('@')[0];if($('d-skins')&&$('d-wshow').dataset.k==='pri:'+k)skinBox(k);}}catch(e){console.warn('loadout warm-up',e);}
+  setTimeout(wsWarmRun,30);}
   bx.onpointerleave=e=>{if(e.pointerType==='touch')return;SKHOV=null;ws3Show(skinned(ME,k));};
   bx.onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;const s=b.dataset.skin;S.skins=S.skins||{};if(s)S.skins[k]=s;else delete S.skins[k];store.set('skins',S.skins);skinBox(k);ws3Show(skinned(ME,k));};
   if(L.some(s=>!SKPREV[k+'@'+s])&&!skinBox.busy){skinBox.busy=1;setTimeout(()=>{try{const ids=L.map(s=>k+'@'+s).filter(i=>!SKPREV[i]);Object.assign(SKPREV,heroShots(ids,B.roundedBox,240,120));}catch(e){console.warn('skin pics',e);}skinBox.busy=0;if($('d-skins'))skinBox(k);},60);}}
@@ -13133,12 +13174,15 @@ $('m-quick2').addEventListener('click',e=>{e.preventDefault();$('m-quick').click
    side has room (right, left, else above/below), kept fully on screen, never under the pointer (so it can't block the next tile you move to) */
 (()=>{const pk=document.createElement('div');pk.id='map-peek';pk.innerHTML='<b></b>';document.body.appendChild(pk);let cur=null;
   const SEL='#d-maps .mrg-t[data-map], #d-guns .gun-opt[data-gun]:not(.rand):not(.off)';let mapHov=false;
-  let wsHov=false;const hide=()=>{cur=null;pk.classList.remove('on');if(mapHov){mapHov=false;if(!S.picking)mapCap(S.randMap?null:S.map);}if(wsHov){wsHov=false;if(S.state==='menu'&&!$('d-wshow').hidden){const [tb,kk]=wsPick();wsPaint(tb,kk,false);}}};
+  /* guns: the showcase changes only once the pointer rests on a tile (110 ms; 60 ms when already previewing another), and goes back to your
+     pick 150 ms after you leave the tiles, so sweeping across the grid or crossing the gaps between tiles never flickers it (Pete, 1 Dec) */
+  let wsHov=false,wsT=0;const wsLater=(f,ms)=>{clearTimeout(wsT);wsT=setTimeout(()=>{if(S.state==='menu'&&S.mstep==='loadout'&&!$('d-wshow').hidden)f();},ms);};
+  const hide=()=>{cur=null;pk.classList.remove('on');if(mapHov){mapHov=false;if(!S.picking)mapCap(S.randMap?null:S.map);}if(wsHov)wsLater(()=>{wsHov=false;const [tb,kk]=wsPick();wsPaint(tb,kk,false);},150);else clearTimeout(wsT);};
   const nameOf=t=>t.dataset.map?((MAPS[t.dataset.map]||{}).name||''):t.dataset.gun?((GUNS[t.dataset.gun]||{}).name||''):t.dataset.cons?((CONS[t.dataset.cons]||{}).name||(CONS[t.dataset.cons]||{}).short||''):((t.querySelector('.t')||{}).firstChild||{}).textContent||'';
   document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const t=e.target.closest&&e.target.closest(SEL);
     if(!t){if(cur&&!(e.target.closest&&e.target.closest(SEL)))hide();return;}if(t===cur)return;if(cur)hide();const img=t.querySelector('img');if(t.dataset.map&&(!img||!img.getAttribute('src'))){hide();return;}
     /* guns: shown in the Loadout screen's own showcase panel (picture, name, stats) while you hover; your pick comes back when you move off */
-    if(t.dataset.gun){if(pk.classList.contains('on'))pk.classList.remove('on');cur=t;wsHov=true;wsPaint('pri',t.dataset.gun,false);return;}
+    if(t.dataset.gun){if(pk.classList.contains('on'))pk.classList.remove('on');cur=t;const g=t.dataset.gun;wsLater(()=>{wsHov=true;wsPaint('pri',g,false);},wsHov?60:110);return;}
     /* maps (big layout): the hovered map shows in the big preview on the right; the pick comes back when you move off */
     if(t.dataset.map&&$('d-mapbig')&&$('d-mapbig').offsetParent){if(S.picking)return;cur=t;mapHov=true;mapCap(t.dataset.map==='random'?null:t.dataset.map);return;}
     cur=t;const r=t.getBoundingClientRect(),vw=innerWidth,vh=innerHeight,m=12,ar=img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:1,

@@ -8796,7 +8796,7 @@ function glassShatter(b,cx,cy,cz,w,h,d,away){if(!GLS.geo){const sh=new THREE.Sha
       else if(s.v.x||s.v.z){s.p.x+=s.v.x*dt;s.p.z+=s.v.z*dt;const f=Math.max(0,1-dt*7);s.v.x*=f;s.v.z*=f;if(Math.abs(s.v.x)+Math.abs(s.v.z)<.05)s.v.x=s.v.z=0;}
       s.k=D.t>s.die?Math.max(.001,1-(D.t-s.die)/.6):1;}set();}});
   emit(cx,cy,cz,{n:46,speed:5.5,up:2.5,size:.06,life:.75,grav:10,colors:['#ffffff','#e8f8ff','#bfe6ff','#9fd3f0']});}
-function breakProp(b,at){if(!b.alive)return;if(b.mesh&&!b.sc0)b.sc0=b.mesh.scale.clone();/* remapped maps scale meshes unevenly: keep it for the regrow */knockOn(b,b.y1);sfx(b.snd||(b.prop==='bush'?'bush':b.prop==='bin'?'bin':'crate'),{x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2,z:(b.z0+b.z1)/2},{range:b.prop==='glass'?22:18,vol:b.prop==='glass'?1.35:1});b.alive=false;b.backT=PROP_BACK;const ix=M.boxes.indexOf(b);if(ix>=0)M.boxes.splice(ix,1);if(b.mesh)b.mesh.visible=false;propPatch(b,false);
+function breakProp(b,at){if(!b.alive)return;if(b.mesh&&!b.sc0)b.sc0=b.mesh.scale.clone();/* remapped maps scale meshes unevenly: keep it for the regrow */knockOn(b,b.y1);sfx(b.snd||(b.prop==='bush'?'bush':b.prop==='bin'?'bin':'crate'),{x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2,z:(b.z0+b.z1)/2},{range:b.prop==='glass'?22:18,vol:b.prop==='glass'?1.35:1});b.alive=false;b.backT=PROP_BACK;b.glassT=null;const ix=M.boxes.indexOf(b);if(ix>=0)M.boxes.splice(ix,1);if(b.mesh)b.mesh.visible=false;propPatch(b,false);
   if(b.fell){b.fell(at);return;}
   const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,cz=(b.z0+b.z1)/2,w=b.x1-b.x0,h=b.y1-b.y0,d=b.z1-b.z0,bush=b.prop==='bush';
   const away=new V3(cx-at.x,0,cz-at.z);if(away.lengthSq()<1e-4)away.set(Math.random()-.5,0,Math.random()-.5);away.normalize();
@@ -8959,7 +8959,12 @@ function shoveProp(b,dir,dist){if(!b.alive||dist<.01)return;const l=Math.hypot(d
 function unshove(b){const h=b.home;if(!h)return;const on=M.boxes.includes(b),mx=h[0]-b.x0,mz=h[2]-b.z0;if(on)propPatch(b,false);b.x0=h[0];b.x1=h[1];b.z0=h[2];b.z1=h[3];
   if(b.mesh){b.mesh.position.x+=mx;b.mesh.position.z+=mz;}if(on)propPatch(b,true);b.home=null;}
 function restoreProp(b){if(b.alive)return;b.alive=true;b.backT=0;M.boxes.push(b);if(b.mesh){b.mesh.visible=true;b.mesh.scale.setScalar(.01);b.grow=0;}if(b.onRestore)b.onRestore();propPatch(b,true);}
-function updProps(dt){updKnocks(dt);updRuins(dt);updFires(dt);for(const b of M.props||[]){if(b.alive&&b.grow!=null&&b.grow<1){b.grow=Math.min(1,b.grow+dt*3);if(b.sc0)b.mesh.scale.copy(b.sc0).multiplyScalar(easeOut(b.grow));else b.mesh.scale.setScalar(easeOut(b.grow));}}}
+/* broken glass repairs itself a minute later on every map (Pete, 1 Dec), growing back in place. If someone is standing where the pane goes it waits
+   a second and tries again. The host decides online */
+const GLASS_BACK=60;
+function updProps(dt){updKnocks(dt);updRuins(dt);updFires(dt);const glassBack=S.state==='fight'&&!(NET.role==='client'&&!NET.replay);for(const b of M.props||[]){
+  if(glassBack&&!b.alive&&b.prop==='glass'){if(b.glassT==null)b.glassT=GLASS_BACK;b.glassT-=dt;if(b.glassT<=0){if(FS.some(f=>f.alive&&overlaps(b,f.pos.x,f.pos.z,f.pos.y,hhOf(f))))b.glassT=1;else{b.glassT=null;restoreProp(b);}}continue;}
+  if(b.alive&&b.grow!=null&&b.grow<1){b.grow=Math.min(1,b.grow+dt*3);if(b.sc0)b.mesh.scale.copy(b.sc0).multiplyScalar(easeOut(b.grow));else b.mesh.scale.setScalar(easeOut(b.grow));}}}
 // bullets and blasts through wood: crates and fences break apart; short furniture loses chunks (down to 60% of its height) but stays as cover
 function woodChips(at,col,n){emit(at.x,at.y,at.z,{n:n||4,speed:3,up:1.5,size:.1,life:.45,colors:[col||'#c99a5b','#e9d3a8','#8a5a34']});}
 function itemChips(b,at){if(b.wood||b.prop==='tree')woodChips(at,b.color,3);else emit(at.x,at.y,at.z,{n:3,speed:3,up:1.5,size:.08,life:.4,colors:[b.color||'#9aa0a8','#d8dbe2','#55585f']});}

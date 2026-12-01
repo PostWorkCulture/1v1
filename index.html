@@ -12684,6 +12684,10 @@ function stageLoop(G){const rm=matchMedia('(prefers-reduced-motion: reduce)');le
 /* only touch a menu list when its contents really change, so a tap isn't lost to a list being rebuilt under the finger (menu pictures are still being made for a few seconds after load) */
 function setHTML(id,h){const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h;}}
 /* map picker title: a one-liner per map under the big cinematic name */
+const MAP_TAG={arena:"Floodlights on. Crowd's loud. Nowhere to hide.",skyhigh:"Dusk over the city. Mind the gaps.",lagoon:'Sunset, cocktails and a long drop into the sea.',
+  street:'Two buildings. One street. Zero manners.',rail:'Mind the gap. And the sniper on the roof.',wreck:'Glass, neon and loungers. Pick your spot.',house:'Room to room, toe to toe.',random:'Roll the dice. Any map, any match.'};
+function mapChip(){const ru=store.get('mode','duels')==='rumble';return (ru?'Rumble':'Duels')+' · '+(S.one?'1v1':S.players==='2v2'?'2v2':S.players==='ffa'?'Free for all':'1v1');}
+/* loadout showcase panel: paints one item (tab 'pri' = gun, 'let' = lethal; k null = Random). Used for your pick, and for a gun you hover */
 /* the text under the showcase picture (note + stat bars) for one item */
 function wsBody(tab,k){const lab={pri:'Gun',let:'Lethal'};
    if(!k)return `<p class="ws-note">A surprise ${lab[tab].toLowerCase()} every match, never the same one twice in a row</p>`;
@@ -12705,10 +12709,6 @@ function wsFit(){const ws=$('d-wshow'),col=$('col3'),bd=ws&&ws.querySelector('.w
      always there and never pops in and out */
   const im=ws.querySelector('.ws-img'),over=col.scrollHeight-col.clientHeight,nh=im?im.offsetHeight-over-2:0;if(im&&over>0&&nh>=140)ws.style.setProperty('--wsi',nh+'px');}
 addEventListener('resize',()=>{wsFitK='';setTimeout(wsFit,50);});
-const MAP_TAG={valley:'Rivers, rocks and ziplines. Get high, stay hidden.',arena:"Floodlights on. Crowd's loud. Nowhere to hide.",skyhigh:"Dusk over the city. Mind the gaps.",lagoon:'Sunset, cocktails and a long drop into the sea.',
-  street:'Two buildings. One street. Zero manners.',rail:'Mind the gap. And the sniper on the roof.',wreck:'Glass, neon and loungers. Pick your spot.',house:'Room to room, toe to toe.',random:'Roll the dice. Any map, any match.'};
-function mapChip(){const ru=store.get('mode','duels')==='rumble';return (ru?'Rumble':'Duels')+' · '+(S.one?'1v1':S.players==='2v2'?'2v2':S.players==='ffa'?'Free for all':'1v1');}
-/* loadout showcase panel: paints one item (tab 'pri' = gun, 'let' = lethal; k null = Random). Used for your pick, and for a gun you hover */
 function wsPaint(tab,k,sk){const WC=GCAT;
    const lab={pri:'Gun',let:'Lethal'};
    $('d-wshow').hidden=sk;$('col3').classList.toggle('wsc',!sk);
@@ -12726,6 +12726,10 @@ function skinBox(k){const bx=$('d-skins');if(!bx)return;const L=GSK_GUN[k]||[],c
   if(bx._h!==h){bx._h=h;bx.innerHTML=h;bx.style.setProperty('--n',L.length+1);}
   /* hovering a skin (mouse or pen) tries it on in the preview; leaving the row puts your pick back */
   bx.onpointerover=e=>{if(e.pointerType==='touch')return;const b=e.target.closest('[data-skin]');if(!b)return;const s=b.dataset.skin;SKHOV={k,id:s?k+'@'+s:k};ws3Show(SKHOV.id);};
+  bx.onpointerleave=e=>{if(e.pointerType==='touch')return;SKHOV=null;ws3Show(skinned(ME,k));};
+  bx.onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;const s=b.dataset.skin;S.skins=S.skins||{};if(s)S.skins[k]=s;else delete S.skins[k];store.set('skins',S.skins);skinBox(k);ws3Show(skinned(ME,k));};
+  if(L.some(s=>!SKPREV[k+'@'+s])&&!skinBox.busy){skinBox.busy=1;setTimeout(()=>{try{const ids=L.map(s=>k+'@'+s).filter(i=>!SKPREV[i]);Object.assign(SKPREV,heroShots(ids,B.roundedBox,240,120));}catch(e){console.warn('skin pics',e);}skinBox.busy=0;if($('d-skins'))skinBox(k);},60);}}
+function wsPick(){const tab=S.wtab==='let'?'let':'pri';return [tab,tab==='let'?(S.randCons?null:S.cons):(S.randGun?null:S.gun)];}
 /* warm-up (Pete, 1 Dec: previews were slow): once the loadout screen is open, every gun's and lethal's spinning 3D model is built and its
    shaders compiled, and every skin picture drawn, one at a time in the background, only in moments you're not moving the mouse or pressing
    keys, so hovering or picking anything shows it straight away. The skin pictures are saved with the other menu pictures for next time. */
@@ -12741,10 +12745,6 @@ function wsWarmRun(){const q=wsWarmQ;if(!q)return;if(S.state!=='menu'){wsWarmQ=n
   try{if(it[0]==='m'){if(ws3Init()&&!(WS3.cache[it[1]]&&WS3.cache[it[1]].userData.warm)){const P=ws3Model(it[1]);P.userData.warm=1;if(P!==WS3.piv){WS3.S.add(P);try{WS3.r.compile(WS3.S,WS3.C);}catch(e){}WS3.S.remove(P);}}}
     else if(!SKPREV[it[1]]){Object.assign(SKPREV,heroShots([it[1]],B.roundedBox,240,120));const k=it[1].split('@')[0];if($('d-skins')&&$('d-wshow').dataset.k==='pri:'+k)skinBox(k);}}catch(e){console.warn('loadout warm-up',e);}
   setTimeout(wsWarmRun,30);}
-  bx.onpointerleave=e=>{if(e.pointerType==='touch')return;SKHOV=null;ws3Show(skinned(ME,k));};
-  bx.onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;const s=b.dataset.skin;S.skins=S.skins||{};if(s)S.skins[k]=s;else delete S.skins[k];store.set('skins',S.skins);skinBox(k);ws3Show(skinned(ME,k));};
-  if(L.some(s=>!SKPREV[k+'@'+s])&&!skinBox.busy){skinBox.busy=1;setTimeout(()=>{try{const ids=L.map(s=>k+'@'+s).filter(i=>!SKPREV[i]);Object.assign(SKPREV,heroShots(ids,B.roundedBox,240,120));}catch(e){console.warn('skin pics',e);}skinBox.busy=0;if($('d-skins'))skinBox(k);},60);}}
-function wsPick(){const tab=S.wtab==='let'?'let':'pri';return [tab,tab==='let'?(S.randCons?null:S.cons):(S.randGun?null:S.gun)];}
 /* phones: no Random anywhere in the pickers (Pete 26 Nov): any Random pick becomes a real one, and the Random tiles are hidden */
 const isPhone=()=>!!S.touch;
 function phoneNoRand(){const ph=isPhone();document.body.classList.toggle('phone',ph);if(!ph)return;
@@ -13074,12 +13074,9 @@ function netStartClient(cfg){NET.rIdx=cfg.rIdx;Object.assign(S,{mode:cfg.mode,on
     $('vs-nr').innerHTML=`<small>${up(S.diff||'easy')} BOT${riv.length>1?'S':''}</small>${riv.length>1?riv.length+' rivals':riv.map(nm).join('')}`;
     $('vs-bar').innerHTML=`<div><small>Map</small>${MAPS[S.map]?MAPS[S.map].name:''}</div><div><small>Mode</small>${modeLine()}</div><div><small>Bots</small>${S.diff||'easy'}</div>`;
     el.classList.remove('out','arc-shake');el.hidden=false;el.style.display='none';void el.offsetWidth;el.style.display='';
+    vsLay($('vs-l'),false);vsLay($('vs-r'),true);
     vsT.push(setTimeout(()=>{ui('vsslam');el.classList.remove('arc-shake');void el.offsetWidth;el.classList.add('arc-shake');flash('vs-flash');},950));
     vsT.push(setTimeout(vsEnd,3300));}
-  function vsEnd(){const el=$('arc-vs');if(el.hidden||el.classList.contains('out'))return;el.classList.add('out');vsT.push(setTimeout(()=>{el.hidden=true;el.classList.remove('out');},380));if(S.state==='countdown'&&S.title>1.4)S.title=1.4;}
-    vsLay($('vs-l'),false);vsLay($('vs-r'),true);
-  $('arc-vs').addEventListener('click',vsEnd);
-  {const sm=startMatch;startMatch=function(){const fromMenu=S.state==='menu'&&!menu.hidden;view=null;menu.classList.remove('arc-home');AM.hidden=true;sm();
   /* lay out one side's fighters (every fighter picture is 0.79 wide per 1 high, the body across its middle 70%): the leader's body ends at
      the VS letters, each one behind sits half a body plus a little further out, 14/24/32% smaller and raised 7/13/18%, so the one in front
      only hides an arm; if they don't fit between the screen edge and the VS, they all shrink together */
@@ -13094,6 +13091,9 @@ function netStartClient(cfg){NET.rIdx=cfg.rIdx;Object.assign(S,{mode:cfg.mode,on
       for(let t=0;t<6;t++){const hit=placed.find(p=>r.left<p.right+4&&r.right>p.left-4&&r.top-up<p.bottom+3&&r.bottom-up>p.top-3);if(!hit)break;up+=(r.bottom-up)-hit.top+4;}
       if(up)c.style.marginBottom=up+'px';placed.push({left:r.left,right:r.right,top:r.top-up,bottom:r.bottom-up});});
     const mo=el.querySelector('.more');if(mo){mo.style.left=right?'auto':'0';mo.style.right=right?'0':'auto';}}
+  function vsEnd(){const el=$('arc-vs');if(el.hidden||el.classList.contains('out'))return;el.classList.add('out');vsT.push(setTimeout(()=>{el.hidden=true;el.classList.remove('out');},380));if(S.state==='countdown'&&S.title>1.4)S.title=1.4;}
+  $('arc-vs').addEventListener('click',vsEnd);
+  {const sm=startMatch;startMatch=function(){const fromMenu=S.state==='menu'&&!menu.hidden;view=null;menu.classList.remove('arc-home');AM.hidden=true;sm();
     if(fromMenu&&!(NET&&NET.live)&&!S.test&&S.state==='countdown'){S.title=Math.max(S.title||0,4.7);vsShow();}};D.startMatch=startMatch;}
   /* back to the menu after a match (or on first open): straight to the main menu */
   setInterval(()=>{const st=S.state;if(st==='menu'&&lastSt!=='menu'&&!menu.hidden)home('main');if(st!=='countdown'&&!$('arc-vs').hidden)vsEnd();lastSt=st;},200);
